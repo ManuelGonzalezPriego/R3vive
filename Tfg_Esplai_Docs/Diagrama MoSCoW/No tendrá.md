@@ -1,0 +1,10 @@
+- Feed de ropa/Authfits ( IA )
+- Chat de administración
+- Multi servicios
+- Reportar productos
+- Reportar usuarios
+- Bloqueo de usuarios
+- Histórico de compra
+- Walleth
+- Confirmación de correo
+- Mensajes por correo / notificaciones
