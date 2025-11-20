@@ -1,0 +1,6 @@
+- Publicaciones de usuario ( nivel red social )
+- Comunicación entre usuarios
+-  Personalización de perfil
+-  Reseñas
+-  Constructor de AuthFit
+- Filtrar por tipos de prenda / AuthFits

@@ -1,0 +1,184 @@
+{
+  "main": {
+    "id": "3e695df01595f3da",
+    "type": "split",
+    "children": [
+      {
+        "id": "29af4f8a09abef64",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "83b254b44c48486c",
+            "type": "leaf",
+            "state": {
+              "type": "canvas",
+              "state": {
+                "file": "Diagrama MoSCoW.canvas",
+                "viewState": {
+                  "x": -227.79998779296875,
+                  "y": 142.42831614358943,
+                  "zoom": -0.6666666666666666
+                }
+              },
+              "icon": "lucide-layout-dashboard",
+              "title": "Diagrama MoSCoW"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "2bc9a2dfc6c82d2b",
+    "type": "split",
+    "children": [
+      {
+        "id": "c83d00cc9fc1c4e2",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "7bc4deaad287fd5d",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Explorador de archivos"
+            }
+          },
+          {
+            "id": "5eedd323a1e93afc",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Buscar"
+            }
+          },
+          {
+            "id": "0c15ce863d225efe",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {},
+              "icon": "lucide-bookmark",
+              "title": "Marcadores"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "f2ad8c1b6a9310ba",
+    "type": "split",
+    "children": [
+      {
+        "id": "35093a3c018aafc1",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "7f4e2e0b67cbd2cb",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "Diagrama MoSCoW.canvas",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Enlaces entrantes de Diagrama MoSCoW"
+            }
+          },
+          {
+            "id": "13ffc1089a440d24",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "Diagrama MoSCoW.canvas",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Enlaces salientes de Diagrama MoSCoW"
+            }
+          },
+          {
+            "id": "0ee32bd1e4c20ff8",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Etiquetas"
+            }
+          },
+          {
+            "id": "d5624a99e58610d1",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "Diagrama MoSCoW.canvas",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Esquema de Diagrama MoSCoW"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Abrir selector rápido": false,
+      "graph:Abrir vista gráfica": false,
+      "canvas:Crear nuevo lienzo": false,
+      "daily-notes:Abrir la nota de hoy": false,
+      "templates:Insertar plantilla": false,
+      "command-palette:Abrir paleta de comandos": false,
+      "bases:Crear nueva base": false
+    }
+  },
+  "active": "83b254b44c48486c",
+  "lastOpenFiles": [
+    "Diagrama MoSCoW",
+    "Diagrama MoSCoW/Podría tener.md",
+    "Diagrama MoSCoW.canvas",
+    "Diagrama MoSCoW/No tendrá.md",
+    "Diagrama MoSCoW/Debería tener.md",
+    "Diagrama MoSCoW/Debe tener.md"
+  ]
+}
