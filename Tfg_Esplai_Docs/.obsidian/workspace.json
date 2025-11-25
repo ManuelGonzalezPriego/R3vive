@@ -4,24 +4,17 @@
     "type": "split",
     "children": [
       {
-        "id": "29af4f8a09abef64",
+        "id": "88a8a066f89b4b53",
         "type": "tabs",
         "children": [
           {
-            "id": "83b254b44c48486c",
+            "id": "c344635284ecde60",
             "type": "leaf",
             "state": {
-              "type": "canvas",
-              "state": {
-                "file": "Diagrama MoSCoW.canvas",
-                "viewState": {
-                  "x": -227.79998779296875,
-                  "y": 142.42831614358943,
-                  "zoom": -0.6666666666666666
-                }
-              },
-              "icon": "lucide-layout-dashboard",
-              "title": "Diagrama MoSCoW"
+              "type": "empty",
+              "state": {},
+              "icon": "lucide-file",
+              "title": "Nueva pestaña"
             }
           }
         ]
@@ -172,13 +165,21 @@
       "bases:Crear nueva base": false
     }
   },
-  "active": "83b254b44c48486c",
+  "active": "c344635284ecde60",
   "lastOpenFiles": [
-    "Diagrama MoSCoW",
+    "Wireframe/wireframe.html",
+    "Wireframe",
+    "WhileFrames/wireframe.html",
+    "WhileFrames/While3.html",
+    "WhileFrames/While1 copy.html",
+    "WhileFrames/While2.html",
+    "WhileFrames/While1.html",
+    "WhileFrames",
     "Diagrama MoSCoW/Podría tener.md",
-    "Diagrama MoSCoW.canvas",
     "Diagrama MoSCoW/No tendrá.md",
     "Diagrama MoSCoW/Debería tener.md",
-    "Diagrama MoSCoW/Debe tener.md"
+    "Diagrama MoSCoW/Debe tener.md",
+    "Diagrama MoSCoW.canvas",
+    "Diagrama MoSCoW"
   ]
 }

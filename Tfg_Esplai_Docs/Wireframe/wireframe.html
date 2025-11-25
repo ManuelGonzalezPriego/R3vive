@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>R3vive - Marketplace & Outfits</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00b894;
+            --secondary: #6c5ce7;
+            --accent: #fd79a8;
+            --dark: #2d3436;
+            --text-gray: #636e72;
+            --bg-gray: #f5f6fa;
+            --white: #ffffff;
+            --radius: 16px;
+            --shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', -apple-system, sans-serif; }
+        
+        body { 
+            background-color: var(--bg-gray); 
+            min-height: 100vh;
+            color: var(--dark);
+            padding-bottom: 80px; /* Espacio reservado para menú móvil */
+        }
+
+        /* En Desktop quitamos el padding inferior */
+        @media (min-width: 1024px) { body { padding-bottom: 0; } }
+
+        /* --- 1. CONFIGURACIÓN MÓVIL (HEADER Y NAV) --- */
+        .header-mobile {
+            padding: 15px 20px; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px);
+            position: sticky; top: 0; z-index: 50; display: flex; justify-content: space-between;
+            align-items: center; border-bottom: 1px solid #eee;
+        }
+        .header-mobile h1 { font-size: 20px; color: var(--secondary); font-weight: 800; }
+
+        .nav-mobile {
+            position: fixed; bottom: 0; width: 100%; height: 70px; background: var(--white);
+            display: flex; justify-content: space-around; align-items: center; border-top: 1px solid #eee;
+            z-index: 100; box-shadow: 0 -5px 20px rgba(0,0,0,0.05);
+        }
+        .nav-item { display: flex; flex-direction: column; align-items: center; color: #b2bec3; font-size: 10px; gap: 4px; cursor: pointer; width: 60px; }
+        .nav-item.active { color: var(--dark); font-weight: 600; }
+        .nav-item i { font-size: 20px; }
+        
+        .nav-add-mobile {
+            width: 50px; height: 50px; background: var(--dark); border-radius: 50%;
+            display: flex; justify-content: center; align-items: center; color: white;
+            font-size: 24px; transform: translateY(-20px); box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            border: 4px solid var(--bg-gray);
+        }
+
+        /* --- 2. CONFIGURACIÓN DESKTOP (HEADER) --- */
+        .navbar-desktop { display: none; } /* Oculto en móvil */
+
+        @media (min-width: 1024px) {
+            .header-mobile, .nav-mobile { display: none; } /* Ocultamos móvil */
+            
+            .navbar-desktop {
+                display: flex; background: var(--white); height: 80px; padding: 0 50px;
+                align-items: center; justify-content: space-between; position: sticky; top: 0;
+                z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+            }
+        }
+
+        /* Estilos Navbar Desktop */
+        .logo { font-size: 24px; font-weight: 800; color: var(--secondary); display: flex; align-items: center; gap: 10px; cursor: pointer; }
+        .search-bar { flex: 1; max-width: 500px; margin: 0 40px; position: relative; }
+        .search-bar input {
+            width: 100%; padding: 12px 20px 12px 45px; border-radius: 30px;
+            border: 1px solid #dfe6e9; background: var(--bg-gray); outline: none; transition: border 0.2s;
+        }
+        .search-bar input:focus { border-color: var(--secondary); background: white; }
+        .search-icon { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--text-gray); }
+        
+        .nav-actions { display: flex; align-items: center; gap: 25px; }
+        .nav-link { color: var(--text-gray); cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 500; font-size: 14px; transition: color 0.2s; }
+        .nav-link:hover, .nav-link.active { color: var(--secondary); font-weight: 700; }
+        .btn-sell {
+            background: var(--primary); color: white; padding: 10px 25px;
+            border-radius: 8px; font-weight: 600; cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 184, 148, 0.3); transition: transform 0.2s;
+        }
+        .btn-sell:hover { transform: translateY(-2px); }
+
+
+        /* --- LAYOUT GENERAL Y COMPONENTES --- */
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; min-height: 80vh; }
+        .view { display: none; animation: fadeIn 0.4s ease; }
+        .view.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* HERO & FILTROS */
+        .hero {
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            border-radius: var(--radius); padding: 30px; color: white;
+            margin-bottom: 20px; box-shadow: var(--shadow);
+            display: flex; flex-direction: column; gap: 15px; text-align: center;
+        }
+        @media (min-width: 1024px) {
+            .hero { flex-direction: row; text-align: left; justify-content: space-between; align-items: center; padding: 40px; }
+        }
+        .hero h2 { font-size: 22px; }
+        .hero button {
+            background: white; color: var(--secondary); padding: 10px 20px;
+            border: none; border-radius: 8px; font-weight: 700; cursor: pointer; width: 100%;
+        }
+        @media (min-width: 1024px) { .hero button { width: auto; } .hero h2 { font-size: 32px; } }
+
+        .filters-bar {
+            display: flex; gap: 10px; margin-bottom: 20px; overflow-x: auto;
+            padding-bottom: 5px; scrollbar-width: none;
+        }
+        .filters-bar::-webkit-scrollbar { display: none; }
+        .filter-chip {
+            padding: 8px 16px; background: white; border: 1px solid #dfe6e9;
+            border-radius: 20px; cursor: pointer; white-space: nowrap; font-size: 13px;
+        }
+        .filter-chip.active { background: var(--dark); color: white; border-color: var(--dark); }
+
+        /* GRID PRODUCTOS (Responsivo: 2 col móvil -> 5 col desktop) */
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        @media (min-width: 768px) { .grid { grid-template-columns: repeat(3, 1fr); gap: 20px; } }
+        @media (min-width: 1024px) { .grid { grid-template-columns: repeat(5, 1fr); gap: 25px; } }
+
+        .card { background: white; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); cursor: pointer; transition: transform 0.2s; }
+        .card:hover { transform: translateY(-5px); }
+        .card-img { height: 180px; background: #dfe6e9; display: flex; align-items: center; justify-content: center; font-size: 30px; color: white; }
+        @media (min-width: 1024px) { .card-img { height: 260px; } }
+        .card-body { padding: 12px; }
+        .card-price { font-size: 16px; font-weight: 700; color: var(--dark); }
+        .card-meta { display: flex; justify-content: space-between; margin-top: 5px; font-size: 11px; color: var(--text-gray); }
+
+        /* SECCIÓN OUTFITS (Estilo Instagram - Tamaño Mejorado) */
+        .outfit-feed { max-width: 700px; margin: 0 auto; }
+        .outfit-post {
+            background: white; border-radius: var(--radius);
+            box-shadow: var(--shadow); margin-bottom: 30px; overflow: hidden;
+        }
+        .outfit-header { padding: 15px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #f1f2f6; }
+        
+        /* Aumentamos el tamaño de la imagen */
+        .outfit-image-container { 
+            position: relative; width: 100%; min-height: 500px; 
+            background: #eee; cursor: pointer; 
+        }
+        
+        /* Puntos interactivos */
+        .tag-dot {
+            position: absolute; width: 35px; height: 35px;
+            background: rgba(255, 255, 255, 0.4); border-radius: 50%;
+            transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center;
+            cursor: pointer; z-index: 10; animation: pulse 2s infinite;
+        }
+        .tag-dot::after {
+            content: ''; width: 14px; height: 14px; background: var(--primary);
+            border: 2px solid white; border-radius: 50%;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.6); }
+            70% { box-shadow: 0 0 0 12px rgba(255, 255, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+        }
+
+        .tag-card {
+            position: absolute; top: 115%; left: 50%; transform: translateX(-50%);
+            background: white; padding: 10px; border-radius: 8px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2); width: 160px;
+            text-align: left; opacity: 0; visibility: hidden; transition: all 0.2s ease; z-index: 20; pointer-events: none;
+        }
+        .tag-card::before {
+            content: ''; position: absolute; top: -6px; left: 50%; transform: translateX(-50%);
+            border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 6px solid white;
+        }
+        .tag-dot:hover .tag-card, .tag-dot.active .tag-card { opacity: 1; visibility: visible; top: 125%; pointer-events: auto; }
+
+        /* VISTA DETALLE (Split Screen en Desktop) */
+        .detail-container {
+            background: white; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow);
+            display: flex; flex-direction: column;
+        }
+        @media (min-width: 1024px) { .detail-container { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; padding: 40px; } }
+        .detail-gallery { height: 350px; background: #f1f2f6; display: flex; align-items: center; justify-content: center; font-size: 60px; color: #b2bec3; }
+        @media (min-width: 1024px) { .detail-gallery { height: 500px; border-radius: var(--radius); } }
+        .detail-info { padding: 20px; }
+        @media (min-width: 1024px) { .detail-info { padding: 0; } }
+
+        /* VISTA PERFIL (Sidebar en Desktop) */
+        .profile-layout { display: flex; flex-direction: column; gap: 20px; }
+        @media (min-width: 1024px) { .profile-layout { display: grid; grid-template-columns: 280px 1fr; gap: 30px; } }
+        .sidebar { background: white; padding: 20px; border-radius: var(--radius); text-align: center; }
+        .sidebar ul { text-align: left; margin-top: 20px; list-style: none; display: none; }
+        @media (min-width: 1024px) { .sidebar ul { display: block; } }
+        .sidebar li { padding: 12px; cursor: pointer; border-radius: 8px; color: var(--text-gray); margin-bottom: 5px; }
+        .sidebar li.active { background: #f1f2f6; color: var(--dark); font-weight: 600; }
+
+        /* MODAL */
+        #tag-form-modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); z-index: 200; display: none;
+            align-items: center; justify-content: center;
+        }
+        .modal-content { background: white; padding: 25px; border-radius: 20px; width: 90%; max-width: 350px; }
+
+        /* Utilidades Botones */
+        .btn-action-group {
+            display: flex; gap: 10px; margin-top: 20px;
+        }
+        .btn-full {
+            width: 100%; padding: 15px; border-radius: 12px; font-weight: 700; cursor: pointer;
+            border: none;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-outline { background: white; border: 2px solid var(--secondary); color: var(--secondary); }
+
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR DESKTOP (Solo visible en PC > 1024px) -->
+    <nav class="navbar-desktop">
+        <div class="logo" onclick="switchView('home')">
+            <i class="fas fa-shapes"></i> R3vive
+        </div>
+        <div class="search-bar">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" placeholder="Buscar ropa, marcas...">
+        </div>
+        <div class="nav-actions">
+            <a class="nav-link active" id="d-home" onclick="switchView('home')"><i class="fas fa-home"></i> Inicio</a>
+            <a class="nav-link" id="d-outfits" onclick="switchView('outfits')"><i class="fas fa-layer-group"></i> Outfits</a>
+            <a class="nav-link"><i class="far fa-heart"></i> Favoritos</a>
+            <div class="user-menu" style="display:flex; gap:10px; align-items:center; cursor:pointer;" onclick="switchView('profile')">
+                <div style="width:35px; height:35px; background:#dfe6e9; border-radius:50%; display:flex; align-items:center; justify-content:center;"><i class="fas fa-user"></i></div>
+                <span>Perfil</span>
+            </div>
+            <a class="btn-sell" onclick="switchView('outfits')">Vender</a>
+        </div>
+    </nav>
+
+    <!-- HEADER MÓVIL (Solo visible en móvil) -->
+    <div class="header-mobile">
+        <h1 onclick="switchView('home')">R3vive</h1>
+        <div style="width: 35px; height: 35px; background: #f1f2f6; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+            <i class="fas fa-search"></i>
+        </div>
+    </div>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <div class="container">
+
+        <!-- VISTA HOME -->
+        <div id="view-home" class="view active">
+            <div class="hero">
+                <div>
+                    <h2>¡R3vive tu estilo!</h2>
+                    <p>La comunidad donde la moda nunca muere.</p>
+                </div>
+                <button onclick="switchView('outfits')">Ver Inspiración</button>
+            </div>
+            
+            <div class="filters-bar">
+                <div class="filter-chip active">Todo</div>
+                <div class="filter-chip">Novedades</div>
+                <div class="filter-chip">Zapatillas</div>
+                <div class="filter-chip">Vintage</div>
+                <div class="filter-chip">Accesorios</div>
+            </div>
+
+            <!-- Grid de Productos -->
+            <div class="grid">
+                <div class="card" onclick="switchView('detail')">
+                    <div class="card-img" style="background: #fab1a0;"><i class="fas fa-tshirt"></i></div>
+                    <div class="card-body">
+                        <div class="card-price">25,00 €</div>
+                        <div class="card-meta"><span>Nike Vintage</span><span>M / 38</span></div>
+                    </div>
+                </div>
+                <div class="card" onclick="switchView('detail')">
+                    <div class="card-img" style="background: #74b9ff;"><i class="fas fa-shoe-prints"></i></div>
+                    <div class="card-body">
+                        <div class="card-price">Intercambio</div>
+                        <div class="card-meta"><span>Adidas Forum</span><span>39</span></div>
+                    </div>
+                </div>
+                <div class="card" onclick="switchView('detail')">
+                    <div class="card-img" style="background: #a29bfe;"><i class="fas fa-shopping-bag"></i></div>
+                    <div class="card-body">
+                        <div class="card-price">120,00 €</div>
+                        <div class="card-meta"><span>Gucci Bag</span><span>Unica</span></div>
+                    </div>
+                </div>
+                 <div class="card" onclick="switchView('detail')">
+                    <div class="card-img" style="background: #55efc4;"><i class="fas fa-hat-cowboy"></i></div>
+                    <div class="card-body">
+                        <div class="card-price">15,00 €</div>
+                        <div class="card-meta"><span>Gorra NY</span><span>L</span></div>
+                    </div>
+                </div>
+                <!-- Banner para ir a outfits -->
+                <div class="card" style="background: var(--dark); color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px;" onclick="switchView('outfits')">
+                    <i class="fas fa-camera" style="font-size: 40px; color: var(--primary); margin-bottom: 10px;"></i>
+                    <h4 style="margin: 0;">Inspiración</h4>
+                    <p style="font-size: 11px; opacity: 0.7;">Ver Outfits</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- VISTA OUTFITS (Mejorada) -->
+        <div id="view-outfits" class="view">
+            <h2 style="text-align: center; margin-bottom: 20px;">Comunidad R3vive</h2>
+
+            <div class="outfit-feed">
+                <!-- Botón de acción -->
+                <div class="creator-area" onclick="startOutfitCreation()">
+                    <i class="fas fa-camera" style="font-size: 30px; color: var(--secondary); margin-bottom: 10px;"></i>
+                    <h3 style="font-size: 16px;">Sube tu Look</h3>
+                    <p style="font-size: 12px; color: var(--text-gray);">Haz clic para etiquetar tu ropa.</p>
+                </div>
+
+                <!-- Creador Oculto -->
+                <div id="outfit-editor" style="display: none; margin-bottom: 30px;">
+                    <div class="outfit-post">
+                        <div class="outfit-image-container" id="editor-canvas" onclick="placeTag(event)" style="background: #b2bec3; display: flex; align-items: center; justify-content: center; color: white;">
+                             <p><i class="fas fa-hand-pointer"></i> Toca la foto para etiquetar</p>
+                        </div>
+                    </div>
+                    <button onclick="saveOutfit()" style="width: 100%; background: var(--primary); color: white; padding: 15px; border: none; border-radius: 12px; font-weight: 700; cursor: pointer;">Publicar</button>
+                </div>
+
+                <!-- Post Outfit 1 (Imagen Grande) -->
+                <div class="outfit-post">
+                    <div class="outfit-header">
+                        <div style="width: 35px; height: 35px; background: #fd79a8; border-radius: 50%;"></div>
+                        <div>
+                            <div style="font-weight: 700; font-size: 14px;">Sara_Fashion</div>
+                            <div style="font-size: 11px; color: var(--text-gray);">Madrid</div>
+                        </div>
+                    </div>
+                    
+                    <div class="outfit-image-container">
+                        <div style="width: 100%; height: 600px; background: linear-gradient(to bottom, #dfe6e9, #b2bec3); position: relative; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-female" style="font-size: 180px; color: white; opacity: 0.5;"></i>
+                            
+                            <!-- Etiqueta -->
+                            <div class="tag-dot" style="top: 35%; left: 45%;" onclick="toggleTag(this)">
+                                <div class="tag-card">
+                                    <div style="font-weight: 700; font-size: 12px;">Chaqueta Denim</div>
+                                    <div style="font-size: 10px; color: #555;">Levi's - Talla M</div>
+                                    <div style="color: var(--primary); font-weight: bold; margin-top: 5px;">45,00 €</div>
+                                    <div style="margin-top:5px; font-size:10px; text-decoration:underline; color:var(--dark);">Ver o Intercambiar</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="padding: 15px;">
+                        <p style="font-size: 13px;"><strong>Sara_Fashion</strong> Look de domingo casual. Disponible para cambio o venta. ✨ #denim</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VISTA DETALLE (Con Botón Intercambiar) -->
+        <div id="view-detail" class="view">
+            <div style="margin-bottom: 15px; cursor: pointer;" onclick="switchView('home')">
+                <i class="fas fa-arrow-left"></i> Volver
+            </div>
+            <div class="detail-container">
+                <div class="detail-gallery">
+                    <i class="fas fa-tshirt"></i>
+                </div>
+                <div class="detail-info">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
+                        <div style="width: 40px; height: 40px; border-radius: 50%; background: #0984e3;"></div>
+                        <div>
+                            <div style="font-weight: 700; font-size: 14px;">Marta_Styles</div>
+                            <div style="font-size: 12px; color: #f1c40f;">★★★★★ (42)</div>
+                        </div>
+                    </div>
+                    <h1 style="font-size: 24px; margin-bottom: 5px;">Nike Vintage Hoodie</h1>
+                    <p style="color: var(--text-gray); font-size: 14px;">Sudadera original de los 90. Estado impecable.</p>
+                    <div style="font-size: 28px; font-weight: 800; color: var(--primary); margin: 20px 0;">25,00 €</div>
+                    
+                    <!-- BOTONES ACCIÓN (Intercambiar Agregado) -->
+                    <div class="btn-action-group">
+                        <button class="btn-full btn-outline" style="flex: 1;"><i class="fas fa-sync-alt"></i> Intercambiar</button>
+                        <button class="btn-full btn-primary" style="flex: 1;">Comprar</button>
+                    </div>
+                
+                </div>
+            </div>
+        </div>
+
+        <!-- VISTA PERFIL -->
+        <div id="view-profile" class="view">
+            <h2 style="margin-bottom: 20px;">Mi Perfil</h2>
+            <div class="profile-layout">
+                <div class="sidebar">
+                    <div style="width: 80px; height: 80px; background: #6c5ce7; border-radius: 50%; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; color: white; font-size: 30px;"><i class="fas fa-user"></i></div>
+                    <h3>Alex_Design</h3>
+                    <ul>
+                        <li class="active">Mi Armario</li>
+                        <li>Favoritos</li>
+                        <li>Outfits Guardados</li>
+                        <li style="color: #ff7675;">Cerrar</li>
+                    </ul>
+                </div>
+                <div style="background: white; padding: 20px; border-radius: var(--radius);">
+                    <h3 style="margin-bottom: 20px;">Tu Armario</h3>
+                    <div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));">
+                        <div class="card"><div class="card-img" style="height: 140px; background: #eee;"><i class="fas fa-hat-cowboy" style="color: #ccc;"></i></div></div>
+                        <div class="card"><div class="card-img" style="height: 140px; background: #eee;"><i class="fas fa-glasses" style="color: #ccc;"></i></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- NAVBAR MÓVIL (Solo visible en móvil) -->
+    <div class="nav-mobile">
+        <div class="nav-item active" id="m-home" onclick="switchView('home', this)">
+            <i class="fas fa-home"></i> <span>Inicio</span>
+        </div>
+        <div class="nav-item" id="m-outfits" onclick="switchView('outfits', this)">
+            <i class="fas fa-layer-group"></i> <span>Outfits</span>
+        </div>
+        <div class="nav-add-mobile" onclick="switchView('outfits')"><i class="fas fa-plus"></i></div>
+        <div class="nav-item"><i class="far fa-comment-alt"></i> <span>Chat</span></div>
+        <div class="nav-item" id="m-profile" onclick="switchView('profile', this)"><i class="far fa-user"></i> <span>Perfil</span></div>
+    </div>
+
+    <!-- MODAL ETIQUETADO -->
+    <div id="tag-form-modal">
+        <div class="modal-content">
+            <h3 style="margin-bottom: 15px;">Etiquetar Prenda</h3>
+            <input type="text" id="input-name" class="form-input" placeholder="Nombre (ej. Gorra)" style="width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 8px;">
+            <input type="number" id="input-price" class="form-input" placeholder="Precio (€)" style="width: 100%; padding: 10px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 8px;">
+            <div style="display: flex; gap: 10px;">
+                <button onclick="closeModal()" style="flex: 1; padding: 10px; border: 1px solid #ddd; background: white; border-radius: 8px;">Cancelar</button>
+                <button onclick="confirmTag()" style="flex: 1; padding: 10px; background: var(--primary); color: white; border: none; border-radius: 8px;">Añadir</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchView(viewName, element) {
+            window.scrollTo(0,0);
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById('view-' + viewName).classList.add('active');
+
+            // Actualizar menú móvil
+            if(element) {
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                element.classList.add('active');
+            }
+
+            // Actualizar menú desktop (para sincronizar visualmente)
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            const desktopLink = document.getElementById('d-' + viewName);
+            if(desktopLink) desktopLink.classList.add('active');
+        }
+
+        // --- ETIQUETADO OUTFITS ---
+        let tempX, tempY;
+
+        function startOutfitCreation() {
+            document.getElementById('outfit-editor').style.display = 'block';
+            document.getElementById('outfit-editor').scrollIntoView({behavior: 'smooth'});
+        }
+
+        function placeTag(event) {
+            if(event.target.classList.contains('tag-dot')) return;
+            const rect = event.currentTarget.getBoundingClientRect();
+            tempX = ((event.clientX - rect.left) / rect.width) * 100;
+            tempY = ((event.clientY - rect.top) / rect.height) * 100;
+            document.getElementById('tag-form-modal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('tag-form-modal').style.display = 'none';
+        }
+
+        function confirmTag() {
+            const name = document.getElementById('input-name').value || 'Prenda';
+            const price = document.getElementById('input-price').value || '0';
+            const container = document.getElementById('editor-canvas');
+            
+            const dot = document.createElement('div');
+            dot.className = 'tag-dot';
+            dot.style.left = tempX + '%';
+            dot.style.top = tempY + '%';
+            dot.onclick = function(e) { e.stopPropagation(); this.classList.toggle('active'); };
+            
+            dot.innerHTML = `<div class="tag-card"><div style="font-weight:700; font-size:12px;">${name}</div><div style="color:var(--primary); font-weight:bold;">${price} €</div></div>`;
+            
+            container.appendChild(dot);
+            closeModal();
+        }
+
+        function saveOutfit() {
+            alert('¡Outfit publicado!');
+            document.getElementById('outfit-editor').style.display = 'none';
+        }
+
+        function toggleTag(el) {
+            el.classList.toggle('active');
+        }
+    </script>
+</body>
+</html>
