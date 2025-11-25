@@ -1,4 +1,4 @@
-- Feed de ropa/Authfits ( IA )
+- Feed de ropa/Outfits ( IA )
 - Chat de administración
 - Multi servicios
 - Reportar productos

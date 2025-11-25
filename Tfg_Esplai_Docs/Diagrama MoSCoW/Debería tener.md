@@ -2,5 +2,5 @@
 - Comunicación entre usuarios
 -  Personalización de perfil
 -  Reseñas
--  Constructor de AuthFit
-- Filtrar por tipos de prenda / AuthFits
+-  Constructor de Outfits
+- Filtrar por tipos de prenda / Outfits

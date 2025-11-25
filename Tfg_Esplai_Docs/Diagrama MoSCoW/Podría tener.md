@@ -1,4 +1,4 @@
-- Constructor de authfits automáticos ( IA )
+- Constructor de Outfits automáticos ( IA )
 - Estilos de cada usuario ( Tribu urbana )
 - Suscripciones entre usuarios
 - Gestor de envíos

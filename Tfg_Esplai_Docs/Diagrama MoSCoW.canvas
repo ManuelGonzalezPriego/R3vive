@@ -1,9 +1,9 @@
 {
 	"nodes":[
-		{"id":"f69828c83c7eac14","x":-200,"y":-340,"width":400,"height":400,"color":"4","type":"file","file":"Diagrama MoSCoW/Debería tener.md"},
-		{"id":"7fab44a9d6e29aeb","x":-640,"y":-340,"width":400,"height":400,"color":"5","type":"file","file":"Diagrama MoSCoW/Debe tener.md"},
-		{"id":"02837abcc93207de","x":-200,"y":100,"width":400,"height":400,"color":"1","type":"file","file":"Diagrama MoSCoW/No tendrá.md"},
-		{"id":"b05208791347cf15","x":-640,"y":100,"width":400,"height":400,"color":"2","type":"file","file":"Diagrama MoSCoW/Podría tener.md"}
+		{"id":"f69828c83c7eac14","type":"file","file":"Diagrama MoSCoW/Debería tener.md","x":-200,"y":-340,"width":400,"height":400,"color":"4"},
+		{"id":"7fab44a9d6e29aeb","type":"file","file":"Diagrama MoSCoW/Debe tener.md","x":-640,"y":-340,"width":400,"height":400,"color":"5"},
+		{"id":"02837abcc93207de","type":"file","file":"Diagrama MoSCoW/No tendrá.md","x":-200,"y":100,"width":400,"height":400,"color":"1"},
+		{"id":"b05208791347cf15","type":"file","file":"Diagrama MoSCoW/Podría tener.md","x":-640,"y":100,"width":400,"height":400,"color":"2"}
 	],
 	"edges":[]
 }
