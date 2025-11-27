@@ -1,0 +1,29 @@
+{
+	"nodes":[
+		{"id":"fa28654732950ca4","type":"text","text":"INSPIRACIÓN:\nAparecerán los outfits \"Trending topic\" de la gente.","x":-687,"y":-360,"width":185,"height":180,"color":"4"},
+		{"id":"5b4b35972e75a7b4","type":"text","text":"NOVEDADES:\nPrendas sueltas subidas más recientes por la gente a la plataforma.","x":-400,"y":-360,"width":185,"height":180,"color":"4"},
+		{"id":"a8cd102195e37eaf","type":"text","text":"NO HABRÁ NINGÚN BOTÓN MÁS EN LA PÁGINA DE INICIO","x":-594,"y":-120,"width":250,"height":120,"color":"1"},
+		{"id":"a2f1f0e73abe7a94","type":"text","text":"PÁGINA INICIO:","x":-594,"y":-480,"width":250,"height":50,"color":"4"},
+		{"id":"a2c210fe8a6bc2c3","type":"text","text":"PESTAÑA OUTFITS","x":-40,"y":-490,"width":250,"height":60,"color":"3"},
+		{"id":"65d079c9242f4520","type":"text","text":"Aparecerán las publicaciones de los outfits de la gente (podrán ser tus seguidos)","x":-40,"y":-360,"width":250,"height":130,"color":"4"},
+		{"id":"a02c754db28e4159","type":"text","text":"BOTÓN SUBE TU OUTFIT:\n- Hacerte una foto\n- Colocar tags después relacionados con ropa del armario que tengas para que te dirija hacia el producto en SÍ.\n- Pequeña clasificación del outfit:\n\t- TRES ICONOS:\n\t\t- Arreglado\n\t\t- Casual\n\t\t- Gótico (Por ejemplo)\n- Pequeña descripción debajo de la foto","x":-165,"y":-180,"width":250,"height":460,"color":"4"},
+		{"id":"b31a161924cb0974","type":"text","text":"MODO SEGURO:\nCon modo seguro nos referimos a que hasta que dos USUARIOS no hayan aceptado la solicitud de intercambio, no se podrá acceder al contenido del armario del otro, aunque uno le haya ofrecido una oferta por un producto puntual. \nCon esto me refiero a que de primeras la gente solo podrá ver la ropa que suben los otros usuarios a través de las publicaciones de OUTFITS.","x":560,"y":-180,"width":250,"height":460,"color":"6"},
+		{"id":"9642735a9f5f0d60","x":162,"y":158,"width":250,"height":50,"color":"1","type":"text","text":"NO INCLUIREMOS CHAT"},
+		{"id":"c272e254e586a213","type":"text","text":"SCROLL DE OUTFITS DE LA GENTE:\n- Podrás darle MG\n- Ofrecer un INTERCAMBIO/Moneda de la App una vez te colocas sobre el tag del producto que te interesa.\n","x":162,"y":-180,"width":250,"height":260,"color":"4"},
+		{"id":"93b313aa3f734ab7","x":162,"y":280,"width":250,"height":120,"color":"4","type":"text","text":"BOTÓN VOLVER:\nTe devolverá siempre a la pestaña anterior"},
+		{"id":"11f89cc856acc3d6","type":"text","text":"PERFIL Y ARMARIO PERSONAL:\nDonde podrás ver las prendas que tienes subidas por separado, los outfits que tienes subidos y los que tienes interés en INTERCAMBIAR","x":412,"y":-455,"width":250,"height":230,"color":"5"}
+	],
+	"edges":[
+		{"id":"af468d12d7f5c80f","fromNode":"a2f1f0e73abe7a94","fromSide":"bottom","toNode":"fa28654732950ca4","toSide":"top"},
+		{"id":"9056e55b0193f1ef","fromNode":"a2f1f0e73abe7a94","fromSide":"bottom","toNode":"5b4b35972e75a7b4","toSide":"top"},
+		{"id":"2ac4acc2b8029f65","fromNode":"fa28654732950ca4","fromSide":"bottom","toNode":"a8cd102195e37eaf","toSide":"top"},
+		{"id":"a84b22abf5c1c6d1","fromNode":"5b4b35972e75a7b4","fromSide":"bottom","toNode":"a8cd102195e37eaf","toSide":"top"},
+		{"id":"a12b725c90f9ff16","fromNode":"a2c210fe8a6bc2c3","fromSide":"bottom","toNode":"65d079c9242f4520","toSide":"top"},
+		{"id":"3d30588575016aa1","fromNode":"65d079c9242f4520","fromSide":"bottom","toNode":"a02c754db28e4159","toSide":"top"},
+		{"id":"deca82a2823e2efb","fromNode":"65d079c9242f4520","fromSide":"bottom","toNode":"c272e254e586a213","toSide":"top"},
+		{"id":"a20ab32043a8efcc","fromNode":"c272e254e586a213","fromSide":"bottom","toNode":"9642735a9f5f0d60","toSide":"bottom"},
+		{"id":"0a16e720b1d26e50","fromNode":"a02c754db28e4159","fromSide":"bottom","toNode":"9642735a9f5f0d60","toSide":"left"},
+		{"id":"cd0b955079db9072","fromNode":"b31a161924cb0974","fromSide":"left","toNode":"9642735a9f5f0d60","toSide":"right"},
+		{"id":"56623b7a2bea9a71","fromNode":"93b313aa3f734ab7","fromSide":"top","toNode":"9642735a9f5f0d60","toSide":"bottom"}
+	]
+}
