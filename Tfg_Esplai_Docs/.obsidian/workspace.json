@@ -11,10 +11,17 @@
             "id": "c344635284ecde60",
             "type": "leaf",
             "state": {
-              "type": "empty",
-              "state": {},
-              "icon": "lucide-file",
-              "title": "Nueva pestaña"
+              "type": "canvas",
+              "state": {
+                "file": "Diagrama MoSCoW.canvas",
+                "viewState": {
+                  "x": -220,
+                  "y": 266,
+                  "zoom": 0
+                }
+              },
+              "icon": "lucide-layout-dashboard",
+              "title": "Diagrama MoSCoW"
             }
           }
         ]
@@ -165,21 +172,23 @@
       "bases:Crear nueva base": false
     }
   },
-  "active": "c344635284ecde60",
+  "active": "7bc4deaad287fd5d",
   "lastOpenFiles": [
     "Wireframe/wireframe.html",
     "Wireframe",
+    "Logos/logo grandae2.kra",
+    "Logos/logo grandae.kra~",
+    "Logos/logo grandae.kra",
+    "Logos",
     "WhileFrames/wireframe.html",
     "WhileFrames/While3.html",
     "WhileFrames/While1 copy.html",
     "WhileFrames/While2.html",
     "WhileFrames/While1.html",
-    "WhileFrames",
     "Diagrama MoSCoW/Podría tener.md",
     "Diagrama MoSCoW/No tendrá.md",
     "Diagrama MoSCoW/Debería tener.md",
     "Diagrama MoSCoW/Debe tener.md",
-    "Diagrama MoSCoW.canvas",
-    "Diagrama MoSCoW"
+    "Diagrama MoSCoW.canvas"
   ]
 }
