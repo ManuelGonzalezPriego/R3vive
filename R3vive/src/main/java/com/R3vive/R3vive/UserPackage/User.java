@@ -1,11 +1,11 @@
 package com.R3vive.R3vive.UserPackage;
 
+import com.R3vive.R3vive.RolePackage.Role;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.springframework.context.annotation.Role;
 
 @Getter
 @Setter
@@ -25,7 +25,7 @@ public class User {
 
     private String avatar;
 
-    @OneToMany(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(nullable = false)
     private Role role;
 }
