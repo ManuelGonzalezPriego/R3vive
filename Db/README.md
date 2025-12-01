@@ -1,1 +1,1 @@
-**In this path push the Dumped Db / sql archives**
+**In this path push the Dumped Db**

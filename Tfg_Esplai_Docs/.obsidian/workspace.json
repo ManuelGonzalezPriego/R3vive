@@ -11,17 +11,10 @@
             "id": "c344635284ecde60",
             "type": "leaf",
             "state": {
-              "type": "canvas",
-              "state": {
-                "file": "Diagrama MoSCoW.canvas",
-                "viewState": {
-                  "x": -220,
-                  "y": 266,
-                  "zoom": 0
-                }
-              },
-              "icon": "lucide-layout-dashboard",
-              "title": "Diagrama MoSCoW"
+              "type": "empty",
+              "state": {},
+              "icon": "lucide-file",
+              "title": "Nueva pestaña"
             }
           }
         ]
@@ -47,7 +40,7 @@
                 "autoReveal": false
               },
               "icon": "lucide-folder-closed",
-              "title": "Explorador de archivos"
+              "title": "Files"
             }
           },
           {
@@ -81,7 +74,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300
+    "width": 200
   },
   "right": {
     "id": "f2ad8c1b6a9310ba",
@@ -163,17 +156,22 @@
   },
   "left-ribbon": {
     "hiddenItems": {
-      "switcher:Abrir selector rápido": false,
-      "graph:Abrir vista gráfica": false,
-      "canvas:Crear nuevo lienzo": false,
-      "daily-notes:Abrir la nota de hoy": false,
-      "templates:Insertar plantilla": false,
-      "command-palette:Abrir paleta de comandos": false,
-      "bases:Crear nueva base": false
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false
     }
   },
   "active": "7bc4deaad287fd5d",
   "lastOpenFiles": [
+    "Flujos de Usuario/FLUJOS DE USUARIO.md",
+    "Flujo + o - de la App.canvas",
+    "Diagrama MoSCoW.canvas",
+    "Untitled.md",
+    "Flujos de Usuario",
     "Wireframe/wireframe.html",
     "Wireframe",
     "Logos/logo grandae2.kra",
@@ -189,6 +187,7 @@
     "Diagrama MoSCoW/No tendrá.md",
     "Diagrama MoSCoW/Debería tener.md",
     "Diagrama MoSCoW/Debe tener.md",
-    "Diagrama MoSCoW.canvas"
+    "Diagrama MoSCoW.canvas",
+    "Diagrama MoSCoW"
   ]
 }
