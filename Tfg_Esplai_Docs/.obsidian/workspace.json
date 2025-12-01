@@ -15,9 +15,9 @@
               "state": {
                 "file": "Flujo + o - de la App.canvas",
                 "viewState": {
-                  "x": 126.26182742489218,
-                  "y": 64.09893042539952,
-                  "zoom": -1.3333333333333333
+                  "x": -107.1897821379354,
+                  "y": -81.18781579627097,
+                  "zoom": -0.7169317562083645
                 }
               },
               "icon": "lucide-layout-dashboard",
@@ -172,7 +172,7 @@
       "bases:Create new base": false
     }
   },
-  "active": "7bc4deaad287fd5d",
+  "active": "c344635284ecde60",
   "lastOpenFiles": [
     "Flujos de Usuario/FLUJOS DE USUARIO.md",
     "Flujo + o - de la App.canvas",
