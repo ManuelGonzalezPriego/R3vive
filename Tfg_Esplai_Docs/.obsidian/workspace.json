@@ -11,17 +11,10 @@
             "id": "c344635284ecde60",
             "type": "leaf",
             "state": {
-              "type": "canvas",
-              "state": {
-                "file": "Flujo + o - de la App.canvas",
-                "viewState": {
-                  "x": 126.26182742489218,
-                  "y": 64.09893042539952,
-                  "zoom": -1.3333333333333333
-                }
-              },
-              "icon": "lucide-layout-dashboard",
-              "title": "Flujo + o - de la App"
+              "type": "empty",
+              "state": {},
+              "icon": "lucide-file",
+              "title": "Nueva pestaña"
             }
           }
         ]
@@ -181,16 +174,20 @@
     "Flujos de Usuario",
     "Wireframe/wireframe.html",
     "Wireframe",
+    "Logos/logo grandae2.kra",
+    "Logos/logo grandae.kra~",
+    "Logos/logo grandae.kra",
+    "Logos",
     "WhileFrames/wireframe.html",
     "WhileFrames/While3.html",
     "WhileFrames/While1 copy.html",
     "WhileFrames/While2.html",
     "WhileFrames/While1.html",
-    "WhileFrames",
     "Diagrama MoSCoW/Podría tener.md",
     "Diagrama MoSCoW/No tendrá.md",
     "Diagrama MoSCoW/Debería tener.md",
     "Diagrama MoSCoW/Debe tener.md",
+    "Diagrama MoSCoW.canvas",
     "Diagrama MoSCoW"
   ]
 }
