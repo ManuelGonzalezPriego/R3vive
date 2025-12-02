@@ -35,6 +35,11 @@ const Home: React.FC = () => {
             <HeroSection onButtonClick={() => { console.log('HeroSection button clicked'); }} />
 
             <div className="filters-bar">
+                {filters.map((filter) => (
+                    <FilterChip key={filter} label={filter} isActive={false} onClick={function (): void {
+                        throw new Error('Function not implemented.');
+                    }} />
+                ))}
             </div>
 
             <div className="grid">
