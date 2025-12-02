@@ -1,6 +1,7 @@
 
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import aimar from '../assets/aimar.jpg';
 
 const OutfitDetail: React.FC = () => {
     const navigate = useNavigate();
@@ -14,6 +15,7 @@ const OutfitDetail: React.FC = () => {
         rating: 125,
         isExchangeable: true,
         isPurchasable: true,
+        imageIcon: "tshirt"
     };
 
     return (
@@ -27,6 +29,13 @@ const OutfitDetail: React.FC = () => {
 
             <div className="detail-container">
                 {/* Columna Izquierda:  añadir una Imagen/placeholder */}
+                <div className="detail-gallery" style={{
+                    backgroundImage: `url(${aimar})`,
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center',
+                    backgroundRepeat: 'no-repeat',
+                }}>
+                </div>
 
                 {/* Columna Derecha: Info*/}
                 <div className="detail-info">
