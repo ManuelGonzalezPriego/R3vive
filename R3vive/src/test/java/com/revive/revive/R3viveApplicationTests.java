@@ -1,4 +1,4 @@
-package com.R3vive.R3vive;
+package com.revive.revive;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

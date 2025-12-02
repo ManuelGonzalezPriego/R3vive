@@ -1,6 +1,6 @@
-package com.R3vive.R3vive.UserPackage;
+package com.revive.revive.user;
 
-import com.R3vive.R3vive.RolePackage.Role;
+import com.revive.revive.role.Role;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
