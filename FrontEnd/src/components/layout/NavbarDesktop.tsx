@@ -1,5 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
+import user from '../../assets/user.svg';
 
 const NavbarDesktop: React.FC = () => {
     return (
@@ -16,7 +17,8 @@ const NavbarDesktop: React.FC = () => {
                 <NavLink to="/outfits" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}><i className="fas fa-layer-group"></i> Outfits</NavLink>
                 <div className="nav-link"><i className="far fa-heart"></i> Favoritos</div>
                 <NavLink to="/profile" className="nav-link">
-                    <div style={{ width: '35px', height: '35px', background: '#dfe6e9', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><i className="fas fa-user"></i></div>
+                    <div style={{ width: '35px', height: '35px', background: '#dfe6e9', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <img src={user} alt="User" style={{ width: '70%', height: '100%', objectFit: 'contain' }} /></div>
                     <span>Perfil</span>
                 </NavLink>
                 <div className="btn-sell">Vender</div>
