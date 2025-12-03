@@ -3,7 +3,6 @@ export interface CreateRoleDTO {
 }
 
 export interface Role extends CreateRoleDTO {
-  _id: string;
-  userIds?: string[];
+  id: number;
 }
 

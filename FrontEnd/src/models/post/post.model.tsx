@@ -8,5 +8,5 @@ export interface CreatePostDTO {
 }
 
 export interface Post extends CreatePostDTO {
-  _id: string;
+  id: number;
 }

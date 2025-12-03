@@ -7,5 +7,5 @@ export interface CreateOutfitDTO {
 }
 
 export interface Outfit extends CreateOutfitDTO {
-  _id: string;
+  id: number;
 }

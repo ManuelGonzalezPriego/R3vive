@@ -6,5 +6,5 @@ export interface CreateClosetDTO {
 }
 
 export interface Closet extends CreateClosetDTO {
-  _id: string;
+  id: number;
 }

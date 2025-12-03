@@ -8,5 +8,5 @@ export interface CreateGarmentDTO {
 }
 
 export interface Garment extends CreateGarmentDTO {
-  _id: string;
+  id: number;
 }
