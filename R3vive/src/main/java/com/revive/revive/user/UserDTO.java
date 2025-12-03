@@ -7,8 +7,9 @@ import lombok.*;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@ToString
 public class UserDTO {
-    private String userName;
+    private String username;
     private String email;
     private String avatar;
     private Long roleId;

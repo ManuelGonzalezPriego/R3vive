@@ -2,7 +2,6 @@ package com.revive.revive.user;
 
 import com.revive.revive.mapper.MapperUser;
 import com.revive.revive.role.Role;
-import com.revive.revive.role.RoleRepository;
 import com.revive.revive.role.RoleService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -32,14 +31,32 @@ public class UserService {
     }
 
     public Optional<User> getUserByName(String name){
-        return this.repository.findByUserName(name);
+        return this.repository.findByUsername(name);
     }
 
-    public User postUser(UserDTO dto){
+    public User createUser(UserDTO dto){
         Role role=this.roleService.getRollById(dto.getRoleId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Role dont found"));
         User user=this.mapperUser.toDto(dto);
         user.setRole(role);
+        System.out.println(user.toString());
         return this.repository.save(user);
+    }
+
+    public User updateUser(Long id,UserDTO dto){
+        User existingUser = this.repository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+        Role role=this.roleService.getRollById(dto.getRoleId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Role dont found"));
+        User user = this.mapperUser.toDto(dto);
+        user.setRole(role);
+        user.setId(id);
+        return this.repository.save(user);
+    }
+
+    public void deleteUser(Long id){
+        User user = this.repository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+        this.repository.delete(user);
     }
 }

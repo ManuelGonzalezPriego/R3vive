@@ -18,7 +18,7 @@ public class User {
     private Long id;
 
     @Column(name="user_name", unique = true, nullable = false)
-    private String userName;
+    private String username;
 
     @Column(nullable = false)
     private String email;
@@ -33,7 +33,7 @@ public class User {
     public String toString() {
         final StringBuilder sb = new StringBuilder("User{");
         sb.append("id=").append(id);
-        sb.append(", userName='").append(userName).append('\'');
+        sb.append(", username='").append(username).append('\'');
         sb.append(", email='").append(email).append('\'');
         sb.append(", avatar='").append(avatar).append('\'');
         sb.append(", role=").append(role);

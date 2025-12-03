@@ -36,8 +36,19 @@ public class UserController {
 
     @PostMapping
     public ResponseEntity<User> createUser(@RequestBody UserDTO user) {
-        User newUser = this.userService.postUser(user);
+        User newUser = this.userService.createUser(user);
         URI location = URI.create("/api/v1/user/" + newUser.getId());
         return ResponseEntity.created(location).body(newUser);
+    }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<User> updateUser(@PathVariable Long id,@RequestBody UserDTO user) {
+        User updatedUser = this.userService.updateUser(id, user);
+        return ResponseEntity.ok(updatedUser);
+    }
+
+    @DeleteMapping("/{id}")
+    public void deleteUser(@PathVariable Long id){
+        this.userService.deleteUser(id);
     }
 }
