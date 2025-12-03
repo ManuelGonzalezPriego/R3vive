@@ -4,9 +4,11 @@ import com.revive.revive.mapper.MapperUser;
 import com.revive.revive.role.Role;
 import com.revive.revive.role.RoleService;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.net.URI;
 import java.util.List;
 import java.util.Optional;
 
@@ -14,12 +16,10 @@ import java.util.Optional;
 public class UserService {
     private final UserRepository repository;
     private final MapperUser mapperUser;
-    private final RoleService roleService;
 
     public UserService(UserRepository repository,MapperUser mapperUser, RoleService roleService) {
         this.repository = repository;
         this.mapperUser= mapperUser;
-        this.roleService= roleService;
     }
 
     public List<User> getAllUsers(){
@@ -35,8 +35,9 @@ public class UserService {
     }
 
     public User createUser(UserDTO dto){
-        Role role=this.roleService.getRollById(dto.getRoleId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Role dont found"));
+        Role role=new Role();
+        URI location = URI.create("/api/v1/role/" + dto.getRoleId());
+        ResponseEntity.created(location).body(role);
         User user=this.mapperUser.toDto(dto);
         user.setRole(role);
         System.out.println(user.toString());
@@ -46,8 +47,9 @@ public class UserService {
     public User updateUser(Long id,UserDTO dto){
         User existingUser = this.repository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
-        Role role=this.roleService.getRollById(dto.getRoleId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Role dont found"));
+        Role role=new Role();
+        URI location = URI.create("/api/v1/role/" + dto.getRoleId());
+        ResponseEntity.created(location).body(role);
         User user = this.mapperUser.toDto(dto);
         user.setRole(role);
         user.setId(id);
