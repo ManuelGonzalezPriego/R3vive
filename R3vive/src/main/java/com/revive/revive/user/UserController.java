@@ -24,21 +24,18 @@ public class UserController {
 
     @GetMapping("/id")
     public User getUserById(@RequestParam Long id){
-        return this.userService.getUserById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User dont found"));
+        return this.userService.getUserById(id);
     }
 
     @GetMapping("/name")
     public User getUserById(@RequestParam String nombre){
-        return this.userService.getUserByName(nombre)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User dont found"));
+        return this.userService.getUserByName(nombre);
     }
 
     @PostMapping
     public ResponseEntity<User> createUser(@RequestBody UserDTO user) {
         User newUser = this.userService.createUser(user);
-        URI location = URI.create("/api/v1/user/" + newUser.getId());
-        return ResponseEntity.created(location).body(newUser);
+        return ResponseEntity.ok(newUser);
     }
 
     @PatchMapping("/{id}")

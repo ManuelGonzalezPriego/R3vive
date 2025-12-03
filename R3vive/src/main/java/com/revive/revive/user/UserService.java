@@ -1,64 +1,55 @@
 package com.revive.revive.user;
 
 import com.revive.revive.mapper.MapperUser;
-import com.revive.revive.role.Role;
+import com.revive.revive.role.RoleRepository;
 import com.revive.revive.role.RoleService;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.net.URI;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class UserService {
     private final UserRepository repository;
     private final MapperUser mapperUser;
+    private final RoleRepository roleRepository;
 
-    public UserService(UserRepository repository,MapperUser mapperUser, RoleService roleService) {
+    public UserService(UserRepository repository,MapperUser mapperUser, RoleService roleService, RoleRepository roleRepository) {
         this.repository = repository;
         this.mapperUser= mapperUser;
+        this.roleRepository= roleRepository;
     }
 
     public List<User> getAllUsers(){
         return this.repository.findAll();
     }
 
-    public Optional<User> getUserById(Long id){
-        return this.repository.findById(id);
+    public User getUserById(Long id){
+        return this.repository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,"User not found"));
     }
 
-    public Optional<User> getUserByName(String name){
-        return this.repository.findByUsername(name);
+    public User getUserByName(String name){
+        return this.repository.findByUsername(name).orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,"User not found"));
     }
 
     public User createUser(UserDTO dto){
-        Role role=new Role();
-        URI location = URI.create("/api/v1/role/" + dto.getRoleId());
-        ResponseEntity.created(location).body(role);
         User user=this.mapperUser.toDto(dto);
-        user.setRole(role);
+        user.setRole(this.roleRepository.findById(dto.getRoleId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,"Role not found")));
         System.out.println(user.toString());
         return this.repository.save(user);
     }
 
     public User updateUser(Long id,UserDTO dto){
-        User existingUser = this.repository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
-        Role role=new Role();
-        URI location = URI.create("/api/v1/role/" + dto.getRoleId());
-        ResponseEntity.created(location).body(role);
+        User existingUser = this.repository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,"User not found"));
         User user = this.mapperUser.toDto(dto);
-        user.setRole(role);
+        user.setRole(this.roleRepository.findById(dto.getRoleId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,"Role not found")));
         user.setId(id);
         return this.repository.save(user);
     }
 
     public void deleteUser(Long id){
-        User user = this.repository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+        User user = this.repository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,"User not found"));
         this.repository.delete(user);
     }
 }

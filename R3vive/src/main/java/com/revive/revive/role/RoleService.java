@@ -5,7 +5,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class RoleService {
@@ -15,8 +14,8 @@ public class RoleService {
         this.repository = repository;
     }
 
-    public Optional<Role> getRollById(Long id){
-        return this.repository.findById(id);
+    public Role getRoleById(Long id){
+        return this.repository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,"Role not found"));
     }
 
     public List<Role> getAllRoles(){
