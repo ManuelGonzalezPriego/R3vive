@@ -12,4 +12,7 @@ export interface User {
   email: string;
   avatar?: string;
   roleId: string;
+  garmentIds: string[]; // Lista de prendas del usuario
+  outfitIds: string[]; // Lista de outfits 
+  postIds: string[]; // lisa de pos
 }

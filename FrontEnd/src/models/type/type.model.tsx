@@ -4,4 +4,5 @@ export interface CreateTypeDTO {
 
 export interface Type extends CreateTypeDTO {
   _id: string;
+  garmentIds?: string[];
 }
