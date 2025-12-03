@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>R3vive - Iniciar Sesión</title>
+    <!-- Iconos y Fuentes -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #00b894;
+            --secondary: #6c5ce7;
+            --dark: #2d3436;
+            --text-gray: #636e72;
+            --bg-gray: #f5f6fa;
+            --white: #ffffff;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+        
+        body { 
+            background-color: var(--bg-gray); 
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* --- CONTENEDOR PRINCIPAL (CARD) --- */
+        .auth-card {
+            background: white; 
+            width: 100%; 
+            max-width: 900px;
+            border-radius: 20px; 
+            overflow: hidden; 
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            display: flex; 
+            flex-direction: column;
+            min-height: 600px;
+        }
+
+        @media (min-width: 768px) {
+            .auth-card { flex-direction: row; }
+        }
+
+        /* --- LADO IZQUIERDO (BANNER) --- */
+        .auth-banner {
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            padding: 40px; 
+            color: white; 
+            display: flex; 
+            flex-direction: column;
+            justify-content: center; 
+            align-items: center; 
+            text-align: center;
+            position: relative; 
+            overflow: hidden;
+        }
+
+        @media (min-width: 768px) { 
+            .auth-banner { width: 45%; } 
+        }
+
+        .auth-banner i.logo-icon { font-size: 80px; margin-bottom: 20px; opacity: 0.9; }
+        .auth-banner h2 { font-size: 28px; margin-bottom: 10px; font-weight: 700; }
+        .auth-banner p { opacity: 0.95; font-size: 14px; line-height: 1.6; max-width: 80%; }
+
+        /* Círculos decorativos abstractos */
+        .deco-circle {
+            position: absolute; border-radius: 50%; background: white; opacity: 0.1;
+        }
+
+        /* --- LADO DERECHO (FORMULARIO) --- */
+        .auth-form-container {
+            padding: 50px 40px; 
+            flex: 1; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center;
+            background: white;
+        }
+
+        /* Pestañas (Login / Registro) */
+        .auth-tabs {
+            display: flex; 
+            border-bottom: 2px solid #f1f2f6; 
+            margin-bottom: 30px;
+        }
+
+        .auth-tab {
+            padding: 10px 20px; 
+            font-weight: 600; 
+            color: var(--text-gray);
+            cursor: pointer; 
+            border-bottom: 2px solid transparent; 
+            margin-bottom: -2px; 
+            transition: all 0.3s;
+            font-size: 16px;
+        }
+
+        .auth-tab.active {
+            color: var(--secondary); 
+            border-bottom-color: var(--secondary);
+        }
+
+        /* Botones Sociales */
+        .social-login { display: flex; flex-direction: column; gap: 12px; margin-bottom: 25px; }
+
+        .btn-social {
+            width: 100%; padding: 12px; border: 1px solid #dfe6e9; border-radius: 8px;
+            background: white; font-weight: 500; color: var(--dark); cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            transition: background 0.2s; font-size: 14px;
+        }
+        .btn-social:hover { background: #f5f6fa; }
+
+        /* Separador */
+        .divider {
+            text-align: center; position: relative; margin-bottom: 25px; color: var(--text-gray); font-size: 12px;
+        }
+        .divider::before, .divider::after {
+            content: ''; position: absolute; top: 50%; width: 40%; height: 1px; background: #eee;
+        }
+        .divider::before { left: 0; }
+        .divider::after { right: 0; }
+
+        /* Inputs y Botones */
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 8px; color: var(--dark); text-transform: uppercase; letter-spacing: 0.5px; }
+
+        .auth-input {
+            width: 100%; padding: 14px 15px; border: 1px solid #dfe6e9; border-radius: 8px;
+            background: #fdfdfd; outline: none; transition: all 0.2s; font-size: 14px;
+        }
+        .auth-input:focus { border-color: var(--secondary); background: white; box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.1); }
+
+        .btn-full {
+            width: 100%; background: var(--primary); color: white; border: none;
+            padding: 14px; border-radius: 8px; font-weight: 600; cursor: pointer;
+            margin-top: 10px; transition: transform 0.2s, background 0.2s; font-size: 16px;
+        }
+        .btn-full:hover { background: #00a382; transform: translateY(-2px); }
+
+        .forgot-pass {
+            display: block; text-align: right; margin-bottom: 20px;
+            font-size: 12px; color: var(--secondary); text-decoration: none; font-weight: 500;
+        }
+        .forgot-pass:hover { text-decoration: underline; }
+
+        .terms-text { font-size: 11px; color: var(--text-gray); margin-top: 20px; text-align: center; line-height: 1.5; }
+        .terms-text a { color: var(--secondary); text-decoration: none; }
+
+        /* Animación de cambio de formulario */
+        .form-view { display: none; animation: fadeIn 0.4s ease; }
+        .form-view.active { display: block; }
+
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(10px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+    </style>
+</head>
+<body>
+
+    <div class="auth-card">
+        
+        <!-- Lado Izquierdo (Visual) -->
+        <div class="auth-banner">
+            <!-- Círculos decorativos de fondo -->
+            <div class="deco-circle" style="width: 250px; height: 250px; top: -80px; left: -80px;"></div>
+            <div class="deco-circle" style="width: 180px; height: 180px; bottom: -40px; right: -40px;"></div>
+            
+            <i class="fas fa-recycle logo-icon"></i>
+            <h2>R3vive</h2>
+            <p>La comunidad donde la moda cobra una segunda vida. Únete al movimiento sostenible.</p>
+        </div>
+
+        <!-- Lado Derecho (Interactivo) -->
+        <div class="auth-form-container">
+            
+            <!-- Selector Login / Registro -->
+            <div class="auth-tabs">
+                <div class="auth-tab active" onclick="toggleAuthMode('login')">Inicia sesión</div>
+                <div class="auth-tab" onclick="toggleAuthMode('register')">Regístrate</div>
+            </div>
+
+            <!-- FORMULARIO LOGIN -->
+            <form id="form-login" class="form-view active" onsubmit="event.preventDefault(); alert('Login enviado');">
+                <div class="form-group">
+                    <label>Nick Name</label>
+                    <input type="text" class="auth-input" placeholder="ej. R3viver<3">
+                </div>
+		<div class="form-group">
+                    <label>Email</label>
+                    <input type="text" class="auth-input" placeholder="ej. usuario@r3vive.com">
+                </div>
+                <div class="form-group">
+                    <label>Contraseña</label>
+                    <input type="password" class="auth-input" placeholder="••••••••">
+                </div>
+                
+                <a href="#" class="forgot-pass">¿Olvidaste tu contraseña?</a>
+                
+                <button class="btn-full">Entrar</button>
+            </form>
+
+            <!-- FORMULARIO REGISTRO -->
+            <form id="form-register" class="form-view" onsubmit="event.preventDefault(); alert('Registro enviado');">
+                <div class="form-group">
+                    <label>Nick Name</label>
+                    <input type="text" class="auth-input" placeholder="ej. R3viver<3">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" class="auth-input" placeholder="ej. usuario@r3vive.com">
+                </div>
+                <div class="form-group">
+                    <label>Contraseña</label>
+                    <input type="password" class="auth-input" placeholder="Crea una contraseña segura">
+                </div>
+		<div class="form-group">
+                    <label>Confirmar Contraseña</label>
+                    <input type="password" class="auth-input" placeholder="Confirma la contraseña insertada">
+                </div>
+                
+                <button class="btn-full">Crear Cuenta</button>
+                
+                <p class="terms-text">
+                    Al registrarte, aceptas nuestros <a href="#">Términos y Condiciones</a> y confirmas que has leído nuestra <a href="#">Política de Privacidad</a>.
+                </p>
+            </form>
+
+        </div>
+    </div>
+
+    <script>
+        function toggleAuthMode(mode) {
+            // Actualizar pestañas
+            const tabs = document.querySelectorAll('.auth-tab');
+            tabs.forEach(t => t.classList.remove('active'));
+            
+            // Actualizar formularios
+            const forms = document.querySelectorAll('.form-view');
+            forms.forEach(f => f.classList.remove('active'));
+
+            if (mode === 'login') {
+                tabs[0].classList.add('active');
+                document.getElementById('form-login').classList.add('active');
+            } else {
+                tabs[1].classList.add('active');
+                document.getElementById('form-register').classList.add('active');
+            }
+        }
+    </script>
+
+</body>
+</html>
