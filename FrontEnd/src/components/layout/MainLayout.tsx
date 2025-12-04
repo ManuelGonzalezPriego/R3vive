@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import NavbarDesktop from './NavbarDesktop';
 import NavMobile from './NavMobile';
+import { NavLink } from 'react-router-dom';
+import UserSVG from '../../assets/user.svg';
 
 interface MainLayoutProps {
     children: ReactNode;
@@ -9,12 +11,28 @@ interface MainLayoutProps {
 const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
     return (
         <>
-            {/* Header Móvil (el del wireframe) */}
             <div className="header-mobile">
                 <h1>R3vive</h1>
-                <div style={{ width: '35px', height: '35px', background: '#f1f2f6', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <i className="fas fa-search"></i>
-                </div>
+                {/* Ícono de Usuario  */}
+                <NavLink to="/profile" style={{ display: 'flex', alignItems: 'center' }}>
+                    <div style={{
+                        width: '35px',
+                        height: '35px',
+                        background: '#dfe6e9',
+                        borderRadius: '50%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        overflow: 'hidden',
+                        padding: '3px'
+                    }}>
+                        <img
+                            src={UserSVG}
+                            alt="Perfil"
+                            style={{ width: '70%', height: '100%', objectFit: 'contain' }}
+                        />
+                    </div>
+                </NavLink>
             </div>
 
             <NavbarDesktop />

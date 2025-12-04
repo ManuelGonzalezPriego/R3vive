@@ -462,3 +462,57 @@ body {
         padding: 0;
     }
 }
+
+/* VISTA PERFIL (Sidebar en Desktop) */
+.profile-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+@media (min-width: 1024px) {
+    .profile-layout {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: 30px;
+    }
+}
+
+.sidebar {
+    background: var(--white);
+    padding: 20px;
+    border-radius: var(--radius);
+    text-align: center;
+    height: fit-content;
+    box-shadow: var(--shadow);
+}
+
+.sidebar ul {
+    text-align: left;
+    margin-top: 20px;
+    list-style: none;
+}
+
+.sidebar li {
+    padding: 12px;
+    cursor: pointer;
+    border-radius: 8px;
+    color: var(--text-gray);
+    margin-bottom: 5px;
+    transition: background 0.2s;
+}
+
+.sidebar li:hover {
+    background: #f1f2f6;
+}
+
+.sidebar li.active {
+    background: #f1f2f6;
+    color: var(--dark);
+    font-weight: 600;
+}
+
+/* Estilo específico para el botón de Cerrar Sesión */
+.sidebar li[style*="color: #ff7675"] {
+    font-weight: 600;
+}

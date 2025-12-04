@@ -12,7 +12,7 @@ const initialUserState: UserState = {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-    const [UserState, setUserState] = useState<UserState>(initialUserState);
+    const [userState, setUserState] = useState<UserState>(initialUserState);
 
     const login = (id: number, username: string, tokens: number) => {
         setUserState({
@@ -34,7 +34,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
 
     const value = {
-        ...UserState,
+        ...userState,
         login,
         logout,
         updateTokens

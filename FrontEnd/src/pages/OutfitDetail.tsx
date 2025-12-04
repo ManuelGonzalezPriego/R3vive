@@ -13,9 +13,9 @@ const OutfitDetail: React.FC = () => {
 
     // Datos simulados del vendedor y descripción (No vienen del dataService simplificado)
     const sellerData = {
-        name: "Marta_Styles",
-        rating: 42,
-        description: "Sudadera original de los 90. Estado impecable.",
+        name: "user__0000",
+        rating: 150,
+        description: "Descripcion del artículo"
     };
 
     // Manejo de error o artículo no encontrado

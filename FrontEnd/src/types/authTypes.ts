@@ -5,9 +5,9 @@ export interface UserState {
     tokens: number;
 }
 
-export interface AuthContextType {
+export interface AuthContextType extends UserState {
     login: (userId: number, username: string, tokens: number) => void;
     logout: () => void;
     //Esto actualiza tokens por ejemplo despues de un intercambio
-    updatetokens: (newtokens: number) => void;
+    updateTokens: (newTokens: number) => void;
 }
