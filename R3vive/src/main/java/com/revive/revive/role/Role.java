@@ -8,7 +8,7 @@ import lombok.*;
 
 import java.util.Optional;
 
-@Entity(name = "roles_id" )
+@Entity(name = "roles" )
 @NoArgsConstructor
 @AllArgsConstructor
 @Getter
