@@ -1,11 +1,16 @@
 package com.revive.revive.user;
 
+import com.revive.revive.garment.Garment;
+import com.revive.revive.outfit.Outfit;
 import com.revive.revive.role.Role;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Getter
 @Setter
@@ -28,6 +33,13 @@ public class User {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(nullable = false)
     private Role role;
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Garment> garments = new ArrayList<>();
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Outfit> outfits = new ArrayList<>();
+
 
     @Override
     public String toString() {
