@@ -8,12 +8,26 @@ interface MainLayoutProps {
     children: ReactNode;
 }
 
+const Footer: React.FC = () => {
+    return (
+        <footer className="app-footer">
+            <div className="footer-content container">
+                <p>&copy; {new Date().getFullYear()} R3vive. Todos los derechos reservados.</p>
+                <div className="footer-links">
+                    <NavLink to="/legal/privacy">Privacidad</NavLink>
+                    <NavLink to="/legal/terms">Términos</NavLink>
+                    <a href="mailto:soporte@r3vive.com">Soporte</a>
+                </div>
+            </div>
+        </footer>
+    );
+};
+
 const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
     return (
         <>
             <div className="header-mobile">
                 <h1>R3vive</h1>
-                {/* Ícono de Usuario  */}
                 <NavLink to="/profile" style={{ display: 'flex', alignItems: 'center' }}>
                     <div style={{
                         width: '35px',
@@ -40,6 +54,8 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
             <div className="container">
                 {children}
             </div>
+
+            <Footer />
 
             <NavMobile />
         </>

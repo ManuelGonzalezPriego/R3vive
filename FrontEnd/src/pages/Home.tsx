@@ -1,32 +1,33 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import HeroSection from '../components/ui/HeroSection';
 import FilterChip from '../components/ui/FilterChip';
 import ProductCard from '../components/common/ProductCard';
-import { useNavigate } from 'react-router-dom';
 import { mockProducts } from '../services/dataService';
-
-// Datos de ejemplo para el Grid de Productos 
-
 
 const filters = ["Todo", "Novedades", "Zapatillas", "Vintage", "Accesorios"];
 
 const Home: React.FC = () => {
+    const [activeFilter, setActiveFilter] = useState('Todo');
     const navigate = useNavigate();
 
-    const handleCardClick = (id: number) => {
-        // Al hacer clic, navega a la ruta /item/ con el ID de la tarjeta
-        navigate(`/item/${id}`);
+    // Función de ejemplo
+    const handleInspirationClick = () => {
+        navigate('/outfits');
     };
 
     return (
         <div id="view-home">
-            <HeroSection onButtonClick={() => { console.log('HeroSection button clicked'); }} />
+            <HeroSection onButtonClick={handleInspirationClick} />
 
             <div className="filters-bar">
                 {filters.map((filter) => (
-                    <FilterChip key={filter} label={filter} isActive={false} onClick={function (): void {
-                        throw new Error('Function not implemented.');
-                    }} />
+                    <FilterChip
+                        key={filter}
+                        label={filter}
+                        isActive={filter === activeFilter}
+                        onClick={() => setActiveFilter(filter)}
+                    />
                 ))}
             </div>
 
@@ -35,7 +36,6 @@ const Home: React.FC = () => {
                     <ProductCard
                         key={product.id}
                         product={product}
-                        onClick={() => handleCardClick(product.id)}
                     />
                 ))}
             </div>

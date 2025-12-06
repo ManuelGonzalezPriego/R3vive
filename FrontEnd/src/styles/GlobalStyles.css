@@ -25,6 +25,8 @@ body {
     padding-bottom: 80px;
 }
 
+
+
 @media (min-width: 1024px) {
     body {
         padding-bottom: 0;
@@ -215,12 +217,12 @@ body {
 }
 
 /* --- 3. LAYOUT GENERAL Y COMPONENTES --- */
-/* CORRECCIÓN CLAVE: El .container debe estar centrado y limitado a 1200px. */
+
 .container {
     max-width: 1200px;
     margin: 0 auto;
     padding: 20px;
-    min-height: 80vh;
+    min-height: calc(100vh - 180px);
 }
 
 /* HERO & FILTROS */
@@ -329,6 +331,7 @@ body {
     box-shadow: var(--shadow);
     cursor: pointer;
     transition: transform 0.2s;
+    position: relative;
 }
 
 .card:hover {
@@ -512,7 +515,59 @@ body {
     font-weight: 600;
 }
 
-/* Estilo específico para el botón de Cerrar Sesión */
 .sidebar li[style*="color: #ff7675"] {
     font-weight: 600;
+}
+
+/* --- 4. ESTILOS DEL FOOTER SIMPLE --- */
+.app-footer {
+    background-color: var(--white);
+    color: var(--text-gray);
+    padding: 10px 0;
+    border-top: 1px solid #eee;
+    margin-top: 20px;
+}
+
+.footer-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+}
+
+.footer-content p {
+    margin: 0;
+}
+
+.footer-links {
+    display: flex;
+    gap: 15px;
+}
+
+.footer-links a {
+    color: var(--text-gray);
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.footer-links a:hover {
+    color: var(--secondary);
+}
+
+
+@media (min-width: 768px) {
+    .footer-content {
+        flex-direction: row;
+        justify-content: space-between;
+        gap: 20px;
+    }
+
+    .footer-content p {
+        order: 2;
+    }
+
+    .footer-links {
+        order: 1;
+    }
 }

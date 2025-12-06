@@ -30,7 +30,7 @@ const NavMobile: React.FC = () => {
                 <i className="far fa-heart"></i> <span>Favoritos</span>
             </NavLink>
 
-            <NavLink to="/profile" className={`nav-item ${isActive('/profile') ? 'active' : ''}`}>
+            <NavLink to="/profile" end className={`nav-item ${isActive('/profile') ? 'active' : ''}`}>
                 <i className="far fa-user"></i> <span>Perfil</span>
             </NavLink>
         </div>

@@ -1,7 +1,7 @@
-
 import React from 'react';
 import ProductCard from '../components/common/ProductCard';
 import { FullWardrobe } from '../services/dataService';
+import type { WardrobeItem } from '../types/WardrobeItem';
 
 const UserWardrobe: React.FC = () => {
     return (
@@ -9,13 +9,12 @@ const UserWardrobe: React.FC = () => {
             <h2>Mi Armario Completo</h2>
             <p style={{ marginBottom: '20px', color: 'var(--text-gray)' }}>Aquí están todas tus prendas subidas hasta la fecha.</p>
 
-            {/* El grid utiliza el estilo genérico de 5 columnas en desktop */}
             <div className="grid">
-                {FullWardrobe.map(item => (
+                {FullWardrobe.map((item: WardrobeItem) => (
                     <ProductCard
                         key={item.id}
                         product={item}
-                        onClick={() => console.log(`Ver item ${item.id} en detalle`)}
+                        hideFavorite={true}
                     />
                 ))}
             </div>

@@ -6,4 +6,5 @@ export interface ProductCardData {
     isExchange: boolean; // True si es solo intercambio
     imageColor: string; // De mientras que no hay foto
     icon: string;
+    isFavorite?: boolean;
 }
