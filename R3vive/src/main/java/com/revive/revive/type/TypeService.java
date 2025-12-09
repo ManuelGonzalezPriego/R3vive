@@ -1,20 +1,17 @@
 package com.revive.revive.type;
 
-import com.revive.revive.role.Role;
-import com.revive.revive.user.User;
-import com.revive.revive.user.UserDTO;
+import com.revive.revive.garment.GarmentRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
-import java.util.Optional;
+
 
 @Service
 public class TypeService {
     private final TypeRepository repository;
-
-    public TypeService(TypeRepository repository) {
+    public TypeService(TypeRepository repository, GarmentRepository garmentRepository) {
         this.repository = repository;
     }
 

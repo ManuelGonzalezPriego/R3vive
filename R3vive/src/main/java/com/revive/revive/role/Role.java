@@ -20,8 +20,4 @@ public class Role {
     private Long id;
 
     private String role;
-
-    public Optional<Role> orElseThrow(Object roleDontFound) {
-        return null;
-    }
 }

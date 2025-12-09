@@ -1,11 +1,16 @@
 package com.revive.revive.user;
 
+import com.revive.revive.garment.Garment;
+import com.revive.revive.outfit.Outfit;
 import com.revive.revive.role.Role;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Getter
 @Setter

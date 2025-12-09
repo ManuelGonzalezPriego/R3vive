@@ -36,7 +36,6 @@ public class UserService {
     public User createUser(UserDTO dto){
         User user=this.mapperUser.toDto(dto);
         user.setRole(this.roleRepository.findById(dto.getRoleId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,"Role not found")));
-        System.out.println(user.toString());
         return this.repository.save(user);
     }
 
