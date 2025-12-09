@@ -5,8 +5,6 @@ import com.revive.revive.type.Type;
 import com.revive.revive.user.User;
 import jakarta.persistence.*;
 import lombok.*;
-
-import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -30,13 +28,13 @@ public class Garment {
     @JoinColumn(name = "outfit_id")
     private Outfit outfit;
 
-    @OneToMany(mappedBy = "garment", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Type> types = new ArrayList<>();
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "garment_id")
-    private Garment garment;
-
+    @ManyToMany
+    @JoinTable(
+            name = "garment_type_join",
+            joinColumns = @JoinColumn(name = "garment_id"),
+            inverseJoinColumns = @JoinColumn(name = "type_id")
+    )
+    private List<Type> types;
 
 
     @Override

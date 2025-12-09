@@ -16,10 +16,4 @@ public class Type {
     private Long id;
 
     private String type;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "garment_id")
-    private Garment garment;
-
-
 }

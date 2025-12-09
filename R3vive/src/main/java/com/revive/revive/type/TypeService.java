@@ -39,14 +39,4 @@ public class TypeService {
     public void deleteType(Long typeId){
         this.repository.delete(this.repository.findById(typeId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Type not found")));
     }
-    public Type createType(TypeDTO dto){
-        Type type = new Type();
-        type.setType(capitalize(dto.getType()));
-
-        Garment garment = garmentRepository.findById(dto.getGarmentId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Garment not found"));
-
-        type.setGarment(garment);
-        return repository.save(type);
-    }
 }

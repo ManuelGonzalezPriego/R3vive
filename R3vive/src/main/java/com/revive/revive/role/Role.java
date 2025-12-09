@@ -8,7 +8,7 @@ import lombok.*;
 
 import java.util.Optional;
 
-@Entity(name = "roles_id" )
+@Entity(name = "roles" )
 @NoArgsConstructor
 @AllArgsConstructor
 @Getter
@@ -20,8 +20,4 @@ public class Role {
     private Long id;
 
     private String role;
-
-    public Optional<Role> orElseThrow(Object roleDontFound) {
-        return null;
-    }
 }
