@@ -1,10 +1,9 @@
 export interface CreatePostDTO {
   title: string;
-  description?: string;
+  description: string;
   date: string;
-  outfitId: string;
+  outfitId: number;
   authorId: string;
-  published: boolean;
 }
 
 export interface Post extends CreatePostDTO {

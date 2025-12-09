@@ -1,10 +1,8 @@
 export interface CreateGarmentDTO {
   name: string;
+  types: number[];
   price: number;
-  userId: string;
-  typeId: string;
-  image?: string;
-  tags?: string[];
+  userId: number;
 }
 
 export interface Garment extends CreateGarmentDTO {

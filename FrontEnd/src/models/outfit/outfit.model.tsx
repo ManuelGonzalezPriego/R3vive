@@ -1,8 +1,10 @@
+import type { Garment } from "../garment/garment.model";
+import type { User } from "../user/user.model";
+
 export interface CreateOutfitDTO {
   name: string;
-  garmentIds: string[];
-  userId: string;
-  description?: string;
+  garments: Garment[];
+  user: User;
   image?: string;
 }
 
