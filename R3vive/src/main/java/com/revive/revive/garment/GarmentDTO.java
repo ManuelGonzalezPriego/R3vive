@@ -1,6 +1,5 @@
 package com.revive.revive.garment;
 
-import com.revive.revive.type.Type;
 import lombok.*;
 
 import java.util.List;

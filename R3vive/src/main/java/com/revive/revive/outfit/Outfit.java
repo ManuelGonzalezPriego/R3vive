@@ -1,5 +1,8 @@
 package com.revive.revive.outfit;
 
+import com.fasterxml.jackson.annotation.JsonIdentityInfo;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import com.revive.revive.garment.Garment;
 import com.revive.revive.user.User;
 import jakarta.persistence.*;
@@ -11,6 +14,11 @@ import java.util.List;
 @Entity
 @Table(name = "outfits")
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor
+
+@JsonIdentityInfo(
+        generator = ObjectIdGenerators.PropertyGenerator.class,
+        property = "id" // Usa el ID del Outfit como referencia
+)
 public class Outfit {
 
     @Id
@@ -25,11 +33,7 @@ public class Outfit {
     private User user;
 
 
-    @OneToMany(
-            mappedBy = "outfit",
-            cascade = CascadeType.ALL,
-            orphanRemoval = true
-    )
+    @OneToMany(mappedBy = "outfit", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Garment> garmentList = new ArrayList<>();
 
     public void addGarment(Garment garment) {

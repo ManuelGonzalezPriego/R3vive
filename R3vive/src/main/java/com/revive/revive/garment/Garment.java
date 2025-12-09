@@ -1,5 +1,8 @@
 package com.revive.revive.garment;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIdentityInfo;
+import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import com.revive.revive.outfit.Outfit;
 import com.revive.revive.type.Type;
 import com.revive.revive.user.User;
@@ -10,6 +13,11 @@ import java.util.List;
 @Entity
 @Table(name = "clothes")
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor
+
+@JsonIdentityInfo(
+        generator = ObjectIdGenerators.PropertyGenerator.class,
+        property = "id" // Usa el ID del Garment como referencia
+)
 public class Garment {
 
     @Id
