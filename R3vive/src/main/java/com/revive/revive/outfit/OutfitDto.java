@@ -8,4 +8,5 @@ import java.util.List;
 public class OutfitDto {
     private String name;
     private List<Long> garmentIds;
+    private Long userId;
 }
