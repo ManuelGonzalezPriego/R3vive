@@ -28,6 +28,9 @@ public class User {
     @Column(nullable = false)
     private String email;
 
+    @Column(nullable = false)
+    private String password;
+
     private String avatar;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -40,6 +43,7 @@ public class User {
         sb.append("id=").append(id);
         sb.append(", username='").append(username).append('\'');
         sb.append(", email='").append(email).append('\'');
+        sb.append(", password='").append(password).append('\'');
         sb.append(", avatar='").append(avatar).append('\'');
         sb.append(", role=").append(role);
         sb.append('}');
