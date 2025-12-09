@@ -11,6 +11,7 @@ import lombok.*;
 public class UserDTO {
     private String username;
     private String email;
+    private String password;
     private String avatar;
     private Long roleId;
 }
