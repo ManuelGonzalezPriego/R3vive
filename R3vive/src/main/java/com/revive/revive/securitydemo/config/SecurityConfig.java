@@ -4,6 +4,7 @@ import com.revive.revive.securitydemo.jwt.JwtAuthenticationFilter;
 import com.revive.revive.user.DatabaseUserDetailsService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -59,8 +60,10 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/auth/**").permitAll()
                         .requestMatchers("/swagger-ui/**").permitAll()
                         .requestMatchers("/v3/**").permitAll()
-                        .requestMatchers("/api/v1/user/**").hasRole("ADMIN")
-                        .requestMatchers("/api/v1/role/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST,"/api/v1/user/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT,"/api/v1/u  ser/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE,"/api/v1/user/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PATCH,"/api/v1/user/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session ->
