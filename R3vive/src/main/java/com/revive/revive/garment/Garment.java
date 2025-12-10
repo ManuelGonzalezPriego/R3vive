@@ -48,7 +48,7 @@ public class Garment {
 
     private boolean available;
 
-    @ManyToMany
+    @ManyToMany(cascade = CascadeType.REMOVE)
     @JoinTable(
             name = "garment_type_join",
             joinColumns = @JoinColumn(name = "garment_id"),

@@ -7,6 +7,7 @@ import com.revive.revive.garment.Garment;
 import com.revive.revive.user.User;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.sql.Delete;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,7 +29,7 @@ public class Outfit {
     @Column(nullable = false)
     private String name;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
     @JoinColumn(name = "user_id")
     private User user;
 

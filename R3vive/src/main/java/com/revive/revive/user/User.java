@@ -37,6 +37,12 @@ public class User {
     @JoinColumn(nullable = false)
     private Role role;
 
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Garment> garments;
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Outfit> outfits;
+
     @Override
     public String toString() {
         final StringBuilder sb = new StringBuilder("User{");
