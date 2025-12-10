@@ -43,6 +43,9 @@ public class Garment {
     @Column(name = "image_url")
     private List<String> imageUrls = new ArrayList<>();
 
+    @Column(length = 8)
+    private String sizi;
+
     @ManyToMany
     @JoinTable(
             name = "garment_type_join",
