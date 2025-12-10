@@ -22,14 +22,14 @@ public class UserController {
         return this.userService.getAllUsers();
     }
 
-    @GetMapping("/id")
+    @GetMapping("id/{id}")
     public User getUserById(@PathVariable Long id){
         return this.userService.getUserById(id);
     }
 
-    @GetMapping("/name")
-    public User getUserById(@PathVariable String nombre){
-        return this.userService.getUserByName(nombre);
+    @GetMapping("name/{name}")
+    public User getUserById(@PathVariable String name){
+        return this.userService.getUserByName(name);
     }
 
     @PostMapping
