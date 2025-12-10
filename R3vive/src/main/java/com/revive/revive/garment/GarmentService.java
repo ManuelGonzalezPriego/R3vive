@@ -1,12 +1,15 @@
 package com.revive.revive.garment;
 
 import com.revive.revive.mapper.MapperGarment;
+import com.revive.revive.outfit.Outfit;
+import com.revive.revive.service.FileStorageService;
 import com.revive.revive.type.Type;
 import com.revive.revive.type.TypeRepository;
 import com.revive.revive.user.User;
 import com.revive.revive.user.UserRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
@@ -19,12 +22,14 @@ public class GarmentService {
     private final MapperGarment mapperGarment;
     private final UserRepository userRepository;
     private final TypeRepository typeRepository;
+    private final FileStorageService fileStorageService;
 
-    public GarmentService(GarmentRepository garmentRepository, MapperGarment mapperGarment, UserRepository userRepository, TypeRepository typeRepository) {
+    public GarmentService(GarmentRepository garmentRepository, MapperGarment mapperGarment, UserRepository userRepository, TypeRepository typeRepository, FileStorageService fileStorageService) {
         this.garmentRepository = garmentRepository;
         this.typeRepository= typeRepository;
         this.mapperGarment = mapperGarment;
         this.userRepository = userRepository;
+        this.fileStorageService=fileStorageService;
     }
 
     public List<Garment> getAllClothes(){
@@ -41,19 +46,34 @@ public class GarmentService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,"Garment not found"));
     }
 
-    public Garment createGarment(GarmentDTO dto){
-        List<Type> types= new ArrayList<>();
-        Type type;
+    public Garment createGarment(GarmentDTO dto, List<MultipartFile> images) {
         Garment garment = mapperGarment.toEntity(dto);
         garment.setUser(userRepository.findById(dto.getUserId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,"User not found")));
-        for (Long typeId : dto.getTypes()){
-            type=typeRepository.findById(typeId).orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,"Type not found"));
-            types.add(type);
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "User not found")));
+        List<Type> types = new ArrayList<>();
+        if (dto.getTypes() != null) {
+            for (Long typeId : dto.getTypes()) {
+                Type type = typeRepository.findById(typeId)
+                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Type not found"));
+                types.add(type);
+            }
         }
         garment.setTypes(types);
+        List<String> imageUrls = new ArrayList<>();
+        if (images != null && !images.isEmpty()) {
+            for (MultipartFile file : images) {
+                if (!file.isEmpty()) {
+                    String url = fileStorageService.store(file);
+                    imageUrls.add(url);
+                }
+            }
+        }
+
+        garment.setImageUrls(imageUrls);
         return garmentRepository.save(garment);
     }
+
+
 
     public Garment replaceGarment(Long id, GarmentDTO dto) {
         Garment updated = mapperGarment.toEntity(dto);
@@ -101,6 +121,11 @@ public class GarmentService {
 
     public void deleteGarment(Long id){
         Garment garment = getGarmentById(id);
+        List<String> imageUrls = garment.getImageUrls();
+        for (String url : imageUrls) {
+            // Llamar al servicio de almacenamiento para eliminar el archivo
+            fileStorageService.delete(url);
+        }
         garmentRepository.delete(garment);
     }
 }

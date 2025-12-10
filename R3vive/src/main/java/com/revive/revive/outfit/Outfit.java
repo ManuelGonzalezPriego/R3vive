@@ -36,6 +36,11 @@ public class Outfit {
     @OneToMany(mappedBy = "outfit", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Garment> garmentList = new ArrayList<>();
 
+    @ElementCollection
+    @CollectionTable(name = "outfit_images", joinColumns = @JoinColumn(name = "outfit_id"))
+    @Column(name = "image_url")
+    private List<String> imageUrls = new ArrayList<>();
+
     public void addGarment(Garment garment) {
         garmentList.add(garment);
         garment.setOutfit(this);

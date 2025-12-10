@@ -1,7 +1,11 @@
 package com.revive.revive.garment;
 
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -30,9 +34,12 @@ public class GarmentController {
         return garmentService.getGarmentByName(name);
     }
 
-    @PostMapping
-    public ResponseEntity<Garment> createGarment(@RequestBody GarmentDTO garment){
-        return ResponseEntity.ok(garmentService.createGarment(garment));
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<Garment> createGarment(
+            @Parameter(content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE))
+            @RequestPart("garment") GarmentDTO garmentDTO,
+            @RequestPart(value = "images", required = false) List<MultipartFile> images){
+        return ResponseEntity.ok(garmentService.createGarment(garmentDTO, images));
     }
 
     @PutMapping("/{id}")

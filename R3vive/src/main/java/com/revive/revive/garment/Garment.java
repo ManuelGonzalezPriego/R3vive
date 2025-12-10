@@ -8,6 +8,8 @@ import com.revive.revive.type.Type;
 import com.revive.revive.user.User;
 import jakarta.persistence.*;
 import lombok.*;
+
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -35,6 +37,11 @@ public class Garment {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "outfit_id")
     private Outfit outfit;
+
+    @ElementCollection
+    @CollectionTable(name = "garment_images", joinColumns = @JoinColumn(name = "garment_id"))
+    @Column(name = "image_url")
+    private List<String> imageUrls = new ArrayList<>();
 
     @ManyToMany
     @JoinTable(
