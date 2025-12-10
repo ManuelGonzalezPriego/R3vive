@@ -5,9 +5,9 @@ import user from '../../assets/user.svg';
 const NavbarDesktop: React.FC = () => {
     return (
         <nav className="navbar-desktop">
-            <div className="logo">
-                <i className="fas fa-shapes"></i> R3vive
-            </div>
+        <NavLink to="/" className="logo" style={{ textDecoration: 'none'}}>
+            <i className="fas fa-shapes"></i> R3vive
+        </NavLink>
             <div className="search-bar">
                 <i className="fas fa-search search-icon"></i>
                 <input type="text" placeholder="Buscar ropa, marcas..." />
