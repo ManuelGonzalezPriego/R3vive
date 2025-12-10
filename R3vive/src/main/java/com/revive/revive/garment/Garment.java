@@ -44,7 +44,9 @@ public class Garment {
     private List<String> imageUrls = new ArrayList<>();
 
     @Column(length = 8)
-    private String sizi;
+    private String size;
+
+    private boolean available;
 
     @ManyToMany
     @JoinTable(
