@@ -1,13 +1,20 @@
 import type { Garment } from "../garment/garment.model";
 import type { User } from "../user/user.model";
 
-export interface CreateOutfitDTO {
+export interface OutfitDTO {
   name: string;
   garments: Garment[];
   user: User;
   image?: string;
 }
 
-export interface Outfit extends CreateOutfitDTO {
+export interface CreateOutfitDTO {
+  name: string;
+  garmentIds: number[];
+  userId: number;
+}
+
+
+export interface Outfit extends OutfitDTO {
   id: number;
 }
