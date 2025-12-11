@@ -10,37 +10,20 @@ const api = axios.create({
 postToken(api);
 
 export const OutfitService = {
-    // @GetMapping
-    // public List<Outfit> getOutfits(){
-    //     return outfitService.getAllOutfits();
-    // }
+    getAll: async () => {
+        const response = await api.get<Outfit[]>('');
+        return response.data;
+    },
 
-    // @GetMapping("/{id}")
-    // public Outfit getOutfitById(@PathVariable Long id){
-    //     return outfitService.getOutfitById(id);
-    // }
+    getOneById: async (id: number) => {
+        const response = await api.get<Outfit>(`/${id}`);
+        return response.data;
+    },
 
-    // @GetMapping("/name/{name}")
-    // public Outfit getOutfitByName(@PathVariable String name){
-    //     return outfitService.getOutfitByName(name);
-    // }
-
-    
-
-    // getAll: async () => {
-    //     const response = await api.get<Outfit[]>('');
-    //     return response.data;
-    // },
-
-    // getOneById: async (id: number) => {
-    //     const response = await api.get<Outfit>(`/${id}`);
-    //     return response.data;
-    // },
-
-    // getOneByTitle: async (title: string) => {
-    //     const response = await api.get<Outfit>(`/title/${title}`);
-    //     return response.data;
-    // },
+    getOneByName: async (name: string) => {
+        const response = await api.get<Outfit>(`/name/${name}`);
+        return response.data;
+    },
 
     create: async (data: CreateOutfitDTO, files: File[]) => {
         const formData = new FormData();

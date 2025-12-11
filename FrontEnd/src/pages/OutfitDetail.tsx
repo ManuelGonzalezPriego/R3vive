@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { getItemById } from '../services/dataService';
 import aimar from '../assets/aimar.jpg';
 
-const OutfitDetail: React.FC = () => {
+const OutfitDetail: React.FC = async () => {
     const navigate = useNavigate();
     const { id } = useParams<{ id: string }>();
 

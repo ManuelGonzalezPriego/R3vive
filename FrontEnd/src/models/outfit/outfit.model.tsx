@@ -5,7 +5,7 @@ export interface OutfitDTO {
   name: string;
   garments: Garment[];
   user: User;
-  image?: string;
+  imageUrls?: string[];
 }
 
 export interface CreateOutfitDTO {

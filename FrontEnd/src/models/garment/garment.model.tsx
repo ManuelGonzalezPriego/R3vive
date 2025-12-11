@@ -1,3 +1,13 @@
+export interface GarmentDTO {
+  name: string;
+  size: string;
+  available:boolean;
+  types: number[];
+  price: number;
+  userId: number;
+  imageUrls?: string[];
+}
+
 export interface CreateGarmentDTO {
   name: string;
   size: string;
@@ -7,6 +17,6 @@ export interface CreateGarmentDTO {
   userId: number;
 }
 
-export interface Garment extends CreateGarmentDTO {
+export interface Garment extends GarmentDTO {
   id: number;
 }
