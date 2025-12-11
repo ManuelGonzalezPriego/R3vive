@@ -11,24 +11,26 @@
     --shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
 }
 
-html{
+html {
     height: 100%;
 }
-body, #root{
+
+body,
+#root {
     height: 100%;
     padding: 0;
     margin: 0;
 }
+
 * {
     box-sizing: border-box;
-    margin: 0;
     padding: 0;
     font-family: 'Poppins', -apple-system, sans-serif;
 }
 
 body {
     background-color: var(--bg-gray);
-    min-height: 100vh;
+    min-height: 100dvh;
     color: var(--dark);
     padding-bottom: 80px;
     display: flex;
@@ -376,7 +378,6 @@ body {
 
 /* UTILIDADES PARA FORMULARIOS DE AUTENTICACIÓN (LOGIN/REGISTER) */
 .auth-container {
-    max-width: 400px;
     margin: 40px auto;
     padding: 30px;
     background-color: var(--white);
@@ -573,4 +574,148 @@ body {
     .footer-links {
         order: 1;
     }
+}
+
+/* --- 5. ESTILOS DE AUTENTICACIÓN (LOGIN/REGISTER) --- */
+
+.auth-container {
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 30px 20px;
+    box-sizing: border-box;
+    height: 100dvh;
+}
+
+.auth-logo-header {
+    margin-bottom: 25px;
+    font-size: 36px;
+    font-weight: bold;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.auth-logo-header i {
+    font-size: 40px;
+}
+
+.auth-form-box {
+    background: var(--white);
+    padding: 50px 40px;
+    border-radius: var(--radius-large);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    max-width: 500px;
+    text-align: center;
+}
+
+.auth-form-box h2 {
+    font-size: 28px;
+    margin-top: 0;
+    margin-bottom: 30px;
+}
+
+.auth-form input {
+    width: 100%;
+    padding: 15px;
+    margin-bottom: 18px;
+    border: 1px solid #ddd;
+    border-radius: var(--radius);
+    font-size: 17px;
+}
+
+.auth-form button.btn-primary {
+    padding: 16px;
+    font-size: 18px;
+}
+
+/* --- 6. ESTILOS DE SUBIDA DE OUTFIT (UploadOutfitPage / ImageTagging) --- */
+
+.upload-outfit-container h2 {
+    margin-top: 0;
+}
+
+.tag-form input[type="text"],
+.tag-form input[type="number"],
+.tag-form select {
+    width: 100%;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-small);
+    box-sizing: border-box;
+    font-size: 15px;
+}
+
+.tag-form label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--text-dark);
+}
+
+/* --- ESTILOS BASE DE BOTONES --- */
+
+.btn-primary,
+.btn-secondary,
+.btn-sell {
+    padding: 10px 20px;
+    border-radius: var(--radius);
+    font-weight: bold;
+    cursor: pointer;
+    text-align: center;
+    transition: background-color 0.3s, transform 0.1s;
+    font-size: 16px;
+    text-decoration: none;
+    display: inline-block;
+}
+
+
+.btn-primary {
+    background-color: var(--primary);
+    color: white;
+    border: 2px solid var(--primary);
+}
+
+.btn-primary:hover {
+    background-color: #5d4cd6;
+    border-color: #5d4cd6;
+    transform: translateY(-1px);
+}
+
+
+.btn-secondary {
+    background-color: var(--white);
+    color: var(--primary);
+    border: 2px solid var(--primary);
+}
+
+.btn-secondary:hover {
+    background-color: #f5f5f5;
+    transform: translateY(-1px);
+}
+
+
+.btn-sell {
+    background-color: #00C49F;
+    color: white;
+    border: none;
+    box-shadow: 0 4px 6px rgba(0, 196, 159, 0.3);
+}
+
+.btn-sell:hover {
+    background-color: #00A090;
+    box-shadow: 0 4px 8px rgba(0, 196, 159, 0.5);
+}
+
+
+.auth-form button.btn-primary {
+
+    width: 100%;
+    margin-top: 5px;
 }
