@@ -4,6 +4,30 @@ import { useAuth } from '../context/AuthContext';
 import { AuthService } from '../services/authService';
 import { UserService } from '../services/userService';
 
+// --- UTILIDADES PARA EL TOKEN ---
+
+// 1. Leer la cookie (Asegúrate que coincida con el nombre en tu cookieService)
+const getCookie = (name: string): string | null => {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop()?.split(';').shift() || null;
+    return null;
+};
+
+// 2. Decodificar el Payload del JWT
+const parseJwt = (token: string) => {
+    try {
+        const base64Url = token.split('.')[1];
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        const jsonPayload = decodeURIComponent(window.atob(base64).split('').map(function(c) {
+            return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+        }).join(''));
+        return JSON.parse(jsonPayload);
+    } catch (e) {
+        return null;
+    }
+};
+
 const AuthPage: React.FC = () => {
     const navigate = useNavigate();
     const { login } = useAuth();
@@ -30,6 +54,39 @@ const AuthPage: React.FC = () => {
         return null;
     };
 
+    // --- LÓGICA UNIFICADA DE INICIO DE SESIÓN ---
+    const performUserLogin = async () => {
+        // 1. Obtenemos el token recién creado
+        const token = getCookie('accessToken'); 
+        
+        if (token) {
+            // 2. Leemos el ID del token
+            const payload = parseJwt(token);
+            const rawId = payload?.id || payload?.userId; // Ajusta según tu JWT
+
+            if (rawId) {
+                // CORRECCIÓN DEL ERROR DE LA IMAGEN:
+                // UserService.getOneById espera 'number', pero el token suele dar 'string'.
+                // Convertimos explícitamente a Number().
+                const userIdNumber = Number(rawId); 
+
+                // 3. Llamamos al servicio con el ID numérico
+                const userData = await UserService.getOneById(userIdNumber);
+                
+                // 4. Obtenemos el nombre de usuario para el Sidebar
+                // Priorizamos 'username' porque así lo devuelve tu UserDTO
+                const displayName = (userData as any).username || userData.name || "Usuario";
+                
+                // 5. Actualizamos el contexto y redirigimos
+                // Si tu función login espera ID como string, lo convertimos aquí de vuelta.
+                login(userIdNumber.toString(), displayName, token);
+                navigate('/');
+                return;
+            }
+        }
+        throw new Error("No se pudo identificar al usuario.");
+    };
+
     const handleRegister = async (e: React.FormEvent) => {
         e.preventDefault();
         setRegisterError('');
@@ -46,15 +103,20 @@ const AuthPage: React.FC = () => {
         }
 
         try {
+            // CORRECCIÓN BASADA EN SWAGGER:
+            // Enviamos 'username' en lugar de 'name'.
             await AuthService.register({
                 username: registerUsername, 
                 email: registerEmail,
                 password: registerPassword,
-            });
-            alert('Registro exitoso. ¡Ahora inicia sesión!');
-            setIsLogin(true);
-            setLoginEmail(registerEmail);
+                avatar: "" 
+            } as any);
+
+            // Auto-Login tras registro exitoso
+            await performUserLogin();
+
         } catch (error) {
+            console.error(error);
             setRegisterError('Error en el registro. Inténtalo de nuevo.');
         }
     };
@@ -64,24 +126,14 @@ const AuthPage: React.FC = () => {
         setLoginError('');
 
         try {
+            // Login normal
             await AuthService.login({ email: loginEmail, password: loginPassword });
             
-            const allUsers = await UserService.getAll();
-            const currentUser = allUsers.find(u => u.email === loginEmail);
-
-            if (currentUser) {
-
-                const userIdString = currentUser.id ? currentUser.id.toString() : '0';
-                const displayName = currentUser.name || (currentUser as any).username || 'Usuario';
-                
-                login(userIdString, displayName, 'auth-token-placeholder');
-                navigate('/');
-            } else {
-                login('0', 'Usuario', 'auth-token-placeholder');
-                navigate('/');
-            }
+            // Recuperar datos de usuario
+            await performUserLogin();
 
         } catch (error) {
+            console.error(error);
             setLoginError('Credenciales incorrectas o error de conexión.');
         }
     };

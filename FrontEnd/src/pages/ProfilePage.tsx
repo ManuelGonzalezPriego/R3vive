@@ -29,9 +29,11 @@ const WardrobePreview: React.FC = () => {
 };
 
 const ProfilePage: React.FC = () => {
-    const { user } = useAuth();
+    const { username } = useAuth();
+    
+    // CAMBIO AQUÍ: Priorizamos 'username' y usamos el valor del hook useAuth.
     const sidebarUser = {
-        name: user?.name || "Usuario", 
+        name: username || "JIJIJI", 
         avatarColor: "#6c5ce7", 
     };
 
