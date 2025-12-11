@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-
-const REGISTER_ENDPOINT = 'URL_DEL_BACKEND/auth/register';
-const LOGIN_ENDPOINT = 'URL_DEL_BACKEND/auth/login';
+import { AuthService } from '../services/authService';
+import { UserService } from '../services/userService';
 
 const AuthPage: React.FC = () => {
     const navigate = useNavigate();
@@ -14,11 +13,15 @@ const AuthPage: React.FC = () => {
     const [loginPassword, setLoginPassword] = useState('');
     const [loginError, setLoginError] = useState('');
 
-    const [registerName, setRegisterName] = useState('');
+    const [registerUsername, setRegisterUsername] = useState('');
     const [registerEmail, setRegisterEmail] = useState('');
     const [registerPassword, setRegisterPassword] = useState('');
     const [registerConfirmPassword, setRegisterConfirmPassword] = useState('');
     const [registerError, setRegisterError] = useState('');
+
+    const [showLoginPass, setShowLoginPass] = useState(false);
+    const [showRegisterPass, setShowRegisterPass] = useState(false);
+    const [showConfirmPass, setShowConfirmPass] = useState(false);
 
     const validatePassword = (password: string): string | null => {
         if (password.length < 8) return "La contraseña debe tener al menos 8 caracteres.";
@@ -43,26 +46,16 @@ const AuthPage: React.FC = () => {
         }
 
         try {
-            const response = await fetch(REGISTER_ENDPOINT, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    name: registerName,
-                    email: registerEmail,
-                    password: registerPassword,
-                }),
+            await AuthService.register({
+                username: registerUsername, 
+                email: registerEmail,
+                password: registerPassword,
             });
-
-            if (response.ok) {
-                alert('Registro exitoso. ¡Ahora inicia sesión!');
-                setIsLogin(true);
-                setLoginEmail(registerEmail);
-            } else {
-                const errorData = await response.json();
-                setRegisterError(errorData.message || 'Error en el registro. Inténtalo de nuevo.');
-            }
+            alert('Registro exitoso. ¡Ahora inicia sesión!');
+            setIsLogin(true);
+            setLoginEmail(registerEmail);
         } catch (error) {
-            setRegisterError('Error de conexión con el servidor.');
+            setRegisterError('Error en el registro. Inténtalo de nuevo.');
         }
     };
 
@@ -71,39 +64,35 @@ const AuthPage: React.FC = () => {
         setLoginError('');
 
         try {
-            const response = await fetch(LOGIN_ENDPOINT, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    email: loginEmail,
-                    password: loginPassword,
-                }),
-            });
+            await AuthService.login({ email: loginEmail, password: loginPassword });
+            
+            const allUsers = await UserService.getAll();
+            const currentUser = allUsers.find(u => u.email === loginEmail);
 
-            if (response.ok) {
-                const data = await response.json();
-                const dummyTokens = 1;
-                login(data.userId || 1, data.username || 'Usuario', data.tokens || dummyTokens);
+            if (currentUser) {
 
+                const userIdString = currentUser.id ? currentUser.id.toString() : '0';
+                const displayName = currentUser.name || (currentUser as any).username || 'Usuario';
+                
+                login(userIdString, displayName, 'auth-token-placeholder');
                 navigate('/');
             } else {
-                setLoginError('Credenciales incorrectas.');
+                login('0', 'Usuario', 'auth-token-placeholder');
+                navigate('/');
             }
+
         } catch (error) {
-            setLoginError('Error de conexión.');
+            setLoginError('Credenciales incorrectas o error de conexión.');
         }
     };
 
-
     return (
         <div className="auth-container">
-
             <div className="auth-logo-header">
                 <i className="fas fa-shapes"></i> R3vive
             </div>
 
             <div className="auth-form-box">
-
                 {isLogin ? (
                     <form onSubmit={handleLogin} className="auth-form">
                         <h2>Inicia Sesión</h2>
@@ -114,13 +103,21 @@ const AuthPage: React.FC = () => {
                             onChange={(e) => setLoginEmail(e.target.value)}
                             required
                         />
-                        <input
-                            type="password"
-                            placeholder="Contraseña"
-                            value={loginPassword}
-                            onChange={(e) => setLoginPassword(e.target.value)}
-                            required
-                        />
+                        
+                        <div className="password-wrapper">
+                            <input
+                                type={showLoginPass ? "text" : "password"}
+                                placeholder="Contraseña"
+                                value={loginPassword}
+                                onChange={(e) => setLoginPassword(e.target.value)}
+                                required
+                            />
+                            <i 
+                                className={`fas ${showLoginPass ? 'fa-eye-slash' : 'fa-eye'} password-toggle`}
+                                onClick={() => setShowLoginPass(!showLoginPass)}
+                            ></i>
+                        </div>
+
                         {loginError && <p className="error-message">{loginError}</p>}
                         <button type="submit" className="btn-primary">Entrar</button>
 
@@ -132,14 +129,15 @@ const AuthPage: React.FC = () => {
                 ) : (
                     <form onSubmit={handleRegister} className="auth-form">
                         <h2>Regístrate como nuevo usuario</h2>
-
+                        
                         <input
                             type="text"
-                            placeholder="Nombre y Apellidos"
-                            value={registerName}
-                            onChange={(e) => setRegisterName(e.target.value)}
+                            placeholder="Nombre de usuario" 
+                            value={registerUsername}
+                            onChange={(e) => setRegisterUsername(e.target.value)}
                             required
                         />
+                        
                         <input
                             type="email"
                             placeholder="Correo electrónico"
@@ -147,23 +145,36 @@ const AuthPage: React.FC = () => {
                             onChange={(e) => setRegisterEmail(e.target.value)}
                             required
                         />
-                        <input
-                            type="password"
-                            placeholder="Contraseña (Mayúscula, especial, min 8)"
-                            value={registerPassword}
-                            onChange={(e) => setRegisterPassword(e.target.value)}
-                            required
-                        />
-                        <input
-                            type="password"
-                            placeholder="Confirmar Contraseña"
-                            value={registerConfirmPassword}
-                            onChange={(e) => setRegisterConfirmPassword(e.target.value)}
-                            required
-                        />
+
+                        <div className="password-wrapper">
+                            <input
+                                type={showRegisterPass ? "text" : "password"}
+                                placeholder="Contraseña (Mayúscula, especial, min 8)"
+                                value={registerPassword}
+                                onChange={(e) => setRegisterPassword(e.target.value)}
+                                required
+                            />
+                            <i 
+                                className={`fas ${showRegisterPass ? 'fa-eye-slash' : 'fa-eye'} password-toggle`}
+                                onClick={() => setShowRegisterPass(!showRegisterPass)}
+                            ></i>
+                        </div>
+
+                        <div className="password-wrapper">
+                            <input
+                                type={showConfirmPass ? "text" : "password"}
+                                placeholder="Confirmar Contraseña"
+                                value={registerConfirmPassword}
+                                onChange={(e) => setRegisterConfirmPassword(e.target.value)}
+                                required
+                            />
+                            <i 
+                                className={`fas ${showConfirmPass ? 'fa-eye-slash' : 'fa-eye'} password-toggle`}
+                                onClick={() => setShowConfirmPass(!showConfirmPass)}
+                            ></i>
+                        </div>
 
                         {registerError && <p className="error-message">{registerError}</p>}
-
                         <button type="submit" className="btn-primary">Registrarme</button>
 
                         <p className="auth-switch">

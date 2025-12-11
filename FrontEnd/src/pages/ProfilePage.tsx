@@ -2,12 +2,8 @@ import React from 'react';
 import Sidebar from '../components/profile/Sidebar';
 import ProductCard from '../components/common/ProductCard';
 import { getLatestWardrobeItems } from '../services/dataService';
+import { useAuth } from '../context/AuthContext';
 import type { WardrobeItem } from '../types/WardrobeItem';
-
-const mockUser = {
-    name: "Alex_Design",
-    avatarColor: "#6c5ce7",
-};
 
 const WardrobePreview: React.FC = () => {
     const latestItems: WardrobeItem[] = getLatestWardrobeItems(5);
@@ -33,12 +29,17 @@ const WardrobePreview: React.FC = () => {
 };
 
 const ProfilePage: React.FC = () => {
+    const { user } = useAuth();
+    const sidebarUser = {
+        name: user?.name || "Usuario", 
+        avatarColor: "#6c5ce7", 
+    };
 
     return (
         <div id="view-profile">
             <h2 style={{ marginBottom: '20px' }}>Mi Perfil</h2>
             <div className="profile-layout">
-                <Sidebar user={mockUser} />
+                <Sidebar user={sidebarUser} />
                 <WardrobePreview />
             </div>
         </div>

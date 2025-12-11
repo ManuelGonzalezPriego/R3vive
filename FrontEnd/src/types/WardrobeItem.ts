@@ -6,4 +6,5 @@ export interface WardrobeItem {
     isExchange: boolean;
     imageColor: string;
     icon: string;
+product: any;
 }
