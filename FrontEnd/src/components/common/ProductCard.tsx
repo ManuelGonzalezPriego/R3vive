@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import type { ProductCardData } from '../../types/dataTypes';
 import { useFavorites } from '../../context/FavouritesContext';
+import type { Garment } from '../../models/garment/garment.model';
 
 interface ProductCardProps {
-    product: ProductCardData;
+    product: Garment;
     hideFavorite?: boolean;
 }
 
@@ -24,12 +24,12 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, hideFavorite }) => {
         }
     };
 
-    const displayPrice = product.price === null || product.isExchange
+    const displayPrice = product.price === null || product.available
         ? "Intercambio"
         : `${product.price?.toFixed(2)} €`;
 
     const isInspirationCard = product.name === "Inspiración";
-    const iconClass = `fas fa-${product.icon}`;
+    const iconClass = `fas fa-${product.size}`;
 
     const path = product.id ? `/item/${product.id}` : '/';
 
@@ -88,12 +88,12 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, hideFavorite }) => {
                 </div>
             )}
 
-            <div className="card-img" style={{ background: product.imageColor }}>
+            <div className="card-img" style={{ background:product.imageUrls?.[0] ? `url(http://127.0.0.1:8080${product.imageUrls[0]}) no-repeat center / cover`: 'url("/images/default_placeholder.png") center / cover, #f0f0f0'}}>
                 <i className={iconClass} style={{ color: 'var(--white)' }}></i>
             </div>
 
             <div className="card-body">
-                <div className="card-price" style={{ color: product.isExchange ? 'var(--secondary)' : 'var(--dark)' }}>
+                <div className="card-price" style={{ color: product.available ? 'var(--secondary)' : 'var(--dark)' }}>
                     {displayPrice}
                 </div>
                 <div className="card-meta">

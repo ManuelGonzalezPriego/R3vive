@@ -1,13 +1,13 @@
-package com.R3vive.R3vive;
+package com.revive.revive;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class R3viveApplication {
+public class ReviveApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(R3viveApplication.class, args);
+		SpringApplication.run(ReviveApplication.class, args);
 	}
 
 }
