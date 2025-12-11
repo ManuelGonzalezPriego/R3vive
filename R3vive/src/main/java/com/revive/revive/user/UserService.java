@@ -38,6 +38,10 @@ public class UserService {
         return this.repository.findByUsername(name).orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,"User not found"));
     }
 
+    public User getUserByEmail(String email){
+        return this.repository.findByEmail(email).orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,"User not found"));
+    }
+
     public User createUser(UserDTO dto){
         User user=this.mapperUser.toEntity(dto);
         user.setPassword(passwordEncoder.encode(user.getPassword()));

@@ -27,15 +27,19 @@ public class UserController {
         return this.userService.getUserById(id);
     }
 
-    @GetMapping("name/{name}")
-    public User getUserById(@PathVariable String name){
-        return this.userService.getUserByName(name);
-    }
-
     @PostMapping
     public ResponseEntity<User> createUser(@RequestBody UserDTO user) {
         User newUser = this.userService.createUser(user);
         return ResponseEntity.ok(newUser);
+    }
+
+    @GetMapping("name/{name}")
+    public User getUserByName(@PathVariable String name){
+        return this.userService.getUserByName(name);
+    }
+    @GetMapping("email/{email}")
+    public User getUserByEmail(@PathVariable String email){
+        return this.userService.getUserByEmail(email);
     }
 
     @PatchMapping("/{id}")

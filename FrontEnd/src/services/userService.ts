@@ -25,6 +25,11 @@ export const UserService = {
         return response.data;
     },
 
+    getOneByEmail: async (email: string) => {
+        const response = await api.get<User>(`/email/${email}`);
+        return response.data;
+    },
+
     create: async (data: CreateUserDTO) => {
         const response = await api.post<User>('', data);
         return response.data;
