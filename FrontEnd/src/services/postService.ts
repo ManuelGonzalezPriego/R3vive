@@ -1,9 +1,13 @@
 import axios from 'axios';
 import type { CreatePostDTO, Post } from '../models/post/post.model';
+import { postToken } from './cookieService';
 
 const api = axios.create({
-  baseURL: 'http://localhost:8080/api/v1/post'
+  baseURL: 'http://localhost:8080/api/v1/post',
+  withCredentials: true
 });
+
+postToken(api);
 
 export const PostService = {
     getAll: async () => {

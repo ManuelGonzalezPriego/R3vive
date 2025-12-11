@@ -1,9 +1,13 @@
 import axios from 'axios';
 import type { CreateTypeDTO, Type } from '../models/type/type.model';
+import { postToken } from './cookieService';
 
 const api = axios.create({
-  baseURL: 'http://localhost:8080/api/v1/type' // Ajusta tu puerto
+  baseURL: 'http://localhost:8080/api/v1/type', // Ajusta tu puerto
+  withCredentials: true
 });
+
+postToken(api);
 
 export const TypeService = {
 
