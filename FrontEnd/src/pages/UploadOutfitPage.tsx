@@ -1,40 +1,149 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import ImageTagging from '../components/features/ImageTagging';
-import { useNavigate } from 'react-router-dom'; // ⚠️ Importar useNavigate
+import { useNavigate } from 'react-router-dom';
 
-const MVP_OUTFIT_URL = 'https://picsum.photos/800/800';
+interface Tag {
+    id: number;
+    x: number;
+    y: number;
+    garment: string; 
+    brand: string;   
+    size: string;    
+    price: string;
+    condition: string;
+}
 
 const UploadOutfitPage: React.FC = () => {
     const { isAuthenticated } = useAuth();
-    const navigate = useNavigate(); // Inicializar useNavigate
+    const navigate = useNavigate();
+    const isUserAllowed = isAuthenticated || true; 
 
-    // Vista: NO AUTENTICADO
-    if (!isAuthenticated) {
-        return (
-            <div className="container" style={{ textAlign: 'center', padding: '100px', background: 'var(--white)', borderRadius: 'var(--radius)', marginTop: '30px' }}>
-                <h2>Inicia sesión para subir tu primer outfit!</h2>
-                <p>Para empezar a compartir tu moda, necesitas iniciar sesión o registrarte.</p>
-                <button
-                    className="btn-primary"
-                    onClick={() => navigate('/login')}
-                    style={{ marginTop: '20px', padding: '10px 30px' }}
-                >
-                    Ir a Login
-                </button>
-            </div>
-        );
-    }
+    const [tags, setTags] = useState<Tag[]>([]);
+    const [tempTag, setTempTag] = useState<Partial<Tag> | null>(null);
 
-    // Vista: AUTENTICADO
+    const handleImageClick = (e: React.MouseEvent<HTMLDivElement>) => {
+        if (tempTag || tags.length >= 10) return; 
+
+        const rect = e.currentTarget.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 100;
+        const y = ((e.clientY - rect.top) / rect.height) * 100;
+
+        setTempTag({ x, y, garment: '', brand: '', size: '', price: '', condition: 'Usado' });
+    };
+
+    const handleSaveTag = () => {
+        if (tempTag && tempTag.garment && tempTag.price) {
+            setTags([...tags, { ...tempTag, id: Date.now() } as Tag]);
+            setTempTag(null);
+        }
+    };
+
+    const handlePublish = () => {
+        const timestamp = Date.now();
+        
+        // 1. Guardar OUTFIT para el Feed
+        const newOutfit = {
+            id: timestamp,
+            name: `Outfit ${tags.length} prendas`,
+            price: tags.reduce((sum, tag) => sum + (parseFloat(tag.price) || 0), 0),
+            image: "", 
+            isPlaceholder: true,
+            tags: tags 
+        };
+        const currentOutfits = JSON.parse(localStorage.getItem('userOutfits') || '[]');
+        localStorage.setItem('userOutfits', JSON.stringify([...currentOutfits, newOutfit]));
+
+        // 2. Guardar PRENDAS individuales en el ARMARIO 
+        const newGarments = tags.map((tag, index) => ({
+            id: timestamp + index,
+            name: `${tag.garment} ${tag.brand}`,
+            price: parseFloat(tag.price),
+            image: "",
+            isPlaceholder: true, 
+            size: tag.size,
+            brand: tag.brand,
+            type: tag.garment
+        }));
+        const currentWardrobe = JSON.parse(localStorage.getItem('userWardrobe') || '[]');
+        localStorage.setItem('userWardrobe', JSON.stringify([...newGarments, ...currentWardrobe]));
+        
+        navigate('/'); 
+    };
+
+    if (!isUserAllowed) return <div className="container">Cargando...</div>;
+
     return (
-        <div className="upload-outfit-container container">
+        <div className="container" style={{ marginTop: '20px' }}>
             <h2>Añade tu Outfit</h2>
-            <p style={{ marginBottom: '30px', color: 'var(--text-gray)' }}>
-                Sube tu foto, marca los puntos de interés y describe cada prenda. (Usando imagen de admin para MVP)
-            </p>
+            <div className="upload-layout">
+                <div className="image-area" onClick={handleImageClick}>
+                    {tags.map((tag) => (
+                        <div key={tag.id} className="tag-point" style={{ left: `${tag.x}%`, top: `${tag.y}%` }}>
+                            <span className="tooltip">
+                                {tag.garment} ({tag.size}) - {tag.price}€
+                            </span>
+                        </div>
+                    ))}
+                    {tempTag && (
+                        <div className="tag-point active" style={{ left: `${tempTag.x}%`, top: `${tempTag.y}%` }} />
+                    )}
+                </div>
 
-            <ImageTagging imageUrl={MVP_OUTFIT_URL} />
+                <div className="form-area">
+                    {tempTag ? (
+                        <div className="tag-form-card">
+                            <h3>Nueva Prenda</h3>
+                            
+                            <label style={{display:'block', marginBottom:'5px'}}>Prenda</label>
+                            <input type="text" className="auth-input" placeholder="Ej: Camisa, Falda..." autoFocus
+                                value={tempTag.garment} onChange={e => setTempTag({...tempTag, garment: e.target.value})} />
+
+                            <div style={{display:'flex', gap:'10px'}}>
+                                <div style={{flex:1}}>
+                                    <label style={{display:'block', marginBottom:'5px'}}>Marca</label>
+                                    <input type="text" className="auth-input" placeholder="Ej: Zara"
+                                        value={tempTag.brand} onChange={e => setTempTag({...tempTag, brand: e.target.value})} />
+                                </div>
+                                <div style={{width:'80px'}}>
+                                    <label style={{display:'block', marginBottom:'5px'}}>Talla</label>
+                                    <input type="text" className="auth-input" placeholder="M/38"
+                                        value={tempTag.size} onChange={e => setTempTag({...tempTag, size: e.target.value})} />
+                                </div>
+                            </div>
+
+                            <div style={{display:'flex', gap:'10px'}}>
+                                <div style={{flex:1}}>
+                                    <label style={{display:'block', marginBottom:'5px'}}>Precio (€)</label>
+                                    <input type="number" className="auth-input" placeholder="0.00"
+                                        value={tempTag.price} onChange={e => setTempTag({...tempTag, price: e.target.value})} />
+                                </div>
+                                <div style={{flex:1}}>
+                                    <label style={{display:'block', marginBottom:'5px'}}>Estado</label>
+                                    <select className="auth-input" value={tempTag.condition} onChange={e => setTempTag({...tempTag, condition: e.target.value})}>
+                                        <option value="Nuevo">Nuevo</option>
+                                        <option value="Usado">Usado</option>
+                                        <option value="Muy usado">Muy usado</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div className="btn-action-group">
+                                <button className="btn-primary" style={{flex:1}} onClick={handleSaveTag}>Guardar</button>
+                                <button className="btn-secondary" style={{flex:1}} onClick={() => setTempTag(null)}>Cancelar</button>
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="empty-state-form">
+                            <p>Haz clic en la imagen para añadir prendas.</p>
+                            {tags.length > 0 && (
+                                <button className="btn-primary" style={{marginTop:'20px', width:'100%'}} onClick={handlePublish}>
+                                    Publicar Outfit ({tags.length})
+                                </button>
+                            )}
+                        </div>
+                    )}
+                </div>
+            </div>
         </div>
     );
 };

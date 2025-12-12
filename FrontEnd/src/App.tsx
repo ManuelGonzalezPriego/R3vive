@@ -12,7 +12,7 @@ import UploadOutfitPage from './pages/UploadOutfitPage';
 import ProfilePage from './pages/ProfilePage';
 import UserWardrobe from './pages/UserWardrobe';
 import FavoritesPage from './pages/FavouritePage';
-import OutfitsContainer from './pages/OutfitsContainer';
+import OutfitsFeed from './pages/OutfitsFeed';
 
 const SavedOutfitsPage = () => <div>Outfits Guardados (WIP)</div>;
 
@@ -62,7 +62,7 @@ function App() {
 
             <Route
               path="/outfits"
-              element={<AppLayoutRoute setSearchTerm={setSearchTerm} searchTerm={searchTerm}><OutfitsContainer /></AppLayoutRoute>}
+              element={<AppLayoutRoute setSearchTerm={setSearchTerm} searchTerm={searchTerm}><OutfitsFeed /></AppLayoutRoute>}
             />
 
             <Route

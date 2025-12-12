@@ -830,3 +830,120 @@ body {
     transform: scale(0.98);
     color: #1e8449;
 }
+
+
+
+/*--- UPLOAD OUTFIT STYLES ---*/
+/* Layout Principal Split */
+.upload-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+
+@media (min-width: 1024px) {
+    .upload-layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        /* Mitad y mitad */
+        gap: 40px;
+        align-items: start;
+    }
+}
+
+/* Área de Imagen (Izquierda) */
+.image-area {
+    width: 100%;
+    height: 500px;
+    /* Altura fija para el placeholder */
+    background-color: #ffaa5e;
+    /* Placeholder Naranja */
+    border-radius: var(--radius);
+    position: relative;
+    cursor: crosshair;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+}
+
+/* Puntos sobre la imagen */
+.tag-point {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background: var(--primary);
+    border: 3px solid white;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+    z-index: 10;
+}
+
+.tag-point.active {
+    background: var(--accent);
+    animation: pulse 1.5s infinite;
+}
+
+/* Tooltip al pasar el ratón por un punto guardado */
+.tag-point .tooltip {
+    visibility: hidden;
+    background-color: var(--dark);
+    color: #fff;
+    text-align: center;
+    padding: 5px 10px;
+    border-radius: 6px;
+    position: absolute;
+    bottom: 125%;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: 12px;
+    z-index: 1;
+}
+
+.tag-point:hover .tooltip {
+    visibility: visible;
+}
+
+/* Área de Formulario (Derecha) */
+.form-area {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    height: 100%;
+}
+
+.tag-form-card {
+    background: var(--white);
+    padding: 30px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    width: 100%;
+    max-width: 400px;
+    /* Centrado y limitado */
+}
+
+.empty-state-form {
+    text-align: center;
+    color: var(--text-gray);
+    padding: 50px;
+    border: 2px dashed #ddd;
+    border-radius: var(--radius);
+    width: 100%;
+}
+
+@keyframes pulse {
+    0% {
+        transform: translate(-50%, -50%) scale(1);
+        box-shadow: 0 0 0 0 rgba(253, 121, 168, 0.7);
+    }
+
+    70% {
+        transform: translate(-50%, -50%) scale(1.1);
+        box-shadow: 0 0 0 10px rgba(253, 121, 168, 0);
+    }
+
+    100% {
+        transform: translate(-50%, -50%) scale(1);
+        box-shadow: 0 0 0 0 rgba(253, 121, 168, 0);
+    }
+}

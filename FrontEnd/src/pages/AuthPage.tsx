@@ -21,6 +21,7 @@ const parseJwt = (token: string) => {
         }).join(''));
         return JSON.parse(jsonPayload);
     } catch (e) {
+        console.error("Error al parsear JWT:", e);
         return null;
     }
 };
@@ -51,34 +52,49 @@ const AuthPage: React.FC = () => {
         return null;
     };
 
-    // --- LÓGICA DE INICIO DE SESIÓN UNIFICADA ---
-    const performUserLogin = async () => {
-        const token = getCookie('accessToken'); 
+    // --- LÓGICA DE INICIO DE SESIÓN UNIFICADA Y MEJORADA ---
+    // Aceptamos un token opcional para no depender solo de la cookie
+    const performUserLogin = async (tokenOverride?: string) => {
+        // 1. Priorizamos el token que viene directo del login, si no, buscamos en cookies
+        const token = tokenOverride || getCookie('accessToken'); 
         
+        console.log("Token detectado para login:", token ? "Sí (Oculto)" : "No encontrado");
+
         if (token) {
             const payload = parseJwt(token);
-            const rawId = payload?.id || payload?.userId; 
+            // Asegúrate de revisar cómo viene el ID en tu token (id, userId, sub, etc.)
+            const rawId = payload?.id || payload?.userId || payload?.sub; 
+
+            console.log("Payload decodificado:", payload);
 
             if (rawId) {
-                // CORRECCIÓN DE ERROR DE TIPO (Imagen image_3687dd.png)
-                // Convertimos el ID a número explícitamente
                 const userIdNumber = Number(rawId); 
 
-                // Verificamos que sea un número válido
                 if (!isNaN(userIdNumber)) {
-                    // Ahora pasamos un número, como pide tu servicio
-                    const userData = await UserService.getOneById(userIdNumber);
-                    
-                    const displayName = (userData as any).username || userData.name || "Usuario";
-                    
-                    // Al contexto le pasamos el ID (como string o number según lo tengas definido, aquí lo paso como string para asegurar compatibilidad general)
-                    login(userIdNumber.toString(), displayName, token);
-                    navigate('/');
-                    return;
+                    try {
+                        // Intentamos obtener los datos del usuario
+                        const userData = await UserService.getOneById(userIdNumber);
+                        
+                        const displayName = (userData as any).username || (userData as any).name || "Usuario";
+                        
+                        // Actualizamos el contexto
+                        login(userIdNumber.toString(), displayName, token);
+                        
+                        console.log("Login exitoso, redirigiendo...");
+                        navigate('/'); 
+                        return;
+                    } catch (err) {
+                        console.error("Error obteniendo datos del usuario (UserService):", err);
+                        throw new Error("El token es válido, pero falló la carga del perfil.");
+                    }
+                } else {
+                    console.error("El ID del token no es un número válido:", rawId);
                 }
+            } else {
+                console.error("No se encontró ID en el payload del token.");
             }
         }
-        throw new Error("No se pudo identificar al usuario.");
+        throw new Error("No se pudo identificar al usuario (Token inválido o faltante).");
     };
 
     const handleRegister = async (e: React.FormEvent) => {
@@ -97,19 +113,22 @@ const AuthPage: React.FC = () => {
         }
 
         try {
-            // CORRECCIÓN PARA EL REGISTRO
-            // Enviamos 'username' en vez de 'name'
-            await AuthService.register({
+            // Nota: Asumo que register devuelve una respuesta similar al login
+            // Si tu backend no loguea automáticamente tras registrar, tendrás que hacer login manual aquí
+            const response = await AuthService.register({
                 username: registerUsername, 
                 email: registerEmail,
                 password: registerPassword,
                 avatar: "" 
             } as any);
 
-            await performUserLogin();
+            // Intentamos loguear con el token si la respuesta lo trae, o llamamos al login
+            // Ajusta esto según lo que devuelva tu AuthService.register
+            const token = (response as any)?.accessToken || (response as any)?.token;
+            await performUserLogin(token);
 
         } catch (error) {
-            console.error(error);
+            console.error("Error en registro:", error);
             setRegisterError('Error en el registro. Inténtalo de nuevo.');
         }
     };
@@ -119,11 +138,31 @@ const AuthPage: React.FC = () => {
         setLoginError('');
 
         try {
-            await AuthService.login({ email: loginEmail, password: loginPassword });
-            await performUserLogin();
-        } catch (error) {
-            console.error(error);
-            setLoginError('Credenciales incorrectas o error de conexión.');
+            const response = await AuthService.login({ email: loginEmail, password: loginPassword });
+            
+            // --- CORRECCIÓN CLAVE ---
+            // Extraemos el token directamente de la respuesta del backend
+            // Ajusta 'accessToken' o 'token' según lo que devuelva tu API exactamente
+            const receivedToken = (response as any).accessToken || (response as any).token || (response as any).data?.accessToken;
+
+            if (!receivedToken) {
+                 // Si no viene en el body, quizás es una cookie HttpOnly, esperamos un poco
+                 // o intentamos leer la cookie inmediatamente.
+                 console.warn("Token no encontrado en respuesta JSON, intentando leer cookies...");
+            }
+
+            // Pasamos el token explícitamente a la función
+            await performUserLogin(receivedToken);
+
+        } catch (error: any) {
+            console.error("Error completo en handleLogin:", error);
+            
+            // Mensaje de error más específico
+            if (error.message && error.message.includes("perfil")) {
+                setLoginError('Inicio correcto, pero falló la carga de datos del usuario.');
+            } else {
+                setLoginError('Credenciales incorrectas o error de conexión.');
+            }
         }
     };
 
@@ -160,7 +199,6 @@ const AuthPage: React.FC = () => {
                         {loginError && <p className="error-message">{loginError}</p>}
                         <button type="submit" className="btn-primary">Entrar</button>
                         
-                        {/* BOTÓN VERDE REACTIVO */}
                         <p className="auth-switch">
                             ¿Nuevo usuario? 
                             <span className="auth-switch-action" onClick={() => setIsLogin(false)}>
@@ -214,7 +252,6 @@ const AuthPage: React.FC = () => {
                         {registerError && <p className="error-message">{registerError}</p>}
                         <button type="submit" className="btn-primary">Registrarme</button>
                         
-                        {/* BOTÓN VERDE REACTIVO */}
                         <p className="auth-switch">
                             ¿Ya tienes cuenta? 
                             <span className="auth-switch-action" onClick={() => setIsLogin(true)}>

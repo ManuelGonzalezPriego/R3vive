@@ -17,7 +17,7 @@ const Footer: React.FC = () => {
                 <div className="footer-links">
                     <NavLink to="/legal/privacy">Privacidad</NavLink>
                     <NavLink to="/legal/terms">Términos</NavLink>
-                    <a href="mailto:soporte@r3vive.com">Soporte</a>
+                    <NavLink to="/support">Soporte</NavLink>
                 </div>
             </div>
         </footer>
