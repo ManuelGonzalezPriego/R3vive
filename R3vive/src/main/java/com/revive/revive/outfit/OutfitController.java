@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -52,7 +53,7 @@ public class OutfitController {
     }
 
     @DeleteMapping("/{id}")
-    public void deleteOutfit(@PathVariable Long id){
-        outfitService.deleteOutfit(id);
+    public void deleteOutfit(@PathVariable Long id,Authentication auth){
+        outfitService.deleteOutfit(id,auth);
     }
 }

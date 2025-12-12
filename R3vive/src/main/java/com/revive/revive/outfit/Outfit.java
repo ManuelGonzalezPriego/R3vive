@@ -34,7 +34,7 @@ public class Outfit {
     private User user;
 
 
-    @OneToMany(mappedBy = "outfit", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "outfit", cascade = CascadeType.ALL)
     private List<Garment> garmentList = new ArrayList<>();
 
     @ElementCollection

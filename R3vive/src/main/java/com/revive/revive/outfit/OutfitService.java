@@ -6,6 +6,8 @@ import com.revive.revive.mapper.MapperOutfit;
 import com.revive.revive.service.FileStorageService;
 import com.revive.revive.user.User;
 import com.revive.revive.user.UserRepository;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -20,6 +22,7 @@ public class OutfitService {
     private final GarmentRepository garmentRepository;
     private final UserRepository userRepository;
     private final FileStorageService fileStorageService;
+
 
     public OutfitService(MapperOutfit mapperOutfit, OutfitRepository outfitRepository, GarmentRepository garmentRepository, UserRepository userRepository, FileStorageService fileStorageService) {
         this.mapperOutfit = mapperOutfit;
@@ -88,26 +91,22 @@ public class OutfitService {
     }
 
 
-    public void deleteOutfit(Long id){
+    public void deleteOutfit(Long id, Authentication auth) {
         Outfit outfit = getOutfitById(id);
+        if (outfit.getUser().getUsername().equals(auth.getName())) {
+            List<String> allUrlsToDelete = new ArrayList<>();
 
-        List<String> allUrlsToDelete = new ArrayList<>();
-        if (outfit.getImageUrls() != null) {
-            allUrlsToDelete.addAll(outfit.getImageUrls());
-        }
-
-        for (Garment garment : outfit.getGarmentList()) {
-            if (garment.getImageUrls() != null) {
-                allUrlsToDelete.addAll(garment.getImageUrls());
+            if (outfit.getImageUrls() != null) {
+                allUrlsToDelete.addAll(outfit.getImageUrls());
             }
-        }
 
-        if (!allUrlsToDelete.isEmpty()) {
-            for (String url : allUrlsToDelete) {
-                fileStorageService.delete(url);
+            if (!allUrlsToDelete.isEmpty()) {
+                for (String url : allUrlsToDelete) {
+                    fileStorageService.delete(url);
+                }
             }
-        }
 
-        outfitRepository.delete(outfit);
+            outfitRepository.delete(outfit);
+        }
     }
 }

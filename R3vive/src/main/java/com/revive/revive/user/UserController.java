@@ -37,10 +37,6 @@ public class UserController {
     public User getUserByName(@PathVariable String name){
         return this.userService.getUserByName(name);
     }
-    @GetMapping("email/{email}")
-    public User getUserByEmail(@PathVariable String email){
-        return this.userService.getUserByEmail(email);
-    }
 
     @PatchMapping("/{id}")
     public ResponseEntity<User> updateUser(@PathVariable Long id,@RequestBody UserDTO user) {
