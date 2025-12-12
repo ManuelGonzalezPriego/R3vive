@@ -1,3 +1,5 @@
+import type { Garment } from "../models/garment/garment.model";
+
 export interface WardrobeItem {
     id: number;
     name: string;
@@ -6,5 +8,5 @@ export interface WardrobeItem {
     isExchange: boolean;
     imageColor: string;
     icon: string;
-product: any;
+    product: Garment;
 }

@@ -4,9 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { AuthService } from '../services/authService';
 import { UserService } from '../services/userService';
 
-// --- UTILIDADES PARA EL TOKEN ---
-
-// 1. Leer la cookie (Asegúrate que coincida con el nombre en tu cookieService)
+// --- UTILIDADES ---
 const getCookie = (name: string): string | null => {
     const value = `; ${document.cookie}`;
     const parts = value.split(`; ${name}=`);
@@ -14,7 +12,6 @@ const getCookie = (name: string): string | null => {
     return null;
 };
 
-// 2. Decodificar el Payload del JWT
 const parseJwt = (token: string) => {
     try {
         const base64Url = token.split('.')[1];
@@ -54,34 +51,31 @@ const AuthPage: React.FC = () => {
         return null;
     };
 
-    // --- LÓGICA UNIFICADA DE INICIO DE SESIÓN ---
+    // --- LÓGICA DE INICIO DE SESIÓN UNIFICADA ---
     const performUserLogin = async () => {
-        // 1. Obtenemos el token recién creado
         const token = getCookie('accessToken'); 
         
         if (token) {
-            // 2. Leemos el ID del token
             const payload = parseJwt(token);
-            const rawId = payload?.id || payload?.userId; // Ajusta según tu JWT
+            const rawId = payload?.id || payload?.userId; 
 
             if (rawId) {
-                // CORRECCIÓN DEL ERROR DE LA IMAGEN:
-                // UserService.getOneById espera 'number', pero el token suele dar 'string'.
-                // Convertimos explícitamente a Number().
+                // CORRECCIÓN DE ERROR DE TIPO (Imagen image_3687dd.png)
+                // Convertimos el ID a número explícitamente
                 const userIdNumber = Number(rawId); 
 
-                // 3. Llamamos al servicio con el ID numérico
-                const userData = await UserService.getOneById(userIdNumber);
-                
-                // 4. Obtenemos el nombre de usuario para el Sidebar
-                // Priorizamos 'username' porque así lo devuelve tu UserDTO
-                const displayName = (userData as any).username || userData.name || "Usuario";
-                
-                // 5. Actualizamos el contexto y redirigimos
-                // Si tu función login espera ID como string, lo convertimos aquí de vuelta.
-                login(userIdNumber.toString(), displayName, token);
-                navigate('/');
-                return;
+                // Verificamos que sea un número válido
+                if (!isNaN(userIdNumber)) {
+                    // Ahora pasamos un número, como pide tu servicio
+                    const userData = await UserService.getOneById(userIdNumber);
+                    
+                    const displayName = (userData as any).username || userData.name || "Usuario";
+                    
+                    // Al contexto le pasamos el ID (como string o number según lo tengas definido, aquí lo paso como string para asegurar compatibilidad general)
+                    login(userIdNumber.toString(), displayName, token);
+                    navigate('/');
+                    return;
+                }
             }
         }
         throw new Error("No se pudo identificar al usuario.");
@@ -103,8 +97,8 @@ const AuthPage: React.FC = () => {
         }
 
         try {
-            // CORRECCIÓN BASADA EN SWAGGER:
-            // Enviamos 'username' en lugar de 'name'.
+            // CORRECCIÓN PARA EL REGISTRO
+            // Enviamos 'username' en vez de 'name'
             await AuthService.register({
                 username: registerUsername, 
                 email: registerEmail,
@@ -112,7 +106,6 @@ const AuthPage: React.FC = () => {
                 avatar: "" 
             } as any);
 
-            // Auto-Login tras registro exitoso
             await performUserLogin();
 
         } catch (error) {
@@ -126,12 +119,8 @@ const AuthPage: React.FC = () => {
         setLoginError('');
 
         try {
-            // Login normal
             await AuthService.login({ email: loginEmail, password: loginPassword });
-            
-            // Recuperar datos de usuario
             await performUserLogin();
-
         } catch (error) {
             console.error(error);
             setLoginError('Credenciales incorrectas o error de conexión.');
@@ -155,7 +144,6 @@ const AuthPage: React.FC = () => {
                             onChange={(e) => setLoginEmail(e.target.value)}
                             required
                         />
-                        
                         <div className="password-wrapper">
                             <input
                                 type={showLoginPass ? "text" : "password"}
@@ -169,19 +157,20 @@ const AuthPage: React.FC = () => {
                                 onClick={() => setShowLoginPass(!showLoginPass)}
                             ></i>
                         </div>
-
                         {loginError && <p className="error-message">{loginError}</p>}
                         <button type="submit" className="btn-primary">Entrar</button>
-
+                        
+                        {/* BOTÓN VERDE REACTIVO */}
                         <p className="auth-switch">
-                            ¿Nuevo usuario? <span onClick={() => setIsLogin(false)}>Regístrate aquí</span>
+                            ¿Nuevo usuario? 
+                            <span className="auth-switch-action" onClick={() => setIsLogin(false)}>
+                                Regístrate aquí
+                            </span>
                         </p>
                     </form>
-
                 ) : (
                     <form onSubmit={handleRegister} className="auth-form">
                         <h2>Regístrate como nuevo usuario</h2>
-                        
                         <input
                             type="text"
                             placeholder="Nombre de usuario" 
@@ -189,7 +178,6 @@ const AuthPage: React.FC = () => {
                             onChange={(e) => setRegisterUsername(e.target.value)}
                             required
                         />
-                        
                         <input
                             type="email"
                             placeholder="Correo electrónico"
@@ -197,7 +185,6 @@ const AuthPage: React.FC = () => {
                             onChange={(e) => setRegisterEmail(e.target.value)}
                             required
                         />
-
                         <div className="password-wrapper">
                             <input
                                 type={showRegisterPass ? "text" : "password"}
@@ -211,7 +198,6 @@ const AuthPage: React.FC = () => {
                                 onClick={() => setShowRegisterPass(!showRegisterPass)}
                             ></i>
                         </div>
-
                         <div className="password-wrapper">
                             <input
                                 type={showConfirmPass ? "text" : "password"}
@@ -225,12 +211,15 @@ const AuthPage: React.FC = () => {
                                 onClick={() => setShowConfirmPass(!showConfirmPass)}
                             ></i>
                         </div>
-
                         {registerError && <p className="error-message">{registerError}</p>}
                         <button type="submit" className="btn-primary">Registrarme</button>
-
+                        
+                        {/* BOTÓN VERDE REACTIVO */}
                         <p className="auth-switch">
-                            ¿Ya tienes cuenta? <span onClick={() => setIsLogin(true)}>Inicia Sesión</span>
+                            ¿Ya tienes cuenta? 
+                            <span className="auth-switch-action" onClick={() => setIsLogin(true)}>
+                                Inicia Sesión
+                            </span>
                         </p>
                     </form>
                 )}

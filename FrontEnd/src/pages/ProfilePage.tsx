@@ -18,10 +18,10 @@ const WardrobePreview: React.FC = () => {
             >
                 {latestItems.map(item => (
                     <ProductCard
-                        key={item.id}
-                        product={item}
-                        hideFavorite={true}
-                    />
+                    key={item.id}
+                    product={item as any}
+                    hideFavorite={true}
+                        />
                 ))}
             </div>
         </div>
