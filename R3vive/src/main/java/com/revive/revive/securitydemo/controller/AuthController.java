@@ -1,8 +1,9 @@
 package com.revive.revive.securitydemo.controller;
 
+import com.revive.revive.mapper.MapperUserContext;
 import com.revive.revive.securitydemo.jwt.JwtUtil;
-import com.revive.revive.user.User;
 import com.revive.revive.user.UserDTO;
+import com.revive.revive.user.UserContextDTO;
 import com.revive.revive.user.UserService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.*;
@@ -14,21 +15,22 @@ public class AuthController {
     private final AuthenticationManager authenticationManager;
     private final JwtUtil jwtUtil;
     private final UserService userService;
+    private final MapperUserContext mapperUserContext;
 
-    public AuthController(AuthenticationManager authenticationManager, JwtUtil jwtUtil, UserService userService) {
+    public AuthController(AuthenticationManager authenticationManager, JwtUtil jwtUtil, UserService userService, MapperUserContext mapperUserContext) {
         this.authenticationManager = authenticationManager;
         this.jwtUtil = jwtUtil;
         this.userService=userService;
+        this.mapperUserContext=mapperUserContext;
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<UserContextDTO> me(Authentication authentication) {
+        return ResponseEntity.ok(this.mapperUserContext.toDTO(userService.getUserByName(authentication.getName())));
     }
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest request) {
-        Authentication authentication = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(
-                        request.email(),
-                        request.password()
-                )
-        );
         // Si no lanza excepción, autenticación correcta
         String token = jwtUtil.generateToken(request.email());
         return ResponseEntity.ok(new LoginResponse(token));
