@@ -17,7 +17,7 @@ const Home: React.FC = () => {
         const fetchProducts = async () => {
             try {
                 const data = await GarmentService.getAll();
-                setProducts(data); // Guardamos los datos en el estado
+                setProducts(data);
             } catch (error) {
                 console.error("Error cargando productos:", error);
             }

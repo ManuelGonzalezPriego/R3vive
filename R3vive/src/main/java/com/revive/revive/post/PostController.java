@@ -16,27 +16,27 @@ public class PostController {
     }
 
     @GetMapping
-    public List<Post> getPosts(){
+    public List<PostContextDTO> getPosts(){
         return postService.getAllPosts();
     }
 
     @GetMapping("/{id}")
-    public Post getPostById(@PathVariable Long id){
+    public PostContextDTO getPostById(@PathVariable Long id){
         return postService.getPostById(id);
     }
 
     @GetMapping("/title/{title}")
-    public Post getPostByTitle(@PathVariable String title){
+    public PostContextDTO getPostByTitle(@PathVariable String title){
         return postService.getPostByTitle(title);
     }
 
     @PostMapping
-    public ResponseEntity<Post> createPost(@RequestBody PostDTO dto){
+    public ResponseEntity<PostContextDTO> createPost(@RequestBody PostDTO dto){
         return ResponseEntity.ok(postService.createPost(dto));
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<Post> updatePost(@PathVariable Long id, @RequestBody PostDTO dto){
+    public ResponseEntity<PostContextDTO> updatePost(@PathVariable Long id, @RequestBody PostDTO dto){
         return ResponseEntity.ok(postService.updatePost(id, dto));
     }
 

@@ -14,6 +14,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class GarmentService {
@@ -32,21 +33,52 @@ public class GarmentService {
         this.fileStorageService=fileStorageService;
     }
 
-    public List<Garment> getAllClothes(){
-        return garmentRepository.findAll();
+    public List<GarmentContextDTO> getAllClothes(){
+        return garmentRepository.findAll().stream()
+                .map(garment -> {
+                    GarmentContextDTO dto = mapperGarment.toDTO(garment);
+
+                    List<Long> typeIds = garment.getTypes().stream()
+                            .map(Type::getId) // Sacamos solo el ID de cada tipo
+                            .collect(Collectors.toList());
+                    dto.setTypes(typeIds);
+
+                    dto.setUserId(garment.getUser().getId());
+                    return dto;
+                }).collect(Collectors.toList());
     }
 
-    public Garment getGarmentById(Long id){
+    public GarmentContextDTO getGarmentById(Long id){
         return garmentRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,"Garment not found"));
+                .map(garment -> {
+                    GarmentContextDTO dto = mapperGarment.toDTO(garment);
+
+                    List<Long> typeIds = garment.getTypes().stream()
+                            .map(Type::getId) // Sacamos solo el ID de cada tipo
+                            .collect(Collectors.toList());
+                    dto.setTypes(typeIds);
+
+                    dto.setUserId(garment.getUser().getId());
+                    return dto;
+                }).orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,"Garment not found"));
     }
 
-    public Garment getGarmentByName(String name){
+    public GarmentContextDTO getGarmentByName(String name){
         return garmentRepository.findByName(name)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,"Garment not found"));
+                .map(garment -> {
+                    GarmentContextDTO dto = mapperGarment.toDTO(garment);
+
+                    List<Long> typeIds = garment.getTypes().stream()
+                            .map(Type::getId) // Sacamos solo el ID de cada tipo
+                            .collect(Collectors.toList());
+                    dto.setTypes(typeIds);
+
+                    dto.setUserId(garment.getUser().getId());
+                    return dto;
+                }).orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,"Garment not found"));
     }
 
-    public Garment createGarment(GarmentDTO dto, List<MultipartFile> images) {
+    public GarmentContextDTO createGarment(GarmentDTO dto, List<MultipartFile> images) {
         Garment garment = mapperGarment.toEntity(dto);
         garment.setUser(userRepository.findById(dto.getUserId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "User not found")));
@@ -70,12 +102,22 @@ public class GarmentService {
         }
 
         garment.setImageUrls(imageUrls);
-        return garmentRepository.save(garment);
+        Garment savedGarment=garmentRepository.save(garment);
+        GarmentContextDTO contextDto = mapperGarment.toDTO(savedGarment);
+
+        List<Long> typeIds = savedGarment.getTypes().stream()
+                .map(Type::getId)
+                .collect(Collectors.toList());
+        contextDto.setTypes(typeIds);
+
+        contextDto.setUserId(savedGarment.getUser().getId());
+
+        return contextDto;
     }
 
 
 
-    public Garment replaceGarment(Long id, GarmentDTO dto) {
+    public GarmentContextDTO replaceGarment(Long id, GarmentDTO dto) {
         Garment updated = mapperGarment.toEntity(dto);
         updated.setId(id);
 
@@ -88,12 +130,22 @@ public class GarmentService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Type not found");
         updated.setTypes(types);
 
-        return garmentRepository.save(updated);
+        Garment savedGarment=garmentRepository.save(updated);
+        GarmentContextDTO contextDto = mapperGarment.toDTO(savedGarment);
+
+        List<Long> typeIds = savedGarment.getTypes().stream()
+                .map(Type::getId)
+                .collect(Collectors.toList());
+        contextDto.setTypes(typeIds);
+
+        contextDto.setUserId(savedGarment.getUser().getId());
+
+        return contextDto;
     }
 
 
 
-    public Garment patchGarment(Long id, GarmentDTO dto) {
+    public GarmentContextDTO patchGarment(Long id, GarmentDTO dto) {
         Garment existing = garmentRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,"Garment not found"));
 
@@ -114,13 +166,23 @@ public class GarmentService {
             existing.setTypes(types);
         }
 
-        return garmentRepository.save(existing);
+        Garment savedGarment=garmentRepository.save(existing);
+        GarmentContextDTO contextDto = mapperGarment.toDTO(savedGarment);
+
+        List<Long> typeIds = savedGarment.getTypes().stream()
+                .map(Type::getId)
+                .collect(Collectors.toList());
+        contextDto.setTypes(typeIds);
+
+        contextDto.setUserId(savedGarment.getUser().getId());
+
+        return contextDto;
     }
 
 
 
     public void deleteGarment(Long id){
-        Garment garment = getGarmentById(id);
+        Garment garment = garmentRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Garment not found"));
         List<String> imageUrls = garment.getImageUrls();
         for (String url : imageUrls) {
             // Llamar al servicio de almacenamiento para eliminar el archivo

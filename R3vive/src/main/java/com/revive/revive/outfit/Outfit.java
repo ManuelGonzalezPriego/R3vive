@@ -34,7 +34,7 @@ public class Outfit {
     private User user;
 
 
-    @OneToMany(mappedBy = "outfit", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "outfit", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private List<Garment> garmentList = new ArrayList<>();
 
     @ElementCollection

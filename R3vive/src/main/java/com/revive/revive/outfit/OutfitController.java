@@ -21,22 +21,22 @@ public class OutfitController {
     }
 
     @GetMapping
-    public List<Outfit> getOutfits(){
+    public List<OutfitContextDTO> getOutfits(){
         return outfitService.getAllOutfits();
     }
 
     @GetMapping("/{id}")
-    public Outfit getOutfitById(@PathVariable Long id){
+    public OutfitContextDTO getOutfitById(@PathVariable Long id){
         return outfitService.getOutfitById(id);
     }
 
     @GetMapping("/name/{name}")
-    public Outfit getOutfitByName(@PathVariable String name){
+    public OutfitContextDTO getOutfitByName(@PathVariable String name){
         return outfitService.getOutfitByName(name);
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<Outfit> createOutfit(
+    public ResponseEntity<OutfitContextDTO> createOutfit(
             @Parameter(content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE))
             @RequestPart("outfit") OutfitDto dto,
             @RequestPart(value = "images", required = false) List<MultipartFile> images
@@ -45,7 +45,7 @@ public class OutfitController {
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<Outfit> updateOutfit(
+    public ResponseEntity<OutfitContextDTO> updateOutfit(
             @PathVariable Long id,
             @RequestBody OutfitDto dto
     ){

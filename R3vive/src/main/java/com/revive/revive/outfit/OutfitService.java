@@ -6,13 +6,16 @@ import com.revive.revive.mapper.MapperOutfit;
 import com.revive.revive.service.FileStorageService;
 import com.revive.revive.user.User;
 import com.revive.revive.user.UserRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class OutfitService {
@@ -32,21 +35,24 @@ public class OutfitService {
         this.fileStorageService=fileStorageService;
     }
 
-    public List<Outfit> getAllOutfits(){
-        return outfitRepository.findAll();
+    public List<OutfitContextDTO> getAllOutfits(){
+        return outfitRepository.findAll().stream()
+                .map(mapperOutfit::toDTO)
+                .collect(Collectors.toList());
     }
 
-    public Outfit getOutfitById(Long id){
+    public OutfitContextDTO getOutfitById(Long id){
         return outfitRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Outfit not found"));
+                .map(mapperOutfit::toDTO) // 1. Si existe, lo convierte a DTO
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Outfit not found"));
     }
 
-    public Outfit getOutfitByName(String name){
-        return outfitRepository.findOutfitByName(name)
-                .orElseThrow(() -> new RuntimeException("Outfit not found"));
+    public OutfitContextDTO getOutfitByName(String name){
+        return this.mapperOutfit.toDTO(outfitRepository.findOutfitByName(name)
+                .orElseThrow(() -> new RuntimeException("Outfit not found")));
     }
 
-    public Outfit createOutfit(OutfitDto dto, List<MultipartFile> images){
+    public OutfitContextDTO createOutfit(OutfitDto dto, List<MultipartFile> images){
         Outfit outfit = mapperOutfit.toEntity(dto);
         User user = userRepository.findById(dto.getUserId())
                 .orElseThrow(() -> new RuntimeException("User not found"));
@@ -68,12 +74,13 @@ public class OutfitService {
         }
         outfit.setImageUrls(imageUrls);
 
-        return outfitRepository.save(outfit);
+        Outfit savedOutfit=outfitRepository.save(outfit);
+        return mapperOutfit.toDTO(savedOutfit);
     }
 
 
-    public Outfit updateOutfit(Long id, OutfitDto dto){
-        Outfit outfit = getOutfitById(id);
+    public OutfitContextDTO updateOutfit(Long id, OutfitDto dto){
+        Outfit outfit = outfitRepository.findById(id).orElseThrow(() -> new RuntimeException("Garment not found"));
 
         outfit.setName(dto.getName());
         User user = userRepository.findById(dto.getUserId())
@@ -87,15 +94,16 @@ public class OutfitService {
             outfit.addGarment(garment);
         }
 
-        return outfitRepository.save(outfit);
+        Outfit savedOutfit=outfitRepository.save(outfit);
+        return mapperOutfit.toDTO(savedOutfit);
     }
 
-
     public void deleteOutfit(Long id, Authentication auth) {
-        Outfit outfit = getOutfitById(id);
-        if (outfit.getUser().getUsername().equals(auth.getName())) {
-            List<String> allUrlsToDelete = new ArrayList<>();
+        Outfit outfit = outfitRepository.findById(id).orElseThrow(() -> new RuntimeException("Outfit not found"));
 
+        if (outfit.getUser().getUsername().equals(auth.getName())) {
+
+            List<String> allUrlsToDelete = new ArrayList<>();
             if (outfit.getImageUrls() != null) {
                 allUrlsToDelete.addAll(outfit.getImageUrls());
             }
@@ -106,7 +114,18 @@ public class OutfitService {
                 }
             }
 
+            if (outfit.getGarmentList() != null && !outfit.getGarmentList().isEmpty()) {
+
+                List<Garment> garmentsToUnlink = new ArrayList<>(outfit.getGarmentList());
+
+                for (Garment garment : garmentsToUnlink) {
+                    garment.setOutfit(null);
+                    garmentRepository.save(garment);
+                }
+            }
             outfitRepository.delete(outfit);
+        } else {
+            throw new RuntimeException("You do not have permission to delete this outfit");
         }
     }
 }

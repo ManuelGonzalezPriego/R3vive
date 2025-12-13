@@ -1,6 +1,7 @@
 package com.revive.revive.mapper;
 
 import com.revive.revive.garment.Garment;
+import com.revive.revive.garment.GarmentContextDTO;
 import com.revive.revive.garment.GarmentDTO;
 import org.mapstruct.*;
 
@@ -8,6 +9,10 @@ import org.mapstruct.*;
 public interface MapperGarment {
 
     Garment toEntity(GarmentDTO dto);
+
+    @Mapping(target = "userId", ignore = true)
+    @Mapping(target = "types", ignore = true)
+    GarmentContextDTO toDTO(Garment garment);
 
     void updatePartial(@MappingTarget Garment entity, GarmentDTO dto);
 }

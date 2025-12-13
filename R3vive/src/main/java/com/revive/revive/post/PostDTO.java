@@ -11,6 +11,6 @@ public class PostDTO {
     private String description;
     private LocalDate date;
     private Long outfitId;
-    private int likes;
+    private Long likes;
 
 }

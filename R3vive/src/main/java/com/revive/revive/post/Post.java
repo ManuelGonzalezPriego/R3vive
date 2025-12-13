@@ -10,7 +10,6 @@ import java.time.LocalDate;
 @Table(name = "posts")
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor
 public class Post {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -27,7 +26,7 @@ public class Post {
     @JoinColumn(name = "outfit_id")
     private Outfit outfit;
 
-    private int likes;
+    private Long likes;
 
     @Override
     public String toString(){

@@ -20,22 +20,22 @@ public class GarmentController {
     }
 
     @GetMapping
-    public List<Garment> getClothes(){
+    public List<GarmentContextDTO> getClothes(){
         return garmentService.getAllClothes();
     }
 
     @GetMapping("/{id}")
-    public Garment getGarmentById(@PathVariable Long id){
+    public GarmentContextDTO getGarmentById(@PathVariable Long id){
         return garmentService.getGarmentById(id);
     }
 
     @GetMapping("/name/{name}")
-    public Garment getGarmentByName(@PathVariable String name){
+    public GarmentContextDTO getGarmentByName(@PathVariable String name){
         return garmentService.getGarmentByName(name);
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<Garment> createGarment(
+    public ResponseEntity<GarmentContextDTO> createGarment(
             @Parameter(content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE))
             @RequestPart("garment") GarmentDTO garmentDTO,
             @RequestPart(value = "images", required = false) List<MultipartFile> images){
@@ -43,14 +43,14 @@ public class GarmentController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Garment> replaceGarment(
+    public ResponseEntity<GarmentContextDTO> replaceGarment(
             @PathVariable Long id,
             @RequestBody GarmentDTO dto) {
         return ResponseEntity.ok(garmentService.replaceGarment(id, dto));
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<Garment> patchGarment(
+    public ResponseEntity<GarmentContextDTO> patchGarment(
             @PathVariable Long id,
             @RequestBody GarmentDTO dto) {
         return ResponseEntity.ok(garmentService.patchGarment(id, dto));
