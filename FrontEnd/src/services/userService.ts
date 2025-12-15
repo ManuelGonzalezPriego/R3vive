@@ -45,4 +45,8 @@ export const UserService = {
     const response = await api.delete(`/${id}`);
     return response.data;
   },
+  getAllContext: async () => {
+    const response = await api.get("/context");
+    return response.data;
+  },
 };

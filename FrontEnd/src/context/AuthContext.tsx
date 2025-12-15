@@ -3,48 +3,52 @@ import type { UserState, AuthContextType } from "../types/authTypes";
 import type { ReactNode } from "react";
 
 const initialUserState: UserState = {
-    id: null,
-    username: null,
-    isAuthenticated: false,
-    tokens: 0,
+  id: null,
+  username: null,
+  isAuthenticated: false,
+  tokens: 0,
+  user: null, // ✅
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-    const [userState, setUserState] = useState<UserState>(initialUserState);
+export const AuthProvider: React.FC<{ children: ReactNode }> = ({
+  children,
+}) => {
+  const [userState, setUserState] = useState<UserState>(initialUserState);
 
-    const login = (id: number, username: string, tokens: number) => {
-        setUserState({
-            id,
-            username,
-            isAuthenticated: true,
-            tokens,
-        });
-    };
-    const logout = () => {
-        setUserState(initialUserState);
-    };
+  const login = (id: number, username: string, tokens: number) => {
+    setUserState((prev) => ({
+      ...prev,
+      id,
+      username,
+      isAuthenticated: true,
+      tokens,
+    }));
+  };
 
-    const updateTokens = (newTokens: number) => {
-        setUserState(prev => ({
-            ...prev,
-            tokens: newTokens,
-        }));
-    }
+  const setUser = (u: any) => {
+    setUserState((prev) => ({ ...prev, user: u }));
+  };
 
-    const value = {
-        ...userState,
-        login,
-        logout,
-        updateTokens
-    };
-    return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  const logout = () => {
+    setUserState(initialUserState);
+  };
+
+  const updateTokens = (newTokens: number) => {
+    setUserState((prev) => ({
+      ...prev,
+      tokens: newTokens,
+    }));
+  };
+
+  const value = { ...userState, login, logout, updateTokens, setUser };
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
+
 export const useAuth = () => {
-    const context = useContext(AuthContext);
-    if (context === undefined) {
-        throw new Error('useAuth debe ser usado dentro de un AuthProvider');
-    }
-    return context;
+  const context = useContext(AuthContext);
+  if (context === undefined)
+    throw new Error("useAuth debe ser usado dentro de un AuthProvider");
+  return context;
 };

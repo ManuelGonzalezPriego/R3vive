@@ -2,9 +2,9 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { AuthService } from "../services/authService";
-import { UserService } from "../services/userService";
 
 // --- UTILIDADES ---
+// (Ya no son necesarias para el login con /auth/me, pero las dejo por si las usas en otro sitio)
 const getCookie = (name: string): string | null => {
   const value = `; ${document.cookie}`;
   const parts = value.split(`; ${name}=`);
@@ -34,7 +34,7 @@ const parseJwt = (token: string) => {
 
 const AuthPage: React.FC = () => {
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { login, setUser } = useAuth(); // ✅ aquí va setUser
   const [isLogin, setIsLogin] = useState(true);
 
   const [loginEmail, setLoginEmail] = useState("");
@@ -60,54 +60,17 @@ const AuthPage: React.FC = () => {
     return null;
   };
 
-  // --- LÓGICA DE INICIO DE SESIÓN UNIFICADA ---
-  // Importante: en tu backend el email va en `sub` del JWT.
-  const performUserLogin = async (tokenOverride?: string) => {
-    const token = tokenOverride || getCookie("accessToken");
-    if (!token) throw new Error("No hay token.");
-
-    const payload = parseJwt(token);
-    if (!payload) throw new Error("Token inválido.");
-
-    // ✅ Email en `sub`
-    const email = typeof payload.sub === "string" ? payload.sub : null;
-
+  // --- LOGIN UNIFICADO CON /api/v1/auth/me ---
+  // Tras login/register, tu cookie/token ya está en el navegador,
+  // así que pedimos el usuario "me" y lo guardamos en el contexto.
+  const performUserLogin = async () => {
     try {
-      if (email && email.includes("@")) {
-        const userData: any = await UserService.getOneByEmail(email);
+      const me: any = await AuthService.me(); // ✅ usa tu endpoint /me
 
-        const userId = Number(userData?.id);
-        if (!Number.isFinite(userId)) {
-          throw new Error("El backend devolvió un usuario sin id válido.");
-        }
+      setUser(me); // ✅ guarda UserContextDTO en contexto
+      login(me.id, me.username, 0); // mantengo tu firma actual
 
-        const displayName = userData?.username || "Usuario";
-
-        // ⚠️ Mantengo tu firma actual: login(id, username, tokens:number)
-        // No meto el JWT aquí porque tu context lo tiene como number.
-        login(userId, displayName, 0);
-
-        navigate("/");
-        return;
-      }
-
-      // (Opcional) si algún día metes id en el JWT:
-      const rawId = payload.id || payload.userId;
-      if (rawId) {
-        const userId = Number(rawId);
-        if (!Number.isFinite(userId)) {
-          throw new Error("El id del token no es un número válido.");
-        }
-
-        const userData: any = await UserService.getOneById(userId);
-        const displayName = userData?.username || "Usuario";
-        login(userId, displayName, 0);
-
-        navigate("/");
-        return;
-      }
-
-      throw new Error("No se pudo identificar al usuario (no email ni id).");
+      navigate("/");
     } catch (err) {
       console.error("Error cargando perfil tras login:", err);
       throw new Error("El token es válido, pero falló la carga del perfil.");
@@ -130,16 +93,15 @@ const AuthPage: React.FC = () => {
     }
 
     try {
-      // ✅ En tu backend /register devuelve un token (igual que /login)
-      // y en authService.ts debes devolver ese token.
-      const token = await AuthService.register({
+      // register guarda el token (cookie) en AuthService
+      await AuthService.register({
         username: registerUsername,
         email: registerEmail,
         password: registerPassword,
         avatar: "",
       } as any);
 
-      await performUserLogin(token);
+      await performUserLogin();
     } catch (error) {
       console.error("Error en registro:", error);
       setRegisterError("Error en el registro. Inténtalo de nuevo.");
@@ -151,13 +113,13 @@ const AuthPage: React.FC = () => {
     setLoginError("");
 
     try {
-      // ✅ authService.login debe DEVOLVER el token (string)
-      const token = await AuthService.login({
+      // login guarda el token (cookie) en AuthService
+      await AuthService.login({
         email: loginEmail,
         password: loginPassword,
       });
 
-      await performUserLogin(token);
+      await performUserLogin();
     } catch (error: any) {
       console.error("Error completo en handleLogin:", error);
 
