@@ -64,7 +64,7 @@ const PostPage: React.FC = () => {
                     <i className="fas fa-inbox" style={{ fontSize: '50px', color: 'var(--text-gray)' }}></i>
                     <h3>No hay posts disponibles</h3>
                     <p>Sé el primero en compartir tu outfit</p>
-                    <button className="btn-primary" onClick={() => navigate('/create-post')}>
+                    <button className="btn-primary" onClick={() => navigate('/add-new-outfit')}>
                         <i className="fas fa-plus"></i> Crear Post
                     </button>
                 </div>

@@ -28,7 +28,7 @@ export default function Auth() {
     console.log('Register data:', registerData);
     // Aquí llamarás a tu API de registro
     // fetch('/api/register', { method: 'POST', body: JSON.stringify(registerData) })
-    alert(`Registro exitoso para: ${registerData.name}`);
+    //alert(`Registro exitoso para: ${registerData.name}`);
   };
 
   return (

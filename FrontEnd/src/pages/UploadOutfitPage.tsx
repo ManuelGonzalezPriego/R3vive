@@ -1,6 +1,10 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { PostService } from '../services/postService';
+import { OutfitService } from '../services/outfitService';
+import type { CreatePostDTO } from '../models/post/post.model';
+import type { CreateOutfitDTO } from '../models/outfit/outfit.model';
 
 // Interfaz para definir la estructura de una etiqueta (prenda)
 interface Tag {
@@ -15,13 +19,31 @@ interface Tag {
 }
 
 const UploadOutfitPage: React.FC = () => {
-    const { isAuthenticated } = useAuth();
+    const { isAuthenticated, id: userId, user } = useAuth();
     const navigate = useNavigate();
     // Idealmente esto debería verificar el rol, pero lo dejamos pasar por ahora
     const isUserAllowed = isAuthenticated || true; 
 
     const [tags, setTags] = useState<Tag[]>([]);
     const [tempTag, setTempTag] = useState<Partial<Tag> | null>(null);
+    const [selectedImage, setSelectedImage] = useState<File | null>(null);
+    const [imagePreview, setImagePreview] = useState<string | null>(null);
+    const [title, setTitle] = useState<string>('');
+    const [description, setDescription] = useState<string>('');
+    const [isPublishing, setIsPublishing] = useState(false);
+
+    // Maneja la selección de imagen
+    const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            setSelectedImage(file);
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                setImagePreview(reader.result as string);
+            };
+            reader.readAsDataURL(file);
+        }
+    };
 
     // Maneja el clic en la imagen para iniciar una nueva etiqueta
     const handleImageClick = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -54,50 +76,163 @@ const UploadOutfitPage: React.FC = () => {
     };
 
     // Maneja la publicación final del outfit
-    const handlePublish = () => {
-        const timestamp = Date.now();
+    const handlePublish = async () => {
+        if (!selectedImage) {
+            alert("Por favor, selecciona una imagen para el post.");
+            return;
+        }
         
-        // 1. Crear el objeto del Outfit principal
-        const newOutfit = {
-            id: timestamp,
-            name: `Outfit ${tags.length} prendas`,
-            // Sumar precios de las prendas
-            price: tags.reduce((sum, tag) => sum + (parseFloat(tag.price) || 0), 0),
-            image: "", // Aquí iría la URL de la imagen subida en un caso real
-            isPlaceholder: true,
-            tags: tags 
-        };
-        // Guardar outfit en localStorage
-        const currentOutfits = JSON.parse(localStorage.getItem('userOutfits') || '[]');
-        localStorage.setItem('userOutfits', JSON.stringify([...currentOutfits, newOutfit]));
+        if (!title.trim()) {
+            alert("Por favor, añade un título al post.");
+            return;
+        }
 
-        // 2. Convertir etiquetas en prendas individuales para el armario
-        const newGarments = tags.map((tag, index) => ({
-            id: timestamp + index,
-            name: `${tag.garment} ${tag.brand}`,
-            price: parseFloat(tag.price),
-            image: "",
-            isPlaceholder: true, 
-            size: tag.size,
-            brand: tag.brand,
-            type: tag.garment
-        }));
-        // Guardar prendas en localStorage
-        const currentWardrobe = JSON.parse(localStorage.getItem('userWardrobe') || '[]');
-        localStorage.setItem('userWardrobe', JSON.stringify([...newGarments, ...currentWardrobe]));
-        
-        // Redirigir al feed tras publicar
-        navigate('/outfits'); 
+        if (tags.length === 0) {
+            alert("Por favor, añade al menos una prenda.");
+            return;
+        }
+
+        setIsPublishing(true);
+
+        try {
+            // 1. Primero crear el outfit con la imagen
+            const outfitData: CreateOutfitDTO = {
+                name: title.trim(),
+                garmentIds: [], // Por ahora vacío, el sistema de etiquetado no crea garments en BD
+                userId: userId || user?.id || 1 // Usar el userId del contexto de autenticación
+            };
+
+            const createdOutfit = await OutfitService.create(outfitData, [selectedImage]);
+            console.log('Outfit creado:', createdOutfit);
+
+            // 2. Crear el post con el outfit asociado
+            const postData: CreatePostDTO = {
+                title: title.trim(),
+                description: description.trim() || undefined,
+                date: new Date().toISOString().split('T')[0], // Formato YYYY-MM-DD
+                outfitId: createdOutfit.id,
+                likes: 0
+            };
+
+            const createdPost = await PostService.create(postData);
+            console.log('Post creado:', createdPost);
+
+            // También guardar en localStorage para compatibilidad
+            const timestamp = Date.now();
+            const newOutfit = {
+                id: timestamp,
+                name: title,
+                price: tags.reduce((sum, tag) => sum + (parseFloat(tag.price) || 0), 0),
+                image: imagePreview || "",
+                isPlaceholder: false,
+                tags: tags 
+            };
+            
+            const currentOutfits = JSON.parse(localStorage.getItem('userOutfits') || '[]');
+            localStorage.setItem('userOutfits', JSON.stringify([...currentOutfits, newOutfit]));
+
+            const newGarments = tags.map((tag, index) => ({
+                id: timestamp + index,
+                name: `${tag.garment} ${tag.brand}`,
+                price: parseFloat(tag.price),
+                image: "",
+                isPlaceholder: true, 
+                size: tag.size,
+                brand: tag.brand,
+                type: tag.garment
+            }));
+            
+            const currentWardrobe = JSON.parse(localStorage.getItem('userWardrobe') || '[]');
+            localStorage.setItem('userWardrobe', JSON.stringify([...newGarments, ...currentWardrobe]));
+            
+            // Redirigir al feed de posts
+            navigate('/posts');
+        } catch (error) {
+            console.error('Error al crear el post:', error);
+            alert('Hubo un error al crear el post. Por favor, inténtalo de nuevo.');
+        } finally {
+            setIsPublishing(false);
+        }
     };
 
     if (!isUserAllowed) return <div className="container">Cargando...</div>;
 
     return (
         <div className="container fade-in" style={{ marginTop: '20px' }}>
-            <h2>Añade tu Outfit</h2>
+            <h2>Crear Nuevo Post</h2>
+            
+            {/* Campos de título y descripción */}
+            <div style={{ marginBottom: '20px' }}>
+                <label style={{ display: 'block', marginBottom: '5px', fontWeight: 600 }}>Título del Post*</label>
+                <input 
+                    type="text" 
+                    className="auth-input" 
+                    placeholder="Ej: Mi outfit sostenible 🌱"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    maxLength={100}
+                />
+                
+                <label style={{ display: 'block', marginTop: '15px', marginBottom: '5px', fontWeight: 600 }}>Descripción (opcional)</label>
+                <textarea 
+                    className="auth-input" 
+                    placeholder="Describe tu outfit, dónde conseguiste las prendas..."
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    rows={3}
+                    maxLength={500}
+                    style={{ resize: 'vertical', fontFamily: 'inherit' }}
+                />
+            </div>
+
+            {/* Selección de imagen */}
+            <div style={{ marginBottom: '20px' }}>
+                <label style={{ display: 'block', marginBottom: '10px', fontWeight: 600 }}>
+                    Imagen del Outfit*
+                </label>
+                <input 
+                    type="file" 
+                    accept="image/*"
+                    onChange={handleImageSelect}
+                    style={{ display: 'none' }}
+                    id="image-upload"
+                />
+                <label 
+                    htmlFor="image-upload"
+                    style={{
+                        display: 'inline-block',
+                        padding: '10px 20px',
+                        background: 'var(--primary)',
+                        color: 'white',
+                        borderRadius: '8px',
+                        cursor: 'pointer',
+                        fontWeight: 600
+                    }}
+                >
+                    <i className="fas fa-upload" style={{ marginRight: '8px' }}></i>
+                    {selectedImage ? 'Cambiar Imagen' : 'Seleccionar Imagen'}
+                </label>
+                {selectedImage && (
+                    <span style={{ marginLeft: '15px', color: 'var(--primary)' }}>
+                        <i className="fas fa-check-circle"></i> {selectedImage.name}
+                    </span>
+                )}
+            </div>
+
             <div className="upload-layout">
                 {/* --- ZONA IZQUIERDA: IMAGEN --- */}
-                <div className="image-area" onClick={handleImageClick}>
+                <div 
+                    className="image-area" 
+                    onClick={imagePreview ? handleImageClick : undefined}
+                    style={{ 
+                        backgroundImage: imagePreview ? `url(${imagePreview})` : 'none',
+                        backgroundColor: imagePreview ? 'transparent' : '#fd79a8',
+                        backgroundSize: 'cover',
+                        backgroundPosition: 'center',
+                        cursor: imagePreview ? 'crosshair' : 'default',
+                        opacity: imagePreview ? 1 : 0.5
+                    }}
+                >
                     {/* Puntos guardados */}
                     {tags.map((tag) => (
                         <div key={tag.id} className="tag-point" style={{ left: `${tag.x}%`, top: `${tag.y}%` }}>
@@ -216,8 +351,23 @@ const UploadOutfitPage: React.FC = () => {
                             )}
 
                             {tags.length > 0 && (
-                                <button className="btn-primary" style={{marginTop:'10px', width:'100%', padding: '15px'}} onClick={handlePublish}>
-                                    Publicar Outfit Completo
+                                <button 
+                                    className="btn-primary" 
+                                    style={{marginTop:'10px', width:'100%', padding: '15px'}} 
+                                    onClick={handlePublish}
+                                    disabled={isPublishing}
+                                >
+                                    {isPublishing ? (
+                                        <>
+                                            <i className="fas fa-spinner fa-spin" style={{marginRight: '8px'}}></i>
+                                            Publicando...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <i className="fas fa-check" style={{marginRight: '8px'}}></i>
+                                            Publicar Post
+                                        </>
+                                    )}
                                 </button>
                             )}
                         </div>

@@ -60,14 +60,17 @@ const AuthPage: React.FC = () => {
 
   const performUserLogin = async () => {
     try {
+      console.log('Cargando datos del usuario...');
       const me: any = await AuthService.me(); 
+      console.log('Datos del usuario:', me);
 
       setUser(me); 
       login(me.id, me.username, 0); 
 
       navigate("/");
-    } catch (err) {
+    } catch (err: any) {
       console.error("Error cargando perfil tras login:", err);
+      console.error("Error response:", err?.response?.data);
       throw new Error("El token es válido, pero falló la carga del perfil.");
     }
   };
@@ -88,17 +91,21 @@ const AuthPage: React.FC = () => {
     }
 
     try {
-      await AuthService.register({
+      console.log('Iniciando registro con:', { username: registerUsername, email: registerEmail });
+      const token = await AuthService.register({
         username: registerUsername,
         email: registerEmail,
         password: registerPassword,
         avatar: "",
       } as any);
+      console.log('Registro exitoso, token recibido');
 
       await performUserLogin();
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error en registro:", error);
-      setRegisterError("Error en el registro. Inténtalo de nuevo.");
+      console.error("Error response:", error?.response?.data);
+      const errorMsg = error?.response?.data?.message || error?.message || "Error en el registro. Inténtalo de nuevo.";
+      setRegisterError(errorMsg);
     }
   };
 
@@ -107,21 +114,25 @@ const AuthPage: React.FC = () => {
     setLoginError("");
 
     try {
-      await AuthService.login({
+      console.log('Iniciando login con email:', loginEmail);
+      const token = await AuthService.login({
         email: loginEmail,
         password: loginPassword,
       });
+      console.log('Login exitoso, token recibido');
 
       await performUserLogin();
     } catch (error: any) {
       console.error("Error completo en handleLogin:", error);
+      console.error("Error response:", error?.response?.data);
 
       if (error?.message && error.message.includes("perfil")) {
         setLoginError(
           "Inicio correcto, pero falló la carga de datos del usuario."
         );
       } else {
-        setLoginError("Credenciales incorrectas o error de conexión.");
+        const errorMsg = error?.response?.data?.message || error?.message || "Credenciales incorrectas o error de conexión.";
+        setLoginError(errorMsg);
       }
     }
   };
