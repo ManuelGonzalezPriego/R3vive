@@ -52,7 +52,7 @@ const OutfitDetail: React.FC = () => { // YA NO ES ASYNC
     // 4. Renderizado condicional: No encontrado
     if (!item) {
         return (
-            <div className="detail-container" style={{ textAlign: 'center', padding: '50px' }}>
+            <div className="detail-container fade-in" style={{ textAlign: 'center', padding: '50px' }}>
                 <i className="fas fa-exclamation-triangle" style={{ fontSize: '30px', color: 'var(--accent)' }}></i>
                 <h2>Artículo no encontrado</h2>
                 <p style={{ marginTop: '10px' }}>El ID {id} no corresponde a ninguna prenda en nuestro catálogo.</p>
@@ -71,8 +71,7 @@ const OutfitDetail: React.FC = () => { // YA NO ES ASYNC
     const isPurchasable = item.price !== null && !item.available; 
 
     return (
-        <div id="view-detail">
-            {/* Botón Volver */}
+        <div id="view-detail" className="fade-in">
             <div
                 style={{ marginBottom: '15px', cursor: 'pointer', color: 'var(--text-gray)', fontWeight: 600 }}
                 onClick={() => navigate(-1)}
@@ -81,7 +80,6 @@ const OutfitDetail: React.FC = () => { // YA NO ES ASYNC
             </div>
 
             <div className="detail-container">
-                {/* Columna Izquierda: Imagen del Artículo */}
                 <div className="detail-gallery" style={{
                     backgroundImage: `url(http://127.0.0.1:8080${item.imageUrls})`,
                     backgroundSize: 'cover',
@@ -92,7 +90,6 @@ const OutfitDetail: React.FC = () => { // YA NO ES ASYNC
                 }}>
                 </div>
 
-                {/* Columna Derecha: Información */}
                 <div className="detail-info">
                     {/* Datos del Vendedor */}
                     {seller && (
@@ -116,16 +113,13 @@ const OutfitDetail: React.FC = () => { // YA NO ES ASYNC
                         </div>
                     )}
 
-                    {/* Título y Descripción */}
                     <h1 style={{ fontSize: '24px', margin: '10px 0 5px' }}>{item.name}</h1>
                     {/* <p style={{ color: 'var(--text-gray)', fontSize: '14px' }}>
                         {seller ? seller.username : 'Vendedor desconocido'}
                     </p> */}
 
-                    {/* Precio */}
                     <div style={{ fontSize: '28px', fontWeight: 800, color: 'var(--primary)', margin: '20px 0' }}>{displayPrice}</div>
 
-                    {/* BOTONES ACCIÓN */}
                     <div className="btn-action-group">
                         <button className="btn-full btn-outline" style={{ flex: 1 }} onClick={() => console.log('Solicitar Intercambio')}>
                             <i className="fas fa-sync-alt"></i> Intercambiar

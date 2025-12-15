@@ -11,24 +11,21 @@ const OutfitsFeed: React.FC = () => {
 
     const loadFeed = () => {
         const savedOutfits = JSON.parse(localStorage.getItem('userOutfits') || '[]');
-        // Mostrar primero los nuevos (reverse)
         setFeedItems(savedOutfits.reverse());
     };
 
     const handleDelete = (id: number) => {
         if (window.confirm('¿Seguro que quieres eliminar este outfit?')) {
-            // Filtrar y eliminar del localStorage
             const savedOutfits = JSON.parse(localStorage.getItem('userOutfits') || '[]');
             const updatedOutfits = savedOutfits.filter((item: any) => item.id !== id);
             localStorage.setItem('userOutfits', JSON.stringify(updatedOutfits));
             
-            // Recargar estado
             loadFeed();
         }
     };
 
     return (
-        <div id="view-outfits-feed" className="container">
+        <div id="view-outfits-feed" className="container fade-in">
             <div style={{ marginBottom: '20px' }}>
                 <h2>Outfits de la Comunidad</h2>
                 <p style={{ color: 'var(--text-gray)' }}>Tus publicaciones recientes.</p>
@@ -50,7 +47,6 @@ const OutfitsFeed: React.FC = () => {
                         <div key={outfit.id} style={{ position: 'relative' }}>
                             <ProductCard product={outfit} hideFavorite={false} />
                             
-                            {/* Botón de Eliminar */}
                             <button
                                 onClick={() => handleDelete(outfit.id)}
                                 style={{

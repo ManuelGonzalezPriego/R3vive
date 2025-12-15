@@ -3,8 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { AuthService } from "../services/authService";
 
-// --- UTILIDADES ---
-// (Ya no son necesarias para el login con /auth/me, pero las dejo por si las usas en otro sitio)
 const getCookie = (name: string): string | null => {
   const value = `; ${document.cookie}`;
   const parts = value.split(`; ${name}=`);
@@ -34,7 +32,7 @@ const parseJwt = (token: string) => {
 
 const AuthPage: React.FC = () => {
   const navigate = useNavigate();
-  const { login, setUser } = useAuth(); // ✅ aquí va setUser
+  const { login, setUser } = useAuth(); 
   const [isLogin, setIsLogin] = useState(true);
 
   const [loginEmail, setLoginEmail] = useState("");
@@ -60,19 +58,19 @@ const AuthPage: React.FC = () => {
     return null;
   };
 
-  // --- LOGIN UNIFICADO CON /api/v1/auth/me ---
-  // Tras login/register, tu cookie/token ya está en el navegador,
-  // así que pedimos el usuario "me" y lo guardamos en el contexto.
   const performUserLogin = async () => {
     try {
-      const me: any = await AuthService.me(); // ✅ usa tu endpoint /me
+      console.log('Cargando datos del usuario...');
+      const me: any = await AuthService.me(); 
+      console.log('Datos del usuario:', me);
 
-      setUser(me); // ✅ guarda UserContextDTO en contexto
-      login(me.id, me.username, 0); // mantengo tu firma actual
+      setUser(me); 
+      login(me.id, me.username, 0); 
 
       navigate("/");
-    } catch (err) {
+    } catch (err: any) {
       console.error("Error cargando perfil tras login:", err);
+      console.error("Error response:", err?.response?.data);
       throw new Error("El token es válido, pero falló la carga del perfil.");
     }
   };
@@ -93,18 +91,21 @@ const AuthPage: React.FC = () => {
     }
 
     try {
-      // register guarda el token (cookie) en AuthService
-      await AuthService.register({
+      console.log('Iniciando registro con:', { username: registerUsername, email: registerEmail });
+      const token = await AuthService.register({
         username: registerUsername,
         email: registerEmail,
         password: registerPassword,
         avatar: "",
       } as any);
+      console.log('Registro exitoso, token recibido');
 
       await performUserLogin();
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error en registro:", error);
-      setRegisterError("Error en el registro. Inténtalo de nuevo.");
+      console.error("Error response:", error?.response?.data);
+      const errorMsg = error?.response?.data?.message || error?.message || "Error en el registro. Inténtalo de nuevo.";
+      setRegisterError(errorMsg);
     }
   };
 
@@ -113,28 +114,31 @@ const AuthPage: React.FC = () => {
     setLoginError("");
 
     try {
-      // login guarda el token (cookie) en AuthService
-      await AuthService.login({
+      console.log('Iniciando login con email:', loginEmail);
+      const token = await AuthService.login({
         email: loginEmail,
         password: loginPassword,
       });
+      console.log('Login exitoso, token recibido');
 
       await performUserLogin();
     } catch (error: any) {
       console.error("Error completo en handleLogin:", error);
+      console.error("Error response:", error?.response?.data);
 
       if (error?.message && error.message.includes("perfil")) {
         setLoginError(
           "Inicio correcto, pero falló la carga de datos del usuario."
         );
       } else {
-        setLoginError("Credenciales incorrectas o error de conexión.");
+        const errorMsg = error?.response?.data?.message || error?.message || "Credenciales incorrectas o error de conexión.";
+        setLoginError(errorMsg);
       }
     }
   };
 
   return (
-    <div className="auth-container">
+    <div className="auth-container fade-in">
       <div className="auth-logo-header">
         <i className="fas fa-shapes"></i> R3vive
       </div>
@@ -143,30 +147,41 @@ const AuthPage: React.FC = () => {
         {isLogin ? (
           <form onSubmit={handleLogin} className="auth-form">
             <h2>Inicia Sesión</h2>
-            <input
-              type="email"
-              placeholder="Correo electrónico"
-              value={loginEmail}
-              onChange={(e) => setLoginEmail(e.target.value)}
-              required
-            />
-            <div className="password-wrapper">
-              <input
-                type={showLoginPass ? "text" : "password"}
-                placeholder="Contraseña"
-                value={loginPassword}
-                onChange={(e) => setLoginPassword(e.target.value)}
-                required
-              />
-              <i
-                className={`fas ${
-                  showLoginPass ? "fa-eye-slash" : "fa-eye"
-                } password-toggle`}
-                onClick={() => setShowLoginPass(!showLoginPass)}
-              ></i>
+            
+            <div style={{ marginBottom: '15px' }}>
+                <label style={{ display: 'block', marginBottom: '5px', fontWeight: '500', color: 'var(--text)' }}>Correo electrónico</label>
+                <input
+                  type="email"
+                  className="auth-input"
+                  placeholder="ejemplo@correo.com"
+                  value={loginEmail}
+                  onChange={(e) => setLoginEmail(e.target.value)}
+                  required
+                />
             </div>
+
+            <div style={{ marginBottom: '15px' }}>
+                <label style={{ display: 'block', marginBottom: '5px', fontWeight: '500', color: 'var(--text)' }}>Contraseña</label>
+                <div className="password-wrapper">
+                  <input
+                    type={showLoginPass ? "text" : "password"}
+                    className="auth-input"
+                    placeholder="Tu contraseña"
+                    value={loginPassword}
+                    onChange={(e) => setLoginPassword(e.target.value)}
+                    required
+                  />
+                  <i
+                    className={`fas ${
+                      showLoginPass ? "fa-eye-slash" : "fa-eye"
+                    } password-toggle`}
+                    onClick={() => setShowLoginPass(!showLoginPass)}
+                  ></i>
+                </div>
+            </div>
+
             {loginError && <p className="error-message">{loginError}</p>}
-            <button type="submit" className="btn-primary">
+            <button type="submit" className="btn-primary" style={{ marginTop: '10px' }}>
               Entrar
             </button>
 
@@ -183,52 +198,73 @@ const AuthPage: React.FC = () => {
         ) : (
           <form onSubmit={handleRegister} className="auth-form">
             <h2>Regístrate como nuevo usuario</h2>
-            <input
-              type="text"
-              placeholder="Nombre de usuario"
-              value={registerUsername}
-              onChange={(e) => setRegisterUsername(e.target.value)}
-              required
-            />
-            <input
-              type="email"
-              placeholder="Correo electrónico"
-              value={registerEmail}
-              onChange={(e) => setRegisterEmail(e.target.value)}
-              required
-            />
-            <div className="password-wrapper">
-              <input
-                type={showRegisterPass ? "text" : "password"}
-                placeholder="Contraseña (Mayúscula, especial, min 8)"
-                value={registerPassword}
-                onChange={(e) => setRegisterPassword(e.target.value)}
-                required
-              />
-              <i
-                className={`fas ${
-                  showRegisterPass ? "fa-eye-slash" : "fa-eye"
-                } password-toggle`}
-                onClick={() => setShowRegisterPass(!showRegisterPass)}
-              ></i>
+            
+            <div style={{ marginBottom: '15px' }}>
+                <label style={{ display: 'block', marginBottom: '5px', fontWeight: '500', color: 'var(--text)' }}>Nombre de usuario</label>
+                <input
+                  type="text"
+                  className="auth-input"
+                  placeholder="Ej: Usuario123"
+                  value={registerUsername}
+                  onChange={(e) => setRegisterUsername(e.target.value)}
+                  required
+                />
             </div>
-            <div className="password-wrapper">
-              <input
-                type={showConfirmPass ? "text" : "password"}
-                placeholder="Confirmar Contraseña"
-                value={registerConfirmPassword}
-                onChange={(e) => setRegisterConfirmPassword(e.target.value)}
-                required
-              />
-              <i
-                className={`fas ${
-                  showConfirmPass ? "fa-eye-slash" : "fa-eye"
-                } password-toggle`}
-                onClick={() => setShowConfirmPass(!showConfirmPass)}
-              ></i>
+
+            <div style={{ marginBottom: '15px' }}>
+                <label style={{ display: 'block', marginBottom: '5px', fontWeight: '500', color: 'var(--text)' }}>Correo electrónico</label>
+                <input
+                  type="email"
+                  className="auth-input"
+                  placeholder="ejemplo@correo.com"
+                  value={registerEmail}
+                  onChange={(e) => setRegisterEmail(e.target.value)}
+                  required
+                />
             </div>
+
+            <div style={{ marginBottom: '15px' }}>
+                <label style={{ display: 'block', marginBottom: '5px', fontWeight: '500', color: 'var(--text)' }}>Contraseña</label>
+                <div className="password-wrapper">
+                  <input
+                    type={showRegisterPass ? "text" : "password"}
+                    className="auth-input"
+                    placeholder="Mayúscula, especial, min 8"
+                    value={registerPassword}
+                    onChange={(e) => setRegisterPassword(e.target.value)}
+                    required
+                  />
+                  <i
+                    className={`fas ${
+                      showRegisterPass ? "fa-eye-slash" : "fa-eye"
+                    } password-toggle`}
+                    onClick={() => setShowRegisterPass(!showRegisterPass)}
+                  ></i>
+                </div>
+            </div>
+
+            <div style={{ marginBottom: '15px' }}>
+                <label style={{ display: 'block', marginBottom: '5px', fontWeight: '500', color: 'var(--text)' }}>Confirmar Contraseña</label>
+                <div className="password-wrapper">
+                  <input
+                    type={showConfirmPass ? "text" : "password"}
+                    className="auth-input"
+                    placeholder="Repite tu contraseña"
+                    value={registerConfirmPassword}
+                    onChange={(e) => setRegisterConfirmPassword(e.target.value)}
+                    required
+                  />
+                  <i
+                    className={`fas ${
+                      showConfirmPass ? "fa-eye-slash" : "fa-eye"
+                    } password-toggle`}
+                    onClick={() => setShowConfirmPass(!showConfirmPass)}
+                  ></i>
+                </div>
+            </div>
+
             {registerError && <p className="error-message">{registerError}</p>}
-            <button type="submit" className="btn-primary">
+            <button type="submit" className="btn-primary" style={{ marginTop: '10px' }}>
               Registrarme
             </button>
 

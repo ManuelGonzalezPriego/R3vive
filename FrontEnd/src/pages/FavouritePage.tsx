@@ -8,7 +8,7 @@ const FavoritesPage: React.FC = () => {
     const { favorites } = useFavorites();
 
     return (
-        <div id="view-favorites">
+        <div id="view-favorites" className="fade-in">
             <h2>Mis Favoritos</h2>
             <p style={{ marginBottom: '20px', color: 'var(--text-gray)' }}>
                 Artículos que te gustaron de la comunidad.
@@ -20,7 +20,6 @@ const FavoritesPage: React.FC = () => {
                     <h3 style={{ marginTop: '10px' }}>No tienes favoritos guardados.</h3>
                     <p style={{ color: 'var(--text-gray)' }}>
                         Explora la página de inicio para encontrar prendas.
-                        {/* Funcion ejemplo*/}
                         <span onClick={() => navigate('/')} style={{ cursor: 'pointer', fontWeight: 'bold', textDecoration: 'underline' }}>
                             Ir al Inicio
                         </span>
@@ -31,7 +30,7 @@ const FavoritesPage: React.FC = () => {
                     {favorites.map(product => (
                         <ProductCard
                             key={product.id}
-                            product={product}
+                            product={product as any}
                         />
                     ))}
                 </div>

@@ -12,8 +12,8 @@ const NavMobile: React.FC = () => {
                 <i className="fas fa-home"></i> <span>Inicio</span>
             </NavLink>
 
-            <NavLink to="/outfits" className={`nav-item ${isActive('/outfits') ? 'active' : ''}`}>
-                <i className="fas fa-layer-group"></i> <span>Outfits</span>
+            <NavLink to="/posts" className={`nav-item ${isActive('/posts') ? 'active' : ''}`}>
+                <i className="fas fa-layer-group"></i> <span>Posts</span>
             </NavLink>
 
 

@@ -13,7 +13,7 @@ const HeroSection: React.FC<HeroSectionProps> = ({ onButtonClick }) => {
                 <h2>¡R3vive tu estilo!</h2><br />
                 <p>La comunidad donde la moda nunca muere, evoluciona.</p>
             </div>
-            <button onClick={onButtonClick}>Ver Inspiración</button>
+            <button onClick={onButtonClick}>Ver Posts</button>
         </div>
     );
 };
