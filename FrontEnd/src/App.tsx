@@ -31,14 +31,27 @@ const AppLayoutRoute: React.FC<AppLayoutRouteProps> = ({
   return <MainLayout setSearchTerm={setSearchTerm}>{children}</MainLayout>;
 };
 
+// ✅ Solo para rutas como /login: si YA estás logueado, fuera
+const PublicOnlyRoute: React.FC<{ children: JSX.Element }> = ({ children }) => {
+  const { isAuthenticated, isLoading } = useAuth();
+
+  if (isLoading) return null; // o spinner
+  if (isAuthenticated) return <Navigate to="/" replace />;
+
+  return children;
+};
+
+// ✅ Todo lo que NO sea Home/Login, protegido
 const ProtectedRoute: React.FC<{ children: JSX.Element }> = ({ children }) => {
-  const { isAuthenticated } = useAuth();
-  const isMockAuthenticated = true;
+  const { isAuthenticated, isLoading } = useAuth();
   const setSearchTermDummy = () => {};
 
-  if (!isAuthenticated && !isMockAuthenticated) {
+  if (isLoading) return null; // o spinner
+
+  if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
   }
+
   return (
     <AppLayoutRoute setSearchTerm={setSearchTermDummy} searchTerm={""}>
       {children}
@@ -48,7 +61,6 @@ const ProtectedRoute: React.FC<{ children: JSX.Element }> = ({ children }) => {
 
 function App() {
   const [searchTerm, setSearchTerm] = useState("");
-
   const setSearchTermDummy = () => {};
 
   return (
@@ -56,18 +68,7 @@ function App() {
       <AuthProvider>
         <FavoritesProvider>
           <Routes>
-            <Route
-              path="/login"
-              element={
-                <AppLayoutRoute
-                  setSearchTerm={setSearchTermDummy}
-                  searchTerm={""}
-                >
-                  <AuthPage />
-                </AppLayoutRoute>
-              }
-            />
-
+            {/* ✅ HOME SIEMPRE accesible */}
             <Route
               path="/"
               element={
@@ -80,15 +81,28 @@ function App() {
               }
             />
 
+            {/* ✅ LOGIN solo si NO estás autenticado */}
+            <Route
+              path="/login"
+              element={
+                <PublicOnlyRoute>
+                  <AppLayoutRoute
+                    setSearchTerm={setSearchTermDummy}
+                    searchTerm={""}
+                  >
+                    <AuthPage />
+                  </AppLayoutRoute>
+                </PublicOnlyRoute>
+              }
+            />
+
+            {/* ✅ TODO lo demás, solo logueado */}
             <Route
               path="/outfits"
               element={
-                <AppLayoutRoute
-                  setSearchTerm={setSearchTerm}
-                  searchTerm={searchTerm}
-                >
+                <ProtectedRoute>
                   <OutfitsFeed />
-                </AppLayoutRoute>
+                </ProtectedRoute>
               }
             />
 
@@ -101,6 +115,52 @@ function App() {
               }
             />
 
+            <Route
+              path="/item/:id"
+              element={
+                <ProtectedRoute>
+                  <OutfitDetail />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/profile"
+              element={
+                <ProtectedRoute>
+                  <ProfilePage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/profile/wardrobe"
+              element={
+                <ProtectedRoute>
+                  <UserWardrobe />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/profile/favorites"
+              element={
+                <ProtectedRoute>
+                  <FavoritesPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/profile/saved"
+              element={
+                <ProtectedRoute>
+                  <SavedOutfitsPage />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Admin ya va protegido, pero además lo dejaste envuelto en AppLayoutRoute */}
             <Route
               path="/admin/users"
               element={
@@ -115,56 +175,23 @@ function App() {
               }
             />
 
-            <Route
-              path="/item/:id"
-              element={
-                <AppLayoutRoute
-                  setSearchTerm={setSearchTerm}
-                  searchTerm={searchTerm}
-                >
-                  <OutfitDetail />
-                </AppLayoutRoute>
-              }
-            />
-            <Route
-              path="/profile"
-              element={
-                <ProtectedRoute>
-                  <ProfilePage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/profile/wardrobe"
-              element={
-                <ProtectedRoute>
-                  <UserWardrobe />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/profile/favorites"
-              element={
-                <ProtectedRoute>
-                  <FavoritesPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/profile/saved"
-              element={
-                <ProtectedRoute>
-                  <SavedOutfitsPage />
-                </ProtectedRoute>
-              }
-            />
-
-            <Route path="*" element={<Navigate to="/" replace />} />
+            {/* Si ponen cualquier otra ruta:
+                - si no están logueados, que caigan a /login
+                - si están logueados, que caigan a /
+             */}
+            <Route path="*" element={<AuthGateFallback />} />
           </Routes>
         </FavoritesProvider>
       </AuthProvider>
     </BrowserRouter>
   );
 }
+
+// Componente pequeño para decidir el fallback del "*"
+const AuthGateFallback = () => {
+  const { isAuthenticated, isLoading } = useAuth();
+  if (isLoading) return null;
+  return <Navigate to={isAuthenticated ? "/" : "/login"} replace />;
+};
 
 export default App;

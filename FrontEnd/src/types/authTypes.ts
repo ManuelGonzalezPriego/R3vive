@@ -5,7 +5,7 @@ export interface UserState {
   username: string | null;
   isAuthenticated: boolean;
   tokens: number;
-
+  isLoading: boolean;
   user: UserContextDTO | null;
 }
 

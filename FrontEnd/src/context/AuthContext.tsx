@@ -1,13 +1,16 @@
-import React, { createContext, useState, useContext } from "react";
+import React, { createContext, useEffect, useState, useContext } from "react";
 import type { UserState, AuthContextType } from "../types/authTypes";
 import type { ReactNode } from "react";
+import { AuthService } from "../services/authService";
+import { deleteCookie, getCookie } from "../services/cookieService";
 
 const initialUserState: UserState = {
   id: null,
   username: null,
   isAuthenticated: false,
   tokens: 0,
-  user: null, // ✅
+  isLoading: true, // 👈 NUEVO
+  user: null,
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -17,6 +20,42 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
 }) => {
   const [userState, setUserState] = useState<UserState>(initialUserState);
 
+  // ✅ Restaurar sesión al recargar (cookie -> /auth/me)
+  useEffect(() => {
+    let cancelled = false;
+
+    const restoreSession = async () => {
+      const token = getCookie("accessToken");
+      if (!token) {
+        if (!cancelled) setUserState((prev) => ({ ...prev, isLoading: false }));
+        return;
+      }
+
+      try {
+        const me = await AuthService.me();
+        if (cancelled) return;
+
+        setUserState((prev) => ({
+          ...prev,
+          id: me.id,
+          username: me.username,
+          isAuthenticated: true,
+          user: me,
+          isLoading: false,
+        }));
+      } catch {
+        // Token inválido/expirado -> limpiar
+        deleteCookie("accessToken");
+        if (!cancelled) setUserState({ ...initialUserState, isLoading: false });
+      }
+    };
+
+    restoreSession();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const login = (id: number, username: string, tokens: number) => {
     setUserState((prev) => ({
       ...prev,
@@ -24,6 +63,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
       username,
       isAuthenticated: true,
       tokens,
+      isLoading: false,
     }));
   };
 
@@ -32,7 +72,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   };
 
   const logout = () => {
-    setUserState(initialUserState);
+    deleteCookie("accessToken"); // 👈 IMPORTANTE
+    setUserState({ ...initialUserState, isLoading: false });
   };
 
   const updateTokens = (newTokens: number) => {
