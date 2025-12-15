@@ -13,7 +13,7 @@ const UserWardrobe: React.FC = () => {
                 {FullWardrobe.map((item: WardrobeItem) => (
                     <ProductCard
                         key={item.id}
-                        product={item}
+                        product={item as any}
                         hideFavorite={true}
                     />
                 ))}

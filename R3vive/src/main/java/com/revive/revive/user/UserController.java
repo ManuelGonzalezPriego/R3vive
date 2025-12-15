@@ -33,6 +33,12 @@ public class UserController {
         return ResponseEntity.ok(newUser);
     }
 
+    @GetMapping("/email/{email:.+}")
+    public User getByEmail(@PathVariable("email") String email) {
+        return userService.getUserByEmail(email); // o como lo tengas
+    }
+
+
     @GetMapping("name/{name}")
     public User getUserByName(@PathVariable String name){
         return this.userService.getUserByName(name);

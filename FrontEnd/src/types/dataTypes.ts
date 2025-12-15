@@ -7,4 +7,6 @@ export interface ProductCardData {
     imageColor: string; // De mientras que no hay foto
     icon: string;
     isFavorite?: boolean;
+    description?: string;
+    brand?: string;
 }
