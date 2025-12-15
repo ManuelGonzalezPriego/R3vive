@@ -7,6 +7,10 @@ export interface UserDTO {
   avatar?: string;
   role: Role;
 }
+export interface UserContextDTO {
+  username: string;
+  avatar?: string;
+}
 
 export interface CreateUserDTO {
   username: string;

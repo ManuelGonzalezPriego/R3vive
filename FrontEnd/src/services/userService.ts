@@ -24,7 +24,6 @@ export const UserService = {
     const response = await api.get(`/name/${name}`);
     return response.data;
   },
-  
   create: async (data: CreateUserDTO) => {
     const response = await api.post<User>("", data);
     return response.data;

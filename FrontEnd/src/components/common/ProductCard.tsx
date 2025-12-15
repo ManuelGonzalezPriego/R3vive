@@ -88,7 +88,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, hideFavorite }) => {
                 </div>
             )}
 
-            <div className="card-img" style={{ background:product.imageUrls?.[0] ? `url(http://127.0.0.1:8080${product.imageUrls[0]}) no-repeat center / cover`: 'url("/images/default_placeholder.png") center / cover, #f0f0f0'}}>
+            <div className="card-img" style={{ background:product.imageUrls?.[0] ? `url("http://127.0.0.1:8080${product.imageUrls[0]}") no-repeat center / cover`: 'url("/images/default_placeholder.png") center / cover, #f0f0f0'}}>
                 <i className={iconClass} style={{ color: 'var(--white)' }}></i>
             </div>
 
