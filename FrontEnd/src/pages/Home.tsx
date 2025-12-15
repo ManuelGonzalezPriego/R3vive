@@ -28,8 +28,7 @@ const Home: React.FC = () => {
 
     // Función de ejemplo
     const handleInspirationClick = () => {
-        navigate('/outfits');
-        console.log()
+        navigate('/posts');
     }
 
     return (

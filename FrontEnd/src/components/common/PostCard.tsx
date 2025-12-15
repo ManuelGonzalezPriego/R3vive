@@ -7,7 +7,7 @@ interface PostCardProps {
 }
 
 const PostCard: React.FC<PostCardProps> = ({ post }) => {
-    const [likes, setLikes] = useState(0);
+    const [likes, setLikes] = useState(post.likes || 0);
     const [isLiked, setIsLiked] = useState(false);
 
     const handleLike = (e: React.MouseEvent) => {

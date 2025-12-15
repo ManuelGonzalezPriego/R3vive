@@ -4,57 +4,6 @@ import type { Post } from '../models/post/post.model';
 import { PostService } from '../services/postService';
 import '../styles/PostDetail.css';
 
-// Posts de ejemplo (mismo mock que PostPage)
-const mockPosts: Post[] = [
-    {
-        id: 1,
-        title: "Mi primer outfit sostenible 🌱",
-        description: "Combinación perfecta de ropa vintage y moderna. Todo de segunda mano excepto las zapatillas!",
-        date: new Date().toISOString(),
-        outfitId: 1,
-        authorId: "1"
-    },
-    {
-        id: 2,
-        title: "Look casual de fin de semana",
-        description: "Perfecto para un día relajado. Cómodo y con estilo 😎",
-        date: new Date(Date.now() - 86400000).toISOString(),
-        outfitId: 2,
-        authorId: "1"
-    },
-    {
-        id: 3,
-        title: "Outfit para reunión importante",
-        description: "Elegante pero no demasiado formal. Ideal para una entrevista o reunión de trabajo.",
-        date: new Date(Date.now() - 172800000).toISOString(),
-        outfitId: 3,
-        authorId: "2"
-    },
-    {
-        id: 4,
-        title: "Street style vibes 🔥",
-        description: "Inspirado en la moda urbana. Todas las prendas son intercambios!",
-        date: new Date(Date.now() - 259200000).toISOString(),
-        outfitId: 4,
-        authorId: "2"
-    },
-    {
-        id: 5,
-        title: "Outfit veraniego perfecto",
-        description: "Colores frescos y telas ligeras. Listo para el calor! ☀️",
-        date: new Date(Date.now() - 345600000).toISOString(),
-        outfitId: 5,
-        authorId: "3"
-    },
-    {
-        id: 6,
-        title: "Estilo vintage años 90",
-        description: "Toda mi ropa es de los 90s. El estilo retro nunca pasa de moda!",
-        date: new Date(Date.now() - 432000000).toISOString(),
-        outfitId: 6,
-        authorId: "3"
-    }
-];
 
 const PostDetail: React.FC = () => {
     const { id } = useParams<{ id: string }>();
@@ -73,13 +22,10 @@ const PostDetail: React.FC = () => {
                 const postId = parseInt(id);
                 const data = await PostService.getOneById(postId);
                 setPost(data);
+                setLikes(data.likes || 0);
             } catch (error) {
                 console.error("Error cargando post:", error);
-                // Si hay error, buscar en los posts de ejemplo
-                const mockPost = mockPosts.find(p => p.id === parseInt(id));
-                if (mockPost) {
-                    setPost(mockPost);
-                }
+                setPost(null);
             } finally {
                 setLoading(false);
             }
