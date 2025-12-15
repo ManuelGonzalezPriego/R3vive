@@ -11,6 +11,7 @@ public interface MapperGarment {
     Garment toEntity(GarmentDTO dto);
 
     @Mapping(target = "userId", ignore = true)
+    @Mapping(target = "outfitId", ignore = true)
     @Mapping(target = "types", ignore = true)
     GarmentContextDTO toDTO(Garment garment);
 

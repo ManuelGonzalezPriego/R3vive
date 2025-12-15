@@ -1,34 +1,30 @@
-import React, { useEffect, useState } from 'react'; // Importar hooks
+import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { GarmentService } from '../services/garmentService';
 import { UserService } from '../services/userService';
 import type { Garment } from '../models/garment/garment.model';
 import type { UserContextDTO } from '../models/user/user.model';
-// Asumo que tienes una interfaz Garment, si no, usa any temporalmente
-// import type { Garment } from '../models/garment/garment.model'; 
 
-const OutfitDetail: React.FC = () => { // YA NO ES ASYNC
+const OutfitDetail: React.FC = () => {
     const navigate = useNavigate();
     const { id } = useParams<{ id: string }>();
 
-    // 1. Estados para guardar los datos cuando lleguen
-    const [item, setItem] = useState<Garment>(); // Cambia 'any' por tu tipo Garment
+    const [item, setItem] = useState<Garment>();
     const [seller, setSeller] = useState<UserContextDTO>();
-    const [loading, setLoading] = useState<boolean>(true); // Estado de carga
+    const [loading, setLoading] = useState<boolean>(true);
 
-    // 2. UseEffect para hacer la petición al cargar el componente
+    // NUEVO: Estado para controlar el "colorinchi" al pasar el ratón
+    const [isHoveringExchange, setIsHoveringExchange] = useState(false);
+
     useEffect(() => {
         const fetchData = async () => {
             try {
                 if (!id) return;
                 const itemId = parseInt(id);
 
-                // Obtener item
-                // Nota: Asumo que getOneById devuelve una Promesa. Si no, quita el await.
                 const fetchedItem = await GarmentService.getOneById(itemId);
                 setItem(fetchedItem);
 
-                // Si existe el item, buscar al vendedor
                 if (fetchedItem) {
                     const fetchedSeller = await UserService.getOneById(fetchedItem.userId);
                     setSeller(fetchedSeller);
@@ -36,39 +32,32 @@ const OutfitDetail: React.FC = () => { // YA NO ES ASYNC
             } catch (error) {
                 console.error("Error cargando datos:", error);
             } finally {
-                // Termina de cargar haya éxito o error
                 setLoading(false);
             }
         };
 
         fetchData();
-    }, [id]); // Se ejecuta cada vez que cambia el ID
+    }, [id]);
 
-    // 3. Renderizado condicional: Cargando
-    if (loading) {
-        return <div style={{ padding: '50px', textAlign: 'center' }}>Cargando...</div>;
-    }
+    if (loading) return <div style={{ padding: '50px', textAlign: 'center' }}>Cargando...</div>;
 
-    // 4. Renderizado condicional: No encontrado
     if (!item) {
         return (
             <div className="detail-container fade-in" style={{ textAlign: 'center', padding: '50px' }}>
                 <i className="fas fa-exclamation-triangle" style={{ fontSize: '30px', color: 'var(--accent)' }}></i>
                 <h2>Artículo no encontrado</h2>
-                <p style={{ marginTop: '10px' }}>El ID {id} no corresponde a ninguna prenda en nuestro catálogo.</p>
-                <button className="btn-primary" onClick={() => navigate('/')} style={{ marginTop: '20px', maxWidth: '200px' }}>Volver al inicio</button>
+                <button className="btn-primary" onClick={() => navigate('/')} style={{ marginTop: '20px' }}>Volver</button>
             </div>
         );
     }
 
-    // Lógica de visualización (ahora sincrónica porque ya tenemos los datos en 'item')
-    const displayPrice = item.price === null || item.available // 'available' suele ser booleano, revisa tu lógica original
-        ? "Intercambio"
-        : `${item.price.toFixed(2)} €`;
+    const hasPrice = item.price !== null && item.price > 0;
+    const displayPrice = hasPrice ? `${item.price.toFixed(2)} €` : "Solo Intercambio";
+    const isPurchasable = hasPrice && item.available;
 
-    // Revisa tu lógica de 'available'. Normalmente available=true significa que se puede comprar.
-    // Tu código original decía: !(await item).available. Ajusta según tu modelo.
-    const isPurchasable = item.price !== null && !item.available; 
+    // NUEVO: Comprobamos si la prenda pertenece a un outfit
+    // Asumo que tu modelo Garment tiene un campo 'outfitId'
+    const hasParentOutfit = item.outfitId && item.outfitId > 0;
 
     return (
         <div id="view-detail" className="fade-in">
@@ -81,52 +70,74 @@ const OutfitDetail: React.FC = () => { // YA NO ES ASYNC
 
             <div className="detail-container">
                 <div className="detail-gallery" style={{
-                    backgroundImage: `url(http://127.0.0.1:8080${item.imageUrls})`,
+                    backgroundImage: `url(http://127.0.0.1:8080${Array.isArray(item.imageUrls) ? item.imageUrls[0] : item.imageUrls})`,
                     backgroundSize: 'cover',
                     backgroundPosition: 'center',
-                    backgroundRepeat: 'no-repeat',
-                    backgroundColor: 'transparent',
+                    backgroundColor: '#f1f2f6', // Color de fondo por si falla la imagen
                     display: 'block'
                 }}>
                 </div>
 
                 <div className="detail-info">
-                    {/* Datos del Vendedor */}
+                    {/* Sección del Vendedor */}
                     {seller && (
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '15px' }}>
                             <div style={{
-                                            width: '40px', 
-                                            height: '40px', 
-                                            borderRadius: '50%', 
-                                            // Lógica: Si hay avatar, usa la URL con formato CSS. Si no, usa el color.
-                                            background: seller?.avatar 
-                                                ? `url(${seller.avatar})` 
-                                                : '#0984e3',
-                                            // Propiedades extra para que la imagen se vea bien (centrada y cubriendo el círculo)
-                                            backgroundSize: 'cover',
-                                            backgroundPosition: 'center',
-                                            backgroundRepeat: 'no-repeat'
-                                        }}/>
-                            <div>
-                                <div style={{ fontWeight: 700, fontSize: '14px' }}>{seller.username || 'Usuario'}</div>
-                            </div>
+                                width: '40px', height: '40px', borderRadius: '50%',
+                                background: seller?.avatar ? `url(${seller.avatar})` : '#0984e3',
+                                backgroundSize: 'cover', backgroundPosition: 'center'
+                            }} />
+                            <div style={{ fontWeight: 700, fontSize: '14px' }}>{seller.username || 'Usuario'}</div>
                         </div>
                     )}
 
                     <h1 style={{ fontSize: '24px', margin: '10px 0 5px' }}>{item.name}</h1>
-                    {/* <p style={{ color: 'var(--text-gray)', fontSize: '14px' }}>
-                        {seller ? seller.username : 'Vendedor desconocido'}
-                    </p> */}
+
+                    {/* NUEVO: Enlace al Outfit si existe */}
+                    {hasParentOutfit && (
+                        <div 
+                            onClick={() => navigate(`/outfit/${item.outfitId}`)}
+                            style={{ 
+                                display: 'inline-block',
+                                marginTop: '5px',
+                                padding: '5px 10px',
+                                backgroundColor: '#ffeaa7', // Un amarillo suave
+                                color: '#d35400',
+                                borderRadius: '15px',
+                                fontSize: '12px',
+                                fontWeight: 'bold',
+                                cursor: 'pointer',
+                                transition: '0.2s'
+                            }}
+                        >
+                            <i className="fas fa-tshirt"></i> Ver Outfit Completo
+                        </div>
+                    )}
 
                     <div style={{ fontSize: '28px', fontWeight: 800, color: 'var(--primary)', margin: '20px 0' }}>{displayPrice}</div>
 
-                    <div className="btn-action-group">
-                        <button className="btn-full btn-outline" style={{ flex: 1 }} onClick={() => console.log('Solicitar Intercambio')}>
-                            <i className="fas fa-sync-alt"></i> Intercambiar
+                    <div className="btn-action-group" style={{ display: 'flex', gap: '10px' }}>
+                        
+                        {/* BOTÓN INTERCAMBIO CON COLORINCHI */}
+                        <button 
+                            className="btn-full btn-outline" 
+                            style={{ 
+                                flex: 1,
+                                transition: 'all 0.3s ease',
+                                backgroundColor: isHoveringExchange ? '#6c5ce7' : 'transparent', 
+                                color: isHoveringExchange ? 'white' : '#6c5ce7',
+                                borderColor: '#6c5ce7'
+                            }} 
+                            onMouseEnter={() => setIsHoveringExchange(true)} // Ratón entra
+                            onMouseLeave={() => setIsHoveringExchange(false)} // Ratón sale
+                            onClick={() => console.log('Solicitar Intercambio')}
+                        >
+                            <i className={`fas fa-sync-alt ${isHoveringExchange ? 'fa-spin' : ''}`}></i> Intercambiar
+                            {/* Truco extra: el icono gira si pasas el ratón */}
                         </button>
 
                         {isPurchasable && (
-                            <button className="btn-full btn-primary" style={{ flex: 1 }} onClick={() => console.log('Comprar Artículo')}>
+                            <button className="btn-full btn-primary" style={{ flex: 1 }} onClick={() => console.log('Comprar')}>
                                 Comprar
                             </button>
                         )}

@@ -168,10 +168,6 @@ const Home: React.FC = () => {
 
     return (
         <div id="view-home">
-            {/* CAMBIO 1: Z-INDEX del Navbar a 5000.
-               Esto asegura que esté debajo del Overlay (10000) pero 
-               ENCIMA del contenido (10).
-            */}
             <style>{`
                 .navbar-desktop, .header-mobile {
                     position: fixed !important;

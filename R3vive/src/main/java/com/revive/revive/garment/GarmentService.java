@@ -14,6 +14,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -44,6 +45,7 @@ public class GarmentService {
                     dto.setTypes(typeIds);
 
                     dto.setUserId(garment.getUser().getId());
+                    Optional.ofNullable(garment.getOutfit()).ifPresent(outfit -> dto.setOutfitId(outfit.getId()));
                     return dto;
                 }).collect(Collectors.toList());
     }
@@ -59,6 +61,7 @@ public class GarmentService {
                     dto.setTypes(typeIds);
 
                     dto.setUserId(garment.getUser().getId());
+                    Optional.ofNullable(garment.getOutfit()).ifPresent(outfit -> dto.setOutfitId(outfit.getId()));
                     return dto;
                 }).orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,"Garment not found"));
     }
@@ -74,6 +77,7 @@ public class GarmentService {
                     dto.setTypes(typeIds);
 
                     dto.setUserId(garment.getUser().getId());
+                    Optional.ofNullable(garment.getOutfit()).ifPresent(outfit -> dto.setOutfitId(outfit.getId()));
                     return dto;
                 }).orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,"Garment not found"));
     }
@@ -111,7 +115,7 @@ public class GarmentService {
         contextDto.setTypes(typeIds);
 
         contextDto.setUserId(savedGarment.getUser().getId());
-
+        Optional.ofNullable(garment.getOutfit()).ifPresent(outfit -> contextDto.setOutfitId(outfit.getId()));
         return contextDto;
     }
 
@@ -139,7 +143,7 @@ public class GarmentService {
         contextDto.setTypes(typeIds);
 
         contextDto.setUserId(savedGarment.getUser().getId());
-
+        Optional.ofNullable(savedGarment.getOutfit()).ifPresent(outfit -> contextDto.setOutfitId(outfit.getId()));
         return contextDto;
     }
 
@@ -175,7 +179,7 @@ public class GarmentService {
         contextDto.setTypes(typeIds);
 
         contextDto.setUserId(savedGarment.getUser().getId());
-
+        Optional.ofNullable(savedGarment.getOutfit()).ifPresent(outfit -> contextDto.setOutfitId(outfit.getId()));
         return contextDto;
     }
 
