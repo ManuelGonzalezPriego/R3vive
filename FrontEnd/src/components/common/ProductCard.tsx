@@ -1,74 +1,107 @@
-import React from 'react';
-// import { Link } from 'react-router-dom'; // Descomentar si usas link al detalle
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useFavorites } from '../../context/FavouritesContext';
+import type { Garment } from '../../models/garment/garment.model';
 
-interface ProductProps {
-    product: {
-        id: number;
-        image: string;
-        name: string;
-        price: number;
-        tags?: any[]; // Opcional para los outfits creados
-        isPlaceholder?: boolean;
-    };
+interface ProductCardProps {
+    product: Garment;
     hideFavorite?: boolean;
 }
 
-const ProductCard: React.FC<ProductProps> = ({ product, hideFavorite }) => {
-    
-    // Lógica para mostrar la imagen naranja si es un outfit creado manualmente
-    const isCustomOutfit = product.isPlaceholder || product.image === "";
+const ProductCard: React.FC<ProductCardProps> = ({ product, hideFavorite }) => {
+    const { toggleFavorite, favorites } = useFavorites();
+    const isFav = favorites.some(p => p.id === product.id);
+    const [isAnimating, setIsAnimating] = useState(false);
+
+    const handleFavoriteToggle = (e: React.MouseEvent) => {
+        e.stopPropagation();
+
+        toggleFavorite(product.id);
+
+        if (!isFav) {
+            setIsAnimating(true);
+            setTimeout(() => setIsAnimating(false), 500);
+        }
+    };
+
+    const displayPrice = product.price === null || product.available
+        ? "Intercambio"
+        : `${product.price?.toFixed(2)} €`;
+
+    const isInspirationCard = product.name === "Inspiración";
+    const iconClass = `fas fa-${product.size}`;
+
+    const path = product.id ? `/item/${product.id}` : '/';
+
+    if (isInspirationCard) {
+        return (
+            <Link
+                to="/outfits"
+                className="card"
+                style={{ background: 'var(--dark)', color: 'var(--white)', textDecoration: 'none' }}
+            >
+                <div className="card-img" style={{ background: 'none' }}>
+                    <i className="fas fa-camera" style={{ fontSize: '40px', color: 'var(--primary)', marginBottom: '5px' }}></i>
+                    <h4 style={{ margin: 0 }}>Inspiración</h4>
+                    <p style={{ fontSize: '11px' }}>Ver Outfits</p>
+                </div>
+            </Link>
+        );
+    }
 
     return (
-        <div className="card">
-            {/* Si es custom, mostramos el cuadro naranja con los puntos */}
-            {isCustomOutfit ? (
-                <div 
-                    className="card-img" 
-                    style={{ 
-                        backgroundColor: '#ffaa5e', 
-                        position: 'relative', 
-                        fontSize: '0' // Quitar iconos de fallback
+        <Link
+            to={path}
+            className="card"
+            style={{ position: 'relative', textDecoration: 'none', color: 'inherit' }}
+        >
+
+            {!hideFavorite && (
+                <div
+                    onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        handleFavoriteToggle(e);
+                    }}
+                    style={{
+                        position: 'absolute',
+                        top: '10px',
+                        right: '10px',
+                        zIndex: 999,
+                        cursor: 'pointer',
+                        fontSize: '20px',
+                        color: isFav ? '#ff0000' : 'white',
+                        filter: 'drop-shadow(0 0 2px rgba(0,0,0,0.5))',
+                        transform: isAnimating ? 'scale(1.3)' : 'scale(1)',
+                        transition: 'transform 0.1s ease-out',
+                        width: '30px',
+                        height: '30px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
                     }}
                 >
-                    {/* Renderizamos mini puntos para que se vea igual que al crearlo */}
-                    {product.tags?.map((tag: any, index: number) => (
-                        <div
-                            key={index}
-                            style={{
-                                position: 'absolute',
-                                left: `${tag.x}%`,
-                                top: `${tag.y}%`,
-                                width: '10px',
-                                height: '10px',
-                                background: 'var(--primary)', // Usar variable CSS si es posible, si no #00b894
-                                borderRadius: '50%',
-                                border: '1px solid white',
-                                transform: 'translate(-50%, -50%)'
-                            }}
-                        />
-                    ))}
-                </div>
-            ) : (
-                // Si es un producto normal (mock), mostramos la imagen normal
-                <div className="card-img">
-                    {product.image ? (
-                        <img src={product.image} alt={product.name} style={{width:'100%', height:'100%', objectFit:'cover'}} />
-                    ) : (
-                        <i className="fas fa-tshirt"></i>
-                    )}
+                    <i
+                        className={isFav ? "fas fa-heart" : "far fa-heart"}
+                        style={{ color: isFav ? '#ff0000' : 'white' }}
+                    ></i>
                 </div>
             )}
 
-            <div className="card-body">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                    <span className="card-price">{product.price} €</span>
-                    {!hideFavorite && <i className="far fa-heart" style={{ cursor: 'pointer', color: '#b2bec3' }}></i>}
-                </div>
-                <h4 style={{ fontSize: '14px', margin: '5px 0', color: '#636e72', fontWeight: 500 }}>
-                    {product.name}
-                </h4>
+            <div className="card-img" style={{ background:product.imageUrls?.[0] ? `url(http://127.0.0.1:8080${product.imageUrls[0]}) no-repeat center / cover`: 'url("/images/default_placeholder.png") center / cover, #f0f0f0'}}>
+                <i className={iconClass} style={{ color: 'var(--white)' }}></i>
             </div>
-        </div>
+
+            <div className="card-body">
+                <div className="card-price" style={{ color: product.available ? 'var(--secondary)' : 'var(--dark)' }}>
+                    {displayPrice}
+                </div>
+                <div className="card-meta">
+                    <span>{product.name}</span>
+                    <span>{product.size}</span>
+                </div>
+            </div>
+        </Link>
     );
 };
 
