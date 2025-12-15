@@ -13,7 +13,6 @@ const OutfitsFeed: React.FC = () => {
     const savedOutfits = JSON.parse(
       localStorage.getItem("userOutfits") || "[]"
     );
-    // Mostrar primero los nuevos (reverse)
     setFeedItems(savedOutfits.reverse());
   };
 
@@ -32,7 +31,7 @@ const OutfitsFeed: React.FC = () => {
   };
 
   return (
-    <div id="view-outfits-feed" className="container">
+    <div id="view-outfits-feed" className="container fade-in">
       <div style={{ marginBottom: "20px" }}>
         <h2>Outfits de la Comunidad</h2>
         <p style={{ color: "var(--text-gray)" }}>
