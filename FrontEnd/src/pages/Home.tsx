@@ -1,62 +1,60 @@
-import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import HeroSection from '../components/ui/HeroSection';
-import FilterChip from '../components/ui/FilterChip';
-import ProductCard from '../components/common/ProductCard';
-import type { Garment } from '../models/garment/garment.model';
-import { GarmentService } from '../services/garmentService';
+import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import HeroSection from "../components/ui/HeroSection";
+import FilterChip from "../components/ui/FilterChip";
+import ProductCard from "../components/common/ProductCard";
+import type { Garment } from "../models/garment/garment.model";
+import { GarmentService } from "../services/garmentService";
 
 const filters = ["Todo", "Novedades", "Zapatillas", "Vintage", "Accesorios"];
 
 const Home: React.FC = () => {
-    const [activeFilter, setActiveFilter] = useState('Todo');
-    const [products, setProducts] = useState<Garment[]>([]);
-    const navigate = useNavigate();
-    
-    useEffect(() => {
-        const fetchProducts = async () => {
-            try {
-                const data = await GarmentService.getAll();
-                setProducts(data);
-            } catch (error) {
-                console.error("Error cargando productos:", error);
-            }
-        };
+  const [activeFilter, setActiveFilter] = useState("Todo");
+  const [products, setProducts] = useState<Garment[]>([]);
+  const navigate = useNavigate();
 
-        fetchProducts();
-    }, []);
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const data = await GarmentService.getAll();
+        console.log(data);
+        setProducts(data);
+      } catch (error) {
+        console.error("Error cargando productos:", error);
+      }
+    };
 
-    // Función de ejemplo
-    const handleInspirationClick = () => {
-        navigate('/outfits');
-        console.log()
-    }
+    fetchProducts();
+  }, []);
 
-    return (
-        <div id="view-home">
-            <HeroSection onButtonClick={handleInspirationClick} />
+  // Función de ejemplo
+  const handleInspirationClick = () => {
+    navigate("/outfits");
+    console.log();
+  };
 
-            <div className="filters-bar">
-                {filters.map((filter) => (
-                    <FilterChip
-                        key={filter}
-                        label={filter}
-                        isActive={filter === activeFilter}
-                        onClick={() => setActiveFilter(filter)}
-                    />
-                ))}
-            </div>
+  return (
+    <div id="view-home">
+      <HeroSection onButtonClick={handleInspirationClick} />
 
-            <div className="grid">
-                {products.map((product) => (
-                    <ProductCard
-                        key={product.id}
-                        product={product}
-                    />
-                ))}
-            </div>
-        </div>
-    );
+      <div className="filters-bar">
+        {filters.map((filter) => (
+          <FilterChip
+            key={filter}
+            label={filter}
+            isActive={filter === activeFilter}
+            onClick={() => setActiveFilter(filter)}
+          />
+        ))}
+      </div>
+
+      <div className="grid">
+        {products.map((product) => (
+          <ProductCard key={product.id} product={product} />
+        ))}
+      </div>
+    </div>
+  );
 };
 
 export default Home;
