@@ -20,7 +20,7 @@ const AdminUsersPage: React.FC = () => {
   if (error) return <p>{error}</p>;
 
   return (
-    <div>
+    <div className="fade-in">
       <h2>Usuarios registrados</h2>
 
       {users.map((u) => (
