@@ -1,5 +1,6 @@
 package com.revive.revive.user;
 
+import com.revive.revive.mapper.MapperUserContext;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -12,9 +13,19 @@ import java.util.List;
 @RequestMapping("/api/v1/user")
 public class UserController {
     private final UserService userService;
+    private final MapperUserContext mapperUserContext;
 
-    public UserController(UserService userService) {
+    public UserController(UserService userService,MapperUserContext mapperUserContext) {
         this.userService = userService;
+        this.mapperUserContext=mapperUserContext;
+    }
+
+    @GetMapping("/context")
+    public List<UserContextDTO> getUsersContext() {
+        return userService.getAllUsers()
+                .stream()
+                .map(mapperUserContext::toDTO)
+                .toList();
     }
 
     @GetMapping
