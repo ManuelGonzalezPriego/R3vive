@@ -1,0 +1,573 @@
+/* --- 0. VARIABLES Y RESET --- */
+:root {
+    --primary: #00b894;
+    --secondary: #6c5ce7;
+    --accent: #fd79a8;
+    --dark: #2d3436;
+    --text-gray: #636e72;
+    --bg-gray: #f5f6fa;
+    --white: #ffffff;
+    --radius: 16px;
+    --shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Poppins', -apple-system, sans-serif;
+}
+
+body {
+    background-color: var(--bg-gray);
+    min-height: 100vh;
+    color: var(--dark);
+    padding-bottom: 80px;
+}
+
+
+
+@media (min-width: 1024px) {
+    body {
+        padding-bottom: 0;
+    }
+}
+
+/* --- 1. CONFIGURACIÓN MÓVIL (HEADER Y NAV) --- */
+.header-mobile {
+    padding: 15px 20px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #eee;
+}
+
+.header-mobile h1 {
+    font-size: 20px;
+    color: var(--secondary);
+    font-weight: 800;
+}
+
+.nav-mobile {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    height: 70px;
+    background: var(--white);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    border-top: 1px solid #eee;
+    z-index: 100;
+    box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.05);
+
+}
+
+.nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: #b2bec3;
+    font-size: 13px;
+    gap: 4px;
+    cursor: pointer;
+    width: 60px;
+    text-decoration: none;
+}
+
+.nav-item.active {
+    color: var(--dark);
+    font-weight: 600;
+}
+
+.nav-item i {
+    font-size: 20px;
+}
+
+.nav-add-mobile {
+    width: 50px;
+    height: 50px;
+    background: var(--dark);
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    font-size: 24px;
+    transform: translateY(-20px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    border: 4px solid var(--bg-gray);
+}
+
+/* --- 2. CONFIGURACIÓN DESKTOP (HEADER) --- */
+.navbar-desktop {
+    display: none;
+}
+
+@media (min-width: 1024px) {
+
+    .header-mobile,
+    .nav-mobile {
+        display: none;
+    }
+
+    /* ERROR CORREGIDO AQUÍ: Quitamos las restricciones de max-width y margin: auto */
+    .navbar-desktop {
+        display: flex;
+        background: var(--white);
+        height: 80px;
+        padding: 0 50px;
+        /* Restaurado el padding original para ancho completo */
+        align-items: center;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+        width: 100%;
+        /* Aseguramos que ocupe todo el ancho */
+    }
+}
+
+/* Estilos Navbar Desktop */
+.logo {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--secondary);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+}
+
+.search-bar {
+    flex: 1;
+    max-width: 700px;
+    /* Ajustado para dar más espacio a la búsqueda */
+    margin: 0 40px;
+    position: relative;
+}
+
+.search-bar input {
+    width: 100%;
+    padding: 12px 20px 12px 45px;
+    border-radius: 30px;
+    border: 1px solid #dfe6e9;
+    background: var(--bg-gray);
+    outline: none;
+    transition: border 0.2s;
+}
+
+.search-bar input:focus {
+    border-color: var(--secondary);
+    background: white;
+}
+
+.search-icon {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-gray);
+}
+
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+.nav-link {
+    color: var(--text-gray);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 14px;
+    transition: color 0.2s;
+    text-decoration: none;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    color: var(--secondary);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.btn-sell {
+    background: var(--primary);
+    color: white;
+    padding: 10px 25px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0, 184, 148, 0.3);
+    transition: transform 0.2s;
+}
+
+.btn-sell:hover {
+    transform: translateY(-2px);
+}
+
+/* --- 3. LAYOUT GENERAL Y COMPONENTES --- */
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    min-height: calc(100vh - 180px);
+}
+
+/* HERO & FILTROS */
+.hero {
+    background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+    border-radius: var(--radius);
+    padding: 30px;
+    color: white;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    text-align: center;
+}
+
+@media (min-width: 1024px) {
+    .hero {
+        flex-direction: row;
+        text-align: left;
+        justify-content: space-between;
+        align-items: center;
+        padding: 40px;
+    }
+}
+
+.hero h2 {
+    font-size: 22px;
+}
+
+.hero button {
+    background: white;
+    color: var(--secondary);
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+}
+
+@media (min-width: 1024px) {
+    .hero button {
+        width: auto;
+    }
+
+    .hero h2 {
+        font-size: 32px;
+    }
+}
+
+.filters-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    overflow-x: auto;
+    padding-bottom: 5px;
+    scrollbar-width: none;
+}
+
+.filters-bar::-webkit-scrollbar {
+    display: none;
+}
+
+.filter-chip {
+    padding: 8px 16px;
+    background: white;
+    border: 1px solid #dfe6e9;
+    border-radius: 20px;
+    cursor: pointer;
+    white-space: nowrap;
+    font-size: 13px;
+}
+
+.filter-chip.active {
+    background: var(--dark);
+    color: white;
+    border-color: var(--dark);
+}
+
+/* GRID PRODUCTOS (Responsivo: 2 col móvil -> 5 col desktop) */
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+@media (min-width: 768px) {
+    .grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+    }
+}
+
+@media (min-width: 1024px) {
+    .grid {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 25px;
+    }
+}
+
+.card {
+    background: white;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: transform 0.2s;
+    position: relative;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+.card-img {
+    height: 180px;
+    background: #dfe6e9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    color: white;
+}
+
+@media (min-width: 1024px) {
+    .card-img {
+        height: 260px;
+    }
+}
+
+.card-body {
+    padding: 12px;
+}
+
+.card-price {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--dark);
+}
+
+.card-meta {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 5px;
+    font-size: 11px;
+    color: var(--text-gray);
+}
+
+/* UTILIDADES PARA FORMULARIOS DE AUTENTICACIÓN (LOGIN/REGISTER) */
+.auth-container {
+    max-width: 400px;
+    margin: 40px auto;
+    padding: 30px;
+    background-color: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    text-align: center;
+}
+
+.auth-input {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 10px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    outline: none;
+    transition: border 0.2s;
+}
+
+/* Utilidades Botones (Generales) */
+.btn-action-group {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.btn-full {
+    width: 100%;
+    padding: 15px;
+    border-radius: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+}
+
+.btn-outline {
+    background: white;
+    border: 2px solid var(--secondary);
+    color: var(--secondary);
+}
+
+.detail-container {
+    background: var(--white);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    margin-top: 20px;
+}
+
+@media (min-width: 1024px) {
+    .detail-container {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 40px;
+        padding: 40px;
+    }
+}
+
+.detail-gallery {
+    height: 350px;
+    /* background: #293f97;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 60px;
+    color: #b2bec3; */
+}
+
+@media (min-width: 1024px) {
+    .detail-gallery {
+        height: 500px;
+        border-radius: var(--radius);
+    }
+}
+
+.detail-info {
+    padding: 20px;
+}
+
+@media (min-width: 1024px) {
+    .detail-info {
+        padding: 0;
+    }
+}
+
+/* VISTA PERFIL (Sidebar en Desktop) */
+.profile-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+@media (min-width: 1024px) {
+    .profile-layout {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: 30px;
+    }
+}
+
+.sidebar {
+    background: var(--white);
+    padding: 20px;
+    border-radius: var(--radius);
+    text-align: center;
+    height: fit-content;
+    box-shadow: var(--shadow);
+}
+
+.sidebar ul {
+    text-align: left;
+    margin-top: 20px;
+    list-style: none;
+}
+
+.sidebar li {
+    padding: 12px;
+    cursor: pointer;
+    border-radius: 8px;
+    color: var(--text-gray);
+    margin-bottom: 5px;
+    transition: background 0.2s;
+}
+
+.sidebar li:hover {
+    background: #f1f2f6;
+}
+
+.sidebar li.active {
+    background: #f1f2f6;
+    color: var(--dark);
+    font-weight: 600;
+}
+
+.sidebar li[style*="color: #ff7675"] {
+    font-weight: 600;
+}
+
+/* --- 4. ESTILOS DEL FOOTER SIMPLE --- */
+.app-footer {
+    background-color: var(--white);
+    color: var(--text-gray);
+    padding: 10px 0;
+    border-top: 1px solid #eee;
+    margin-top: 20px;
+}
+
+.footer-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+}
+
+.footer-content p {
+    margin: 0;
+}
+
+.footer-links {
+    display: flex;
+    gap: 15px;
+}
+
+.footer-links a {
+    color: var(--text-gray);
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.footer-links a:hover {
+    color: var(--secondary);
+}
+
+
+@media (min-width: 768px) {
+    .footer-content {
+        flex-direction: row;
+        justify-content: space-between;
+        gap: 20px;
+    }
+
+    .footer-content p {
+        order: 2;
+    }
+
+    .footer-links {
+        order: 1;
+    }
+}
