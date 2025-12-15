@@ -11,18 +11,30 @@
     --shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
 }
 
+html {
+    height: 100%;
+}
+
+body,
+#root {
+    height: 100%;
+    padding: 0;
+    margin: 0;
+}
+
 * {
     box-sizing: border-box;
-    margin: 0;
     padding: 0;
     font-family: 'Poppins', -apple-system, sans-serif;
 }
 
 body {
     background-color: var(--bg-gray);
-    min-height: 100vh;
+    min-height: 100dvh;
     color: var(--dark);
     padding-bottom: 80px;
+    display: flex;
+    flex-direction: column;
 }
 
 
@@ -105,10 +117,6 @@ body {
 }
 
 /* --- 2. CONFIGURACIÓN DESKTOP (HEADER) --- */
-.navbar-desktop {
-    display: none;
-}
-
 @media (min-width: 1024px) {
 
     .header-mobile,
@@ -116,21 +124,18 @@ body {
         display: none;
     }
 
-    /* ERROR CORREGIDO AQUÍ: Quitamos las restricciones de max-width y margin: auto */
     .navbar-desktop {
         display: flex;
         background: var(--white);
         height: 80px;
         padding: 0 50px;
-        /* Restaurado el padding original para ancho completo */
         align-items: center;
         justify-content: space-between;
         position: sticky;
         top: 0;
-        z-index: 100;
+        z-index: 1000;
         box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
         width: 100%;
-        /* Aseguramos que ocupe todo el ancho */
     }
 }
 
@@ -148,7 +153,6 @@ body {
 .search-bar {
     flex: 1;
     max-width: 700px;
-    /* Ajustado para dar más espacio a la búsqueda */
     margin: 0 40px;
     position: relative;
 }
@@ -222,7 +226,7 @@ body {
     max-width: 1200px;
     margin: 0 auto;
     padding: 20px;
-    min-height: calc(100vh - 180px);
+    flex-grow: 1;
 }
 
 /* HERO & FILTROS */
@@ -374,7 +378,6 @@ body {
 
 /* UTILIDADES PARA FORMULARIOS DE AUTENTICACIÓN (LOGIN/REGISTER) */
 .auth-container {
-    max-width: 400px;
     margin: 40px auto;
     padding: 30px;
     background-color: var(--white);
@@ -502,7 +505,7 @@ body {
     border-radius: 8px;
     color: var(--text-gray);
     margin-bottom: 5px;
-    transition: background 0.2s;
+    transition: background .2s;
 }
 
 .sidebar li:hover {
@@ -526,6 +529,7 @@ body {
     padding: 10px 0;
     border-top: 1px solid #eee;
     margin-top: 20px;
+    flex-shrink: 0;
 }
 
 .footer-content {
@@ -569,5 +573,377 @@ body {
 
     .footer-links {
         order: 1;
+    }
+}
+
+/* --- 5. ESTILOS DE AUTENTICACIÓN (LOGIN/REGISTER) --- */
+
+.auth-container {
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 30px 20px;
+    box-sizing: border-box;
+}
+
+.auth-logo-header {
+    margin-bottom: 25px;
+    font-size: 36px;
+    font-weight: bold;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.auth-logo-header i {
+    font-size: 40px;
+}
+
+.auth-form-box {
+    background: var(--white);
+    padding: 50px 40px;
+    border-radius: var(--radius-large);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    max-width: 500px;
+    text-align: center;
+}
+
+.auth-form-box h2 {
+    font-size: 28px;
+    margin-top: 0;
+    margin-bottom: 30px;
+}
+
+.auth-form input {
+    width: 100%;
+    padding: 15px;
+    margin-bottom: 18px;
+    border: 1px solid #ddd;
+    border-radius: var(--radius);
+    font-size: 17px;
+}
+
+.auth-form button.btn-primary {
+    padding: 16px;
+    font-size: 18px;
+}
+
+/* --- 6. ESTILOS DE SUBIDA DE OUTFIT (UploadOutfitPage / ImageTagging) --- */
+
+.upload-outfit-container h2 {
+    margin-top: 0;
+}
+
+.tag-form input[type="text"],
+.tag-form input[type="number"],
+.tag-form select {
+    width: 100%;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-small);
+    box-sizing: border-box;
+    font-size: 15px;
+}
+
+.tag-form label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--text-dark);
+}
+
+/* --- ESTILOS BASE DE BOTONES --- */
+
+.btn-primary,
+.btn-secondary,
+.btn-sell {
+    padding: 10px 20px;
+    border-radius: var(--radius);
+    font-weight: bold;
+    cursor: pointer;
+    text-align: center;
+    transition: background-color 0.3s, transform 0.1s;
+    font-size: 16px;
+    text-decoration: none;
+    display: inline-block;
+}
+
+
+.btn-primary {
+    background-color: var(--primary);
+    color: white;
+    border: 2px solid var(--primary);
+}
+
+.btn-primary:hover {
+    background-color: #5d4cd6;
+    border-color: #5d4cd6;
+    transform: translateY(-1px);
+}
+
+
+.btn-secondary {
+    background-color: var(--white);
+    color: var(--primary);
+    border: 2px solid var(--primary);
+}
+
+.btn-secondary:hover {
+    background-color: #f5f5f5;
+    transform: translateY(-1px);
+}
+
+
+.btn-sell {
+    background-color: #00C49F;
+    color: white;
+    border: none;
+    box-shadow: 0 4px 6px rgba(0, 196, 159, 0.3);
+}
+
+.btn-sell:hover {
+    background-color: #00A090;
+    box-shadow: 0 4px 8px rgba(0, 196, 159, 0.5);
+}
+
+
+.auth-form button.btn-primary {
+
+    width: 100%;
+    margin-top: 5px;
+}
+
+/* Botones cerrar sesion */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.modal-content {
+    background-color: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    min-width: 300px;
+}
+
+.modal-content h4 {
+    margin-bottom: 20px;
+    font-size: 18px;
+    color: #333;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: space-around;
+    gap: 10px;
+}
+
+.modal-actions button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 14px;
+    transition: opacity 0.2s;
+}
+
+.modal-actions button:hover {
+    opacity: 0.9;
+}
+
+.btn-confirm {
+    background-color: #ff7675;
+    color: white;
+}
+
+.btn-cancel {
+    background-color: #e0e0e0;
+    color: #333;
+}
+
+/* Estilos para el toggle de visibilidad de contraseña */
+.password-wrapper {
+    position: relative;
+    width: 100%;
+    margin-bottom: 15px;
+}
+
+.password-wrapper input {
+    width: 100%;
+    padding-right: 40px;
+    box-sizing: border-box;
+
+}
+
+.password-toggle {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: #aaa;
+    font-size: 16px;
+    z-index: 2;
+}
+
+.password-toggle:hover {
+    color: #666;
+}
+.auth-switch {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 14px;
+    color: #666;
+}
+
+.auth-switch-action {
+    color: #27ae60;
+    font-weight: 700;
+    cursor: pointer;
+    margin-left: 5px;
+    transition: all 0.2s ease;
+}
+
+.auth-switch-action:hover {
+    color: #2ecc71;
+    text-decoration: underline;
+}
+
+.auth-switch-action:active {
+    transform: scale(0.98);
+    color: #1e8449;
+}
+
+
+
+/*--- UPLOAD OUTFIT STYLES ---*/
+/* Layout Principal Split */
+.upload-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+
+@media (min-width: 1024px) {
+    .upload-layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        /* Mitad y mitad */
+        gap: 40px;
+        align-items: start;
+    }
+}
+
+/* Área de Imagen (Izquierda) */
+.image-area {
+    width: 100%;
+    height: 500px;
+    /* Altura fija para el placeholder */
+    background-color: #ffaa5e;
+    /* Placeholder Naranja */
+    border-radius: var(--radius);
+    position: relative;
+    cursor: crosshair;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+}
+
+/* Puntos sobre la imagen */
+.tag-point {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background: var(--primary);
+    border: 3px solid white;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+    z-index: 10;
+}
+
+.tag-point.active {
+    background: var(--accent);
+    animation: pulse 1.5s infinite;
+}
+
+/* Tooltip al pasar el ratón por un punto guardado */
+.tag-point .tooltip {
+    visibility: hidden;
+    background-color: var(--dark);
+    color: #fff;
+    text-align: center;
+    padding: 5px 10px;
+    border-radius: 6px;
+    position: absolute;
+    bottom: 125%;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: 12px;
+    z-index: 1;
+}
+
+.tag-point:hover .tooltip {
+    visibility: visible;
+}
+
+/* Área de Formulario (Derecha) */
+.form-area {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    height: 100%;
+}
+
+.tag-form-card {
+    background: var(--white);
+    padding: 30px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    width: 100%;
+    max-width: 400px;
+    /* Centrado y limitado */
+}
+
+.empty-state-form {
+    text-align: center;
+    color: var(--text-gray);
+    padding: 50px;
+    border: 2px dashed #ddd;
+    border-radius: var(--radius);
+    width: 100%;
+}
+
+@keyframes pulse {
+    0% {
+        transform: translate(-50%, -50%) scale(1);
+        box-shadow: 0 0 0 0 rgba(253, 121, 168, 0.7);
+    }
+
+    70% {
+        transform: translate(-50%, -50%) scale(1.1);
+        box-shadow: 0 0 0 10px rgba(253, 121, 168, 0);
+    }
+
+    100% {
+        transform: translate(-50%, -50%) scale(1);
+        box-shadow: 0 0 0 0 rgba(253, 121, 168, 0);
     }
 }

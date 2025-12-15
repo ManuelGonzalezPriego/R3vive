@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Dispatch, SetStateAction } from 'react';
 import NavbarDesktop from './NavbarDesktop';
 import NavMobile from './NavMobile';
 import { NavLink } from 'react-router-dom';
@@ -6,6 +6,7 @@ import UserSVG from '../../assets/user.svg';
 
 interface MainLayoutProps {
     children: ReactNode;
+    setSearchTerm: Dispatch<SetStateAction<string>>;
 }
 
 const Footer: React.FC = () => {
@@ -16,14 +17,14 @@ const Footer: React.FC = () => {
                 <div className="footer-links">
                     <NavLink to="/legal/privacy">Privacidad</NavLink>
                     <NavLink to="/legal/terms">Términos</NavLink>
-                    <a href="mailto:soporte@r3vive.com">Soporte</a>
+                    <NavLink to="/support">Soporte</NavLink>
                 </div>
             </div>
         </footer>
     );
 };
 
-const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
+const MainLayout: React.FC<MainLayoutProps> = ({ children, setSearchTerm }) => {
     return (
         <>
             <div className="header-mobile">
@@ -49,12 +50,11 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
                 </NavLink>
             </div>
 
-            <NavbarDesktop />
+            <NavbarDesktop setSearchTerm={setSearchTerm} />
 
             <div className="container">
                 {children}
             </div>
-
             <Footer />
 
             <NavMobile />
