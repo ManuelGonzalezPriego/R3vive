@@ -1,25 +1,158 @@
-import React from 'react';
-import ProductCard from '../components/common/ProductCard';
-import { FullWardrobe } from '../services/dataService';
-import type { WardrobeItem } from '../types/WardrobeItem';
+import React, { useEffect, useState } from "react";
+import ProductCard from "../components/common/ProductCard";
+import { useAuth } from "../context/AuthContext";
+import { GarmentService } from "../services/garmentService";
+
+type AnyGarment = any & { __source?: "local" | "api" };
 
 const UserWardrobe: React.FC = () => {
-    return (
-        <div id="view-wardrobe" className="fade-in">
-            <h2>Mi Armario Completo</h2>
-            <p style={{ marginBottom: '20px', color: 'var(--text-gray)' }}>Aquí están todas tus prendas subidas hasta la fecha.</p>
+  const { id } = useAuth();
+  const [items, setItems] = useState<AnyGarment[]>([]);
 
-            <div className="grid">
-                {FullWardrobe.map((item: WardrobeItem) => (
-                    <ProductCard
-                        key={item.id}
-                        product={item as any}
-                        hideFavorite={true}
-                    />
-                ))}
-            </div>
-        </div>
+  const belongsToMe = (g: any, userId: number) => {
+    const uid = g?.userId ?? g?.user?.id ?? g?.ownerId ?? g?.user?.userId;
+
+    if (uid == null) return false;
+    return Number(uid) === Number(userId);
+  };
+
+  const loadWardrobe = async () => {
+    if (!id) {
+      setItems([]);
+      return;
+    }
+
+    // 1) LOCALSTORAGE
+    const saved = JSON.parse(
+      localStorage.getItem("userWardrobe") || "[]"
+    ) as any[];
+
+    // Migración: prendas antiguas sin userId -> usuario actual
+    let changed = false;
+    const normalizedLocal = saved.map((g) => {
+      const uid = g?.userId ?? g?.user?.id ?? g?.ownerId;
+      if (uid == null) {
+        changed = true;
+        return { ...g, userId: id };
+      }
+      return g;
+    });
+
+    if (changed) {
+      localStorage.setItem("userWardrobe", JSON.stringify(normalizedLocal));
+    }
+
+    const localMine: AnyGarment[] = normalizedLocal
+      .filter((g) => belongsToMe(g, id))
+      .map((g) => ({ ...g, __source: "local" }));
+
+    // 2) BACKEND
+    let apiMine: AnyGarment[] = [];
+    try {
+      const all = await GarmentService.getAll();
+      apiMine = (all as any[])
+        .filter((g) => belongsToMe(g, id))
+        .map((g) => ({ ...g, __source: "api" }));
+    } catch {
+      // si falla el backend, al menos mostramos local
+      apiMine = [];
+    }
+
+    // 3) Merge + dedupe (por id)
+    const map = new Map<string, AnyGarment>();
+    for (const g of [...apiMine, ...localMine]) {
+      const key = String(g.id);
+      if (!map.has(key)) map.set(key, g);
+    }
+
+    setItems(Array.from(map.values()));
+  };
+
+  useEffect(() => {
+    loadWardrobe();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
+
+  const handleDeleteGarment = (garmentId: number) => {
+    if (!id) return;
+
+    if (
+      !window.confirm("¿Seguro que quieres eliminar esta prenda del armario?")
+    )
+      return;
+
+    const saved = JSON.parse(
+      localStorage.getItem("userWardrobe") || "[]"
+    ) as any[];
+
+    // elimina solo del LOCAL y solo si pertenece al usuario
+    const updated = saved.filter(
+      (g) => !(g.id === garmentId && Number(g.userId) === Number(id))
     );
+
+    localStorage.setItem("userWardrobe", JSON.stringify(updated));
+    loadWardrobe();
+  };
+
+  return (
+    <div id="view-wardrobe" className="fade-in">
+      <h2>Mi Armario Completo</h2>
+      <p style={{ marginBottom: "20px", color: "var(--text-gray)" }}>
+        Aquí están todas tus prendas subidas hasta la fecha.
+      </p>
+
+      {items.length === 0 ? (
+        <div style={{ textAlign: "center", padding: "40px", color: "#b2bec3" }}>
+          <p>No tienes prendas en tu armario todavía.</p>
+        </div>
+      ) : (
+        <div className="grid">
+          {items.map((item: AnyGarment, idx: number) => (
+            <div key={item.id || idx} style={{ position: "relative" }}>
+              <ProductCard product={item} hideFavorite={true} />
+
+              {/* ✅ Eliminar solo para prendas del localStorage */}
+              {item.__source === "local" && (
+                <button
+                  type="button"
+                  aria-label="Eliminar prenda"
+                  title="Eliminar prenda"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    handleDeleteGarment(item.id);
+                  }}
+                  style={{
+                    position: "absolute",
+                    top: "10px",
+                    right: "10px",
+                    background: "#ff7675",
+                    color: "white",
+                    border: "none",
+                    borderRadius: "50%",
+                    width: "30px",
+                    height: "30px",
+                    cursor: "pointer",
+                    boxShadow: "0 2px 5px rgba(0,0,0,0.2)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    zIndex: 999,
+                  }}
+                >
+                  <i
+                    className="fas fa-trash-alt"
+                    style={{ fontSize: "14px" }}
+                    aria-hidden="true"
+                  ></i>
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 };
 
 export default UserWardrobe;

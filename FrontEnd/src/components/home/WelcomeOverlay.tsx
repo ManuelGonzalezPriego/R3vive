@@ -36,7 +36,7 @@ const WelcomeOverlay: React.FC = () => {
 
   const displayName = (user as any)?.username ?? username ?? "usuario";
   const buttonText = isAuthenticated
-    ? `Bienvenido, ${displayName}`
+    ? `BIENVENIDO, ${displayName}`
     : "ÚNETE AHORA";
   const buttonTarget = isAuthenticated ? "/profile" : "/login";
 

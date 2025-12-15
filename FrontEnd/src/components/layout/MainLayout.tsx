@@ -3,7 +3,7 @@ import NavbarDesktop from "./NavbarDesktop";
 import NavMobile from "./NavMobile";
 import { NavLink } from "react-router-dom";
 import UserSVG from "../../assets/user.svg";
-import { useAuth } from "../../context/AuthContext"; // 👈 AÑADIDO
+import { useAuth } from "../../context/AuthContext";
 
 interface MainLayoutProps {
   children: ReactNode;
@@ -29,7 +29,18 @@ const Footer: React.FC = () => {
 };
 
 const MainLayout: React.FC<MainLayoutProps> = ({ children, setSearchTerm }) => {
-  const { isAuthenticated, isLoading } = useAuth(); // 👈 AÑADIDO
+  const { isAuthenticated, isLoading, user, username } = useAuth(); // ✅ añadimos user/username
+
+  // ✅ avatar + nombre (solo cambia lo del header, no afecta al resto)
+  const rawAvatar = (user as any)?.avatar as string | undefined;
+  const avatarSrc =
+    isAuthenticated && rawAvatar
+      ? rawAvatar.startsWith("http")
+        ? rawAvatar
+        : `http://127.0.0.1:8080${rawAvatar}`
+      : UserSVG;
+
+  const displayName = user?.username ?? username ?? "Perfil";
 
   // Mientras se rehidrata sesión (cookie -> /me), evita parpadeos
   if (isLoading) {
@@ -39,7 +50,6 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, setSearchTerm }) => {
           <h1>R3vive</h1>
         </div>
 
-        {/* puedes ocultar navbar hasta saber auth, o dejarlo como está si no muestra links */}
         <NavbarDesktop setSearchTerm={setSearchTerm} />
 
         <div className="container">{children}</div>
@@ -58,7 +68,12 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, setSearchTerm }) => {
         {isAuthenticated && (
           <NavLink
             to="/profile"
-            style={{ display: "flex", alignItems: "center" }}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              textDecoration: "none",
+            }}
           >
             <div
               style={{
@@ -74,17 +89,18 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, setSearchTerm }) => {
               }}
             >
               <img
-                src={UserSVG}
+                src={avatarSrc}
                 alt="Perfil"
-                style={{ width: "70%", height: "100%", objectFit: "contain" }}
+                style={{ width: "100%", height: "100%", objectFit: "cover" }}
               />
             </div>
+
+            {/* ✅ nombre del usuario en vez de "Perfil" */}
+            <span style={{ color: "var(--text)" }}>{displayName}</span>
           </NavLink>
         )}
 
-        {/* ✅ Si NO está logueado y quieres un botón visible a login en móvil, puedes activar esto:
-            (Si NO quieres que aparezca aquí, déjalo comentado)
-        */}
+        {/* (tu bloque comentado de login lo dejo tal cual) */}
         {/* {!isAuthenticated && (
           <NavLink to="/login" style={{ fontSize: "14px" }}>
             Login / Register
@@ -92,8 +108,6 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, setSearchTerm }) => {
         )} */}
       </div>
 
-      {/* OJO: NavbarDesktop/NavMobile también deberían ocultar links de login/register cuando isAuthenticated=true.
-          Aquí lo dejamos, pero lo ideal es pasarles isAuthenticated y que ellos decidan qué links mostrar. */}
       <NavbarDesktop setSearchTerm={setSearchTerm} />
 
       <div className="container">{children}</div>

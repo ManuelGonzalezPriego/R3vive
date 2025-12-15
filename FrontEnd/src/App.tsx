@@ -6,12 +6,10 @@ import Home from "./pages/Home";
 import OutfitDetail from "./pages/OutfitDetail";
 import { useAuth } from "./context/AuthContext";
 import { AuthProvider } from "./context/AuthContext";
-import { FavoritesProvider } from "./context/FavouritesContext";
 import AuthPage from "./pages/AuthPage";
 import UploadOutfitPage from "./pages/UploadOutfitPage";
 import ProfilePage from "./pages/ProfilePage";
 import UserWardrobe from "./pages/UserWardrobe";
-import FavoritesPage from "./pages/FavouritePage";
 import OutfitsFeed from "./pages/OutfitsFeed";
 import AdminUsersPage from "./pages/AdminUsersPage";
 import AdminRoute from "./components/adminRoute/AdminRoute";
@@ -66,122 +64,110 @@ function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <FavoritesProvider>
-          <Routes>
-            {/* ✅ HOME SIEMPRE accesible */}
-            <Route
-              path="/"
-              element={
+        <Routes>
+          {/* ✅ HOME SIEMPRE accesible */}
+          <Route
+            path="/"
+            element={
+              <AppLayoutRoute
+                setSearchTerm={setSearchTerm}
+                searchTerm={searchTerm}
+              >
+                <Home />
+              </AppLayoutRoute>
+            }
+          />
+
+          {/* ✅ LOGIN solo si NO estás autenticado */}
+          <Route
+            path="/login"
+            element={
+              <PublicOnlyRoute>
                 <AppLayoutRoute
-                  setSearchTerm={setSearchTerm}
-                  searchTerm={searchTerm}
+                  setSearchTerm={setSearchTermDummy}
+                  searchTerm={""}
                 >
-                  <Home />
+                  <AuthPage />
                 </AppLayoutRoute>
-              }
-            />
+              </PublicOnlyRoute>
+            }
+          />
 
-            {/* ✅ LOGIN solo si NO estás autenticado */}
-            <Route
-              path="/login"
-              element={
-                <PublicOnlyRoute>
-                  <AppLayoutRoute
-                    setSearchTerm={setSearchTermDummy}
-                    searchTerm={""}
-                  >
-                    <AuthPage />
-                  </AppLayoutRoute>
-                </PublicOnlyRoute>
-              }
-            />
+          {/* ✅ TODO lo demás, solo logueado */}
+          <Route
+            path="/outfits"
+            element={
+              <ProtectedRoute>
+                <OutfitsFeed />
+              </ProtectedRoute>
+            }
+          />
 
-            {/* ✅ TODO lo demás, solo logueado */}
-            <Route
-              path="/outfits"
-              element={
-                <ProtectedRoute>
-                  <OutfitsFeed />
-                </ProtectedRoute>
-              }
-            />
+          <Route
+            path="/add-new-outfit"
+            element={
+              <ProtectedRoute>
+                <UploadOutfitPage />
+              </ProtectedRoute>
+            }
+          />
 
-            <Route
-              path="/add-new-outfit"
-              element={
-                <ProtectedRoute>
-                  <UploadOutfitPage />
-                </ProtectedRoute>
-              }
-            />
+          <Route
+            path="/item/:id"
+            element={
+              <ProtectedRoute>
+                <OutfitDetail />
+              </ProtectedRoute>
+            }
+          />
 
-            <Route
-              path="/item/:id"
-              element={
-                <ProtectedRoute>
-                  <OutfitDetail />
-                </ProtectedRoute>
-              }
-            />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute>
+                <ProfilePage />
+              </ProtectedRoute>
+            }
+          />
 
-            <Route
-              path="/profile"
-              element={
-                <ProtectedRoute>
-                  <ProfilePage />
-                </ProtectedRoute>
-              }
-            />
+          <Route
+            path="/profile/wardrobe"
+            element={
+              <ProtectedRoute>
+                <UserWardrobe />
+              </ProtectedRoute>
+            }
+          />
 
-            <Route
-              path="/profile/wardrobe"
-              element={
-                <ProtectedRoute>
-                  <UserWardrobe />
-                </ProtectedRoute>
-              }
-            />
+          {/* ✅ Favoritos eliminado */}
 
-            <Route
-              path="/profile/favorites"
-              element={
-                <ProtectedRoute>
-                  <FavoritesPage />
-                </ProtectedRoute>
-              }
-            />
+          <Route
+            path="/profile/saved"
+            element={
+              <ProtectedRoute>
+                <SavedOutfitsPage />
+              </ProtectedRoute>
+            }
+          />
 
-            <Route
-              path="/profile/saved"
-              element={
-                <ProtectedRoute>
-                  <SavedOutfitsPage />
-                </ProtectedRoute>
-              }
-            />
+          {/* Admin ya va protegido, pero además lo dejaste envuelto en AppLayoutRoute */}
+          <Route
+            path="/admin/users"
+            element={
+              <AdminRoute>
+                <AppLayoutRoute
+                  setSearchTerm={setSearchTermDummy}
+                  searchTerm={""}
+                >
+                  <AdminUsersPage />
+                </AppLayoutRoute>
+              </AdminRoute>
+            }
+          />
 
-            {/* Admin ya va protegido, pero además lo dejaste envuelto en AppLayoutRoute */}
-            <Route
-              path="/admin/users"
-              element={
-                <AdminRoute>
-                  <AppLayoutRoute
-                    setSearchTerm={setSearchTermDummy}
-                    searchTerm={""}
-                  >
-                    <AdminUsersPage />
-                  </AppLayoutRoute>
-                </AdminRoute>
-              }
-            />
-
-            {/* Si ponen cualquier otra ruta:
-                - si no están logueados, que caigan a /login
-                - si están logueados, que caigan a /
-             */}
-            <Route path="*" element={<AuthGateFallback />} />
-          </Routes>
-        </FavoritesProvider>
+          {/* Fallback */}
+          <Route path="*" element={<AuthGateFallback />} />
+        </Routes>
       </AuthProvider>
     </BrowserRouter>
   );

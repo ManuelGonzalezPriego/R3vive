@@ -9,7 +9,7 @@ const initialUserState: UserState = {
   username: null,
   isAuthenticated: false,
   tokens: 0,
-  isLoading: true, // 👈 NUEVO
+  isLoading: true,
   user: null,
 };
 
@@ -44,7 +44,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
           isLoading: false,
         }));
       } catch {
-        // Token inválido/expirado -> limpiar
         deleteCookie("accessToken");
         if (!cancelled) setUserState({ ...initialUserState, isLoading: false });
       }
@@ -56,7 +55,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
     };
   }, []);
 
-  const login = (id: number, username: string, tokens: number) => {
+  // ✅ CAMBIO: al hacer login, además de setear flags, pedimos /me para tener avatar/role/etc
+  const login = async (id: number, username: string, tokens: number) => {
+    // set rápido para que la UI responda al instante
     setUserState((prev) => ({
       ...prev,
       id,
@@ -65,6 +66,20 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
       tokens,
       isLoading: false,
     }));
+
+    // rellenar user completo (avatar, role...)
+    try {
+      const me = await AuthService.me();
+      setUserState((prev) => ({
+        ...prev,
+        user: me,
+        // por si el backend devuelve un username diferente/canonizado
+        username: me.username ?? prev.username,
+        id: me.id ?? prev.id,
+      }));
+    } catch {
+      // si falla, no rompemos la sesión; el navbar usará username fallback
+    }
   };
 
   const setUser = (u: any) => {
@@ -72,7 +87,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   };
 
   const logout = () => {
-    deleteCookie("accessToken"); // 👈 IMPORTANTE
+    deleteCookie("accessToken");
     setUserState({ ...initialUserState, isLoading: false });
   };
 

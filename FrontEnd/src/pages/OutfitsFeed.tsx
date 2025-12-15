@@ -1,31 +1,34 @@
 import React, { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
 import ProductCard from "../components/common/ProductCard";
+import { useAuth } from "../context/AuthContext";
 
 const OutfitsFeed: React.FC = () => {
   const [feedItems, setFeedItems] = useState<any[]>([]);
+  const { id } = useAuth();
 
   useEffect(() => {
     loadFeed();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
 
   const loadFeed = () => {
     const savedOutfits = JSON.parse(
       localStorage.getItem("userOutfits") || "[]"
-    );
-    setFeedItems(savedOutfits.reverse());
+    ) as any[];
+    const mine = savedOutfits.filter(
+      (o) => o.userId === id || (o.userId == null && id != null)
+    ); // fallback antiguos
+    setFeedItems(mine.reverse());
   };
 
-  const handleDelete = (id: number) => {
+  const handleDelete = (outfitId: number) => {
     if (window.confirm("¿Seguro que quieres eliminar este outfit?")) {
-      // Filtrar y eliminar del localStorage
       const savedOutfits = JSON.parse(
         localStorage.getItem("userOutfits") || "[]"
-      );
-      const updatedOutfits = savedOutfits.filter((item: any) => item.id !== id);
-      localStorage.setItem("userOutfits", JSON.stringify(updatedOutfits));
-
-      // Recargar estado
+      ) as any[];
+      const updated = savedOutfits.filter((item) => item.id !== outfitId);
+      localStorage.setItem("userOutfits", JSON.stringify(updated));
       loadFeed();
     }
   };
@@ -33,7 +36,7 @@ const OutfitsFeed: React.FC = () => {
   return (
     <div id="view-outfits-feed" className="container fade-in">
       <div style={{ marginBottom: "20px" }}>
-        <h2>Outfits de la Comunidad</h2>
+        <h2>Mis Outfits</h2>
         <p style={{ color: "var(--text-gray)" }}>
           Tus publicaciones recientes.
         </p>
@@ -63,10 +66,12 @@ const OutfitsFeed: React.FC = () => {
         <div className="grid">
           {feedItems.map((outfit) => (
             <div key={outfit.id} style={{ position: "relative" }}>
-              <ProductCard product={outfit} hideFavorite={false} />
+              <ProductCard product={outfit} />
 
-              {/* Botón de Eliminar */}
               <button
+                type="button"
+                aria-label="Eliminar outfit"
+                title="Eliminar outfit"
                 onClick={() => handleDelete(outfit.id)}
                 style={{
                   position: "absolute",
@@ -86,8 +91,9 @@ const OutfitsFeed: React.FC = () => {
                 }}
               >
                 <i
-                  className="fas fa-trash-alt"
+                  className="fas -alt"
                   style={{ fontSize: "14px" }}
+                  aria-hidden="true"
                 ></i>
               </button>
             </div>
