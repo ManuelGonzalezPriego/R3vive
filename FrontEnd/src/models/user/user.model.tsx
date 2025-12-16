@@ -6,8 +6,11 @@ export interface UserDTO {
   password: string;
   avatar?: string;
   role: Role;
+  garments:number[];
+  outfits:number[];
 }
 export interface UserContextDTO {
+  id: number;
   username: string;
   avatar?: string;
 }
