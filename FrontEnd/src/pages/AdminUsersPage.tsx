@@ -117,12 +117,6 @@ const AdminUsersPage: React.FC = () => {
 
     setActionError("");
 
-    // Para no perder funcionalidad con tu backend actual:
-    if (!form.password.trim()) {
-      setActionError("Introduce una nueva contraseña para guardar cambios.");
-      return;
-    }
-
     try {
       setSaving(true);
 
@@ -434,8 +428,7 @@ const AdminUsersPage: React.FC = () => {
                     onChange={(e) =>
                       setForm((p) => ({ ...p, password: e.target.value }))
                     }
-                    placeholder="Obligatoria para guardar (según tu backend)"
-                    required
+                    placeholder="Obligatoria para guardar"
                   />
                   <div className="admin-users-helper">
                     Por seguridad, introduce una nueva contraseña para aplicar
