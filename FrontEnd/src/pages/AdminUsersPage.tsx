@@ -428,7 +428,7 @@ const AdminUsersPage: React.FC = () => {
                     onChange={(e) =>
                       setForm((p) => ({ ...p, password: e.target.value }))
                     }
-                    placeholder="Obligatoria para guardar"
+                    placeholder="Inserta la nueva contraseña"
                   />
                   <div className="admin-users-helper">
                     Por seguridad, introduce una nueva contraseña para aplicar
