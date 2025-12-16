@@ -18,7 +18,7 @@ const SavedOutfitsPage: React.FC = () => {
 
   return (
     <div className="fade-in">
-      <h2>Outfits Guardados</h2>
+      <h2>Mis Outfits</h2>
       <p style={{ marginBottom: "20px", color: "var(--text-gray)" }}>
         Solo tus outfits asociados a tu usuario.
       </p>
