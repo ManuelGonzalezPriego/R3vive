@@ -1,5 +1,5 @@
 export interface CreateTypeDTO {
-  name: string;
+  type: string;
   garmentIds?: string[];
 }
 

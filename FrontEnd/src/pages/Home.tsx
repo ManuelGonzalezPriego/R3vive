@@ -6,26 +6,36 @@ import ProductCard from "../components/common/ProductCard";
 import type { Garment } from "../models/garment/garment.model";
 import { GarmentService } from "../services/garmentService";
 import WelcomeOverlay from "../components/home/WelcomeOverlay"; // ✅ NUEVO
-
-const filters = ["Todo", "Novedades", "Zapatillas", "Vintage", "Accesorios"];
+import { TypeService } from "../services/typeService";
+import type { Type } from "../models/type/type.model";
 
 const Home: React.FC = () => {
-  const [activeFilter, setActiveFilter] = useState("Todo");
+  const [activeFilter, setActiveFilter] = useState<Type>();
   const [products, setProducts] = useState<Garment[]>([]);
+  const [filters, setFilters] = useState<Type[]>([]);
   const navigate = useNavigate();
 
   useEffect(() => {
     const fetchProducts = async () => {
       try {
         const data = await GarmentService.getAll();
-        console.log(data);
         setProducts(data);
       } catch (error) {
         console.error("Error cargando productos:", error);
       }
     };
 
+    const fetchFilters = async () => {
+      try {
+        const data = await TypeService.getAll();
+        setFilters(data);
+      } catch (error) {
+        console.error("Error cargando tipos:", error);
+      }
+    };
+
     fetchProducts();
+    fetchFilters();
   }, []);
 
   // Función de ejemplo
@@ -74,10 +84,10 @@ const Home: React.FC = () => {
         <HeroSection onButtonClick={handleInspirationClick} />
 
         <div className="filters-bar">
-          {filters.map((filter) => (
+          {filters.map((filter:Type) => (
             <FilterChip
-              key={filter}
-              label={filter}
+              key={filter.id}
+              label={filter.type}
               isActive={filter === activeFilter}
               onClick={() => setActiveFilter(filter)}
             />

@@ -22,7 +22,7 @@ public class Post {
     @Column(nullable = false)
     private LocalDate date;
 
-    @OneToOne(cascade = CascadeType.REMOVE)
+    @OneToOne
     @JoinColumn(name = "outfit_id")
     private Outfit outfit;
 

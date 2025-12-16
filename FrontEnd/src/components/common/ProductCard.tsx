@@ -30,7 +30,6 @@ const resolveImageUrl = (product: CardEntity): string | null => {
 
 const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const img = resolveImageUrl(product);
-
   const hasPrice = typeof product.price === "number" && product.price > 0;
   const displayPrice = hasPrice
     ? `${product.price!.toFixed(2)} €`
