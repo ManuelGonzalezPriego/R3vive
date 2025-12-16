@@ -96,9 +96,9 @@ const OutfitDetail: React.FC = () => {
         <div
           className="detail-gallery"
           style={{
-            backgroundImage: `url(http://127.0.0.1:8080${
+            backgroundImage: `url("http://127.0.0.1:8080${
               Array.isArray(item.imageUrls) ? item.imageUrls[0] : item.imageUrls
-            })`,
+            }")`,
             backgroundSize: "cover",
             backgroundPosition: "center",
             backgroundColor: "#f1f2f6", // Color de fondo por si falla la imagen
