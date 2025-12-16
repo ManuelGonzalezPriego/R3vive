@@ -2,78 +2,51 @@ import React from "react";
 import { Link } from "react-router-dom";
 import type { Garment } from "../../models/garment/garment.model";
 
+type CardEntity = Partial<Garment> & {
+  // compat con outfits / objetos guardados en localStorage
+  id?: number | string;
+  image?: string;
+  imageUrls?: string[];
+  garmentIds?: number[];
+  tags?: any[];
+  name?: string;
+  size?: string;
+  price?: number | null;
+  available?: boolean;
+};
+
 interface ProductCardProps {
-  product: Garment;
-  hideFavorite?: boolean; // se mantiene por compatibilidad, pero ya no se usa
+  product: CardEntity;
+  hideFavorite?: boolean; // se mantiene por compatibilidad, pero aquí NO se usa
 }
 
+const resolveImageUrl = (product: CardEntity): string | null => {
+  const raw = product?.imageUrls?.[0] ?? product?.image ?? null;
+  if (!raw) return null;
+
+  if (raw.startsWith("data:") || raw.startsWith("http")) return raw;
+  return `http://127.0.0.1:8080${raw}`;
+};
+
 const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
-  const displayPrice =
-    product.price === null || product.available
-      ? "Intercambio"
-      : `${product.price?.toFixed(2)} €`;
+  const img = resolveImageUrl(product);
 
-  const isInspirationCard = product.name === "Inspiración";
-  const iconClass = `fas fa-${product.size}`;
+  const hasPrice = typeof product.price === "number" && product.price > 0;
+  const displayPrice = hasPrice
+    ? `${product.price!.toFixed(2)} €`
+    : "Intercambio";
 
-  const path = product.id ? `/item/${product.id}` : "/";
+  // 👇 Outfit si viene con tags o garmentIds (tu caso: localStorage userOutfits)
+  const isOutfit =
+    Array.isArray((product as any).tags) ||
+    Array.isArray((product as any).garmentIds);
 
-  if (isInspirationCard) {
-    return (
-        <Link
-            to={path}
-            className="card"
-            style={{ position: 'relative', textDecoration: 'none', color: 'inherit' }}
-        >
-
-            {!hideFavorite && (
-                <div
-                    onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        handleFavoriteToggle(e);
-                    }}
-                    style={{
-                        position: 'absolute',
-                        top: '10px',
-                        right: '10px',
-                        zIndex: 999,
-                        cursor: 'pointer',
-                        fontSize: '20px',
-                        color: isFav ? '#ff0000' : 'white',
-                        filter: 'drop-shadow(0 0 2px rgba(0,0,0,0.5))',
-                        transform: isAnimating ? 'scale(1.3)' : 'scale(1)',
-                        transition: 'transform 0.1s ease-out',
-                        width: '30px',
-                        height: '30px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                    }}
-                >
-                    <i
-                        className={isFav ? "fas fa-heart" : "far fa-heart"}
-                        style={{ color: isFav ? '#ff0000' : 'white' }}
-                    ></i>
-                </div>
-            )}
-
-            <div className="card-img" style={{ background:product.imageUrls?.[0] ? `url("http://127.0.0.1:8080${product.imageUrls[0]}") no-repeat center / cover`: 'url("/images/default_placeholder.png") center / cover, #f0f0f0'}}>
-                <i className={iconClass} style={{ color: 'var(--white)' }}></i>
-            </div>
-
-            <div className="card-body">
-                <div className="card-price" style={{ color: product.available ? 'var(--secondary)' : 'var(--dark)' }}>
-                    {displayPrice}
-                </div>
-                <div className="card-meta">
-                    <span>{product.name}</span>
-                    <span>{product.size}</span>
-                </div>
-            </div>
-        </Link>
-    );
-  }
+  // 👇 Prendas -> /item/:id ; Outfits -> Perfil / Mis Outfits, con outfitId seleccionado
+  const path = product?.id
+    ? isOutfit
+      ? `/profile/saved?outfitId=${product.id}`
+      : `/item/${product.id}`
+    : "/";
 
   return (
     <Link
@@ -83,27 +56,23 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
     >
       <div
         className="card-img"
-        style={{
-          background: product.imageUrls?.[0]
-            ? `url("http://127.0.0.1:8080${product.imageUrls[0]}") no-repeat center / cover`
-            : 'url("/images/default_placeholder.png") center / cover, #f0f0f0',
-        }}
-      >
-        <i className={iconClass} style={{ color: "var(--white)" }}></i>
-      </div>
+        style={
+          img
+            ? { background: `url("${img}") no-repeat center / cover` }
+            : {
+                background:
+                  'url("/images/default_placeholder.png") center / cover, #f0f0f0',
+              }
+        }
+      />
 
       <div className="card-body">
-        <div
-          className="card-price"
-          style={{
-            color: product.available ? "var(--secondary)" : "var(--dark)",
-          }}
-        >
+        <div className="card-price" style={{ color: "var(--primary)" }}>
           {displayPrice}
         </div>
         <div className="card-meta">
-          <span>{product.name}</span>
-          <span>{product.size}</span>
+          <span>{product?.name ?? ""}</span>
+          <span>{product?.size ?? ""}</span>
         </div>
       </div>
     </Link>
