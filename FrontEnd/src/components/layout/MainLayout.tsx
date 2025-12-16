@@ -52,7 +52,10 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, setSearchTerm }) => {
 
         <NavbarDesktop setSearchTerm={setSearchTerm} />
 
-        <div className="container">{children}</div>
+        <main className="app-main">
+          <div className="container layout-content">{children}</div>
+        </main>
+
         <Footer />
         <NavMobile />
       </>
@@ -66,37 +69,15 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, setSearchTerm }) => {
 
         {/* ✅ SOLO si está logueado mostramos acceso a /profile */}
         {isAuthenticated && (
-          <NavLink
-            to="/profile"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-              textDecoration: "none",
-            }}
-          >
-            <div
-              style={{
-                width: "35px",
-                height: "35px",
-                background: "#dfe6e9",
-                borderRadius: "50%",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                overflow: "hidden",
-                padding: "3px",
-              }}
-            >
+          <NavLink to="/profile" className="header-profile-pill">
+            <div className="header-profile-avatar">
               <img
                 src={avatarSrc}
                 alt="Perfil"
-                style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                className="header-profile-avatar-img"
               />
             </div>
-
-            {/* ✅ nombre del usuario en vez de "Perfil" */}
-            <span style={{ color: "var(--text)" }}>{displayName}</span>
+            <span className="header-profile-name">{displayName}</span>
           </NavLink>
         )}
 
@@ -110,7 +91,7 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, setSearchTerm }) => {
 
       <NavbarDesktop setSearchTerm={setSearchTerm} />
 
-      <div className="container">{children}</div>
+      <div className="container layout-content">{children}</div>
       <Footer />
 
       <NavMobile />

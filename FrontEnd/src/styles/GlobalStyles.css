@@ -8,7 +8,10 @@
   --bg-gray: #f5f6fa;
   --white: #ffffff;
   --radius: 16px;
+  --radius-large: 24px; /* Agregada por consistencia */
+  --radius-small: 8px; /* Agregada por consistencia */
   --shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  --border-light: #dfe6e9; /* Agregada por consistencia */
 }
 
 html {
@@ -17,7 +20,9 @@ html {
 
 body,
 #root {
-  height: 100%;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
   padding: 0;
   margin: 0;
 }
@@ -55,6 +60,41 @@ body {
   justify-content: space-between;
   align-items: center;
   border-bottom: 1px solid #eee;
+}
+/* Header mobile: profile pill */
+.header-profile-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--primary);
+  background: rgba(0, 184, 148, 0.08);
+}
+
+.header-profile-avatar {
+  width: 35px;
+  height: 35px;
+  background: #dfe6e9;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.header-profile-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.header-profile-name {
+  color: var(--dark);
+  font-weight: 700;
+}
+
+.layout-content {
+  flex: 1;
 }
 
 .header-mobile h1 {
@@ -200,30 +240,73 @@ body {
   font-weight: 700;
   text-decoration: none;
 }
-
-.btn-sell {
-  background: var(--primary);
-  color: white;
-  padding: 10px 25px;
-  border-radius: 8px;
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: 0 4px 10px rgba(0, 184, 148, 0.3);
-  transition: transform 0.2s;
+/* --- Auth pill (Login / Profile) --- */
+.nav-auth {
+  border-radius: 999px;
+  padding: 8px 14px;
 }
 
-.btn-sell:hover {
-  transform: translateY(-2px);
+/* Login (verde tipo “Vender”) */
+.nav-link.nav-auth--login {
+  background: var(--primary);
+  color: var(--white);
+  box-shadow: 0 4px 10px rgba(0, 184, 148, 0.3);
+}
+
+.nav-link.nav-auth--login:hover,
+.nav-link.nav-auth--login.active {
+  background: var(--primary);
+  color: var(--white);
+}
+
+/* Profile (recuadro verde alrededor de avatar + username) */
+.nav-link.nav-auth--profile {
+  border: 2px solid var(--primary);
+  background: rgba(0, 184, 148, 0.08);
+  color: var(--dark);
+}
+
+.nav-link.nav-auth--profile:hover,
+.nav-link.nav-auth--profile.active {
+  color: var(--dark);
+}
+
+/* Avatar dentro del pill */
+.nav-auth-avatar {
+  width: 35px;
+  height: 35px;
+  background: #dfe6e9;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.nav-auth-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nav-auth-name {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* --- 3. LAYOUT GENERAL Y COMPONENTES --- */
 
 .container {
-  max-width: 1200px;
+  max-width: none;
+  width: 70%; 
   margin: 0 auto;
   padding: 20px;
-  flex-grow: 1;
 }
+
+
 
 /* HERO & FILTROS */
 .hero {
@@ -373,15 +456,6 @@ body {
 }
 
 /* UTILIDADES PARA FORMULARIOS DE AUTENTICACIÓN (LOGIN/REGISTER) */
-.auth-container {
-  margin: 40px auto;
-  padding: 30px;
-  background-color: var(--white);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  text-align: center;
-}
-
 .auth-input {
   width: 100%;
   padding: 12px;
@@ -440,12 +514,6 @@ body {
 
 .detail-gallery {
   height: 350px;
-  /* background: #293f97;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 60px;
-    color: #b2bec3; */
 }
 
 @media (min-width: 1024px) {
@@ -518,7 +586,76 @@ body {
   font-weight: 600;
 }
 
+/* Preview Armario en /profile (últimas 5 prendas) */
+.wardrobe-preview-card {
+  background: var(--white);
+  padding: 20px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  min-width: 0; /* evita que el grid “se encoja raro” en columnas */
+}
+
+.wardrobe-preview-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.wardrobe-preview-header h3 {
+  margin: 0;
+}
+
+/* texto vacío */
+.wardrobe-preview-empty {
+  color: var(--text-gray);
+  margin-top: 10px;
+}
+
+/* grid compacto tipo “tabla” */
+.wardrobe-preview-grid {
+  display: grid;
+  grid-template-columns: 1fr; /* móvil */
+  gap: 16px;
+}
+
+@media (min-width: 640px) {
+  .wardrobe-preview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .wardrobe-preview-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Compacta las cards SOLO en este preview (sin afectar al resto) */
+.wardrobe-preview-grid .card-img {
+  height: 160px;
+}
+
+@media (min-width: 1024px) {
+  .wardrobe-preview-grid .card-img {
+    height: 180px; /* evita el 260px global en desktop */
+  }
+}
+
 /* --- 4. ESTILOS DEL FOOTER SIMPLE --- */
+.app-shell {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-main {
+  flex: 1; /* 👈 esto empuja el footer abajo */
+  display: flex;
+  flex-direction: column;
+}
+
 .app-footer {
   background-color: var(--white);
   color: var(--text-gray);
@@ -830,7 +967,7 @@ body {
 @media (min-width: 1024px) {
   .upload-layout {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1.2fr 0.8fr;
     /* Mitad y mitad */
     gap: 40px;
     align-items: start;
@@ -854,6 +991,55 @@ body {
   cursor: crosshair;
   overflow: hidden;
   box-shadow: var(--shadow);
+}
+.image-area.is-empty {
+  cursor: pointer; /* antes era crosshair siempre */
+}
+
+/* Fondo “bonito” usando tus variables de color (sin depender de la imagen) */
+.image-area.is-empty::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+      circle at 18% 22%,
+      var(--primary) 0%,
+      transparent 55%
+    ),
+    radial-gradient(circle at 82% 10%, var(--secondary) 0%, transparent 55%),
+    radial-gradient(circle at 60% 92%, var(--accent) 0%, transparent 60%);
+  opacity: 0.12;
+  pointer-events: none;
+}
+
+.image-area.has-image {
+  cursor: crosshair;
+}
+
+.image-area-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+  color: var(--text-gray);
+  pointer-events: none; /* importante: el click lo maneja .image-area */
+}
+
+.image-area-placeholder svg {
+  color: var(--primary);
+  opacity: 0.9;
+}
+
+.image-area-placeholder-title {
+  font-weight: 800;
+  color: var(--dark);
+}
+
+.image-area-placeholder-subtitle {
+  font-size: 0.95rem;
 }
 
 /* Puntos sobre la imagen */
@@ -950,469 +1136,6 @@ body {
 
   to {
     opacity: 1;
-  }
-}
-/* --- Admin Users Table (estilo tipo dashboard) --- */
-.admin-users-page {
-  width: 100%;
-}
-
-.admin-users-topbar {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.admin-users-title {
-  margin: 0;
-}
-.admin-users-subtitle {
-  margin: 6px 0 0;
-  color: var(--text-gray);
-  font-size: 13px;
-}
-
-.admin-users-toolbar {
-  background: var(--white);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.admin-users-search {
-  position: relative;
-  flex: 1;
-  min-width: 220px;
-}
-
-.admin-users-search i {
-  position: absolute;
-  left: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--text-gray);
-}
-
-.admin-users-search input {
-  width: 100%;
-  padding: 10px 12px 10px 38px;
-  border-radius: 12px;
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  background: var(--bg-gray);
-  outline: none;
-}
-
-.admin-users-search input:focus {
-  border-color: var(--secondary);
-  background: var(--white);
-}
-
-.admin-users-count {
-  color: var(--text-gray);
-  font-size: 13px;
-  white-space: nowrap;
-}
-
-.admin-users-count span {
-  color: var(--dark);
-  font-weight: 800;
-}
-
-.admin-users-alert {
-  background: rgba(255, 118, 117, 0.12);
-  border: 1px solid rgba(255, 118, 117, 0.25);
-  color: #c0392b;
-  padding: 10px 12px;
-  border-radius: 12px;
-  margin-bottom: 12px;
-  font-size: 14px;
-}
-
-.admin-users-empty {
-  background: var(--white);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: 16px;
-  color: var(--text-gray);
-}
-
-.admin-users-tableWrap {
-  background: var(--white);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  overflow: auto;
-}
-
-.admin-users-table {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  min-width: 760px;
-}
-
-.admin-users-table thead th {
-  position: sticky;
-  top: 0;
-  background: var(--white);
-  z-index: 1;
-  text-align: left;
-  font-size: 12px;
-  color: var(--text-gray);
-  letter-spacing: 0.3px;
-  padding: 12px 14px;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-}
-
-.admin-users-table tbody td {
-  padding: 12px 14px;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-  vertical-align: middle;
-}
-
-.admin-users-table tbody tr:hover {
-  background: rgba(0, 0, 0, 0.02);
-}
-
-.admin-users-avatar,
-.admin-users-avatarFallback {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  object-fit: cover;
-  background: rgba(0, 0, 0, 0.06);
-  font-weight: 800;
-}
-
-.admin-users-nameCell {
-  min-width: 180px;
-}
-.admin-users-name {
-  font-weight: 800;
-  color: var(--dark);
-}
-.admin-users-id {
-  font-size: 12px;
-  color: var(--text-gray);
-  margin-top: 4px;
-}
-
-.admin-users-email {
-  color: var(--dark);
-  max-width: 340px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Badge rol: reutiliza tu look */
-.role-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 6px 10px;
-  border-radius: 999px;
-  font-weight: 800;
-  font-size: 12px;
-  background: rgba(0, 0, 0, 0.04);
-  border: 1px solid rgba(0, 0, 0, 0.08);
-}
-
-.role-badge.admin {
-  border-color: rgba(253, 121, 168, 0.35);
-  background: rgba(253, 121, 168, 0.12);
-}
-
-.role-badge.user {
-  border-color: rgba(0, 184, 148, 0.35);
-  background: rgba(0, 184, 148, 0.12);
-}
-
-/* Acciones: icon buttons usando tus botones existentes */
-.admin-users-actions {
-  display: flex;
-  gap: 8px;
-  justify-content: flex-end;
-}
-
-.admin-users-actions .btn-secondary,
-.admin-users-actions .btn-confirm {
-  width: 38px;
-  height: 38px;
-  padding: 0;
-  border-radius: 12px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.admin-users-modalHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 8px;
-}
-
-.admin-users-modalSub {
-  color: var(--text-gray);
-  font-size: 13px;
-  margin-bottom: 12px;
-}
-
-.admin-users-grid {
-  display: grid;
-  gap: 10px;
-}
-
-@media (min-width: 768px) {
-  .admin-users-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-  .admin-users-full {
-    grid-column: 1 / -1;
-  }
-}
-/* --- Admin Users Table (dashboard) --- */
-.admin-users-page {
-  width: 100%;
-}
-
-.admin-users-topbar {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.admin-users-title {
-  margin: 0;
-}
-.admin-users-subtitle {
-  margin: 6px 0 0;
-  color: var(--text-gray);
-  font-size: 13px;
-}
-
-.admin-users-toolbar {
-  background: var(--white);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.admin-users-search {
-  position: relative;
-  flex: 1;
-  min-width: 220px;
-}
-
-.admin-users-search i {
-  position: absolute;
-  left: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--text-gray);
-}
-
-.admin-users-search input {
-  width: 100%;
-  padding: 10px 12px 10px 38px;
-  border-radius: 12px;
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  background: var(--bg-gray);
-  outline: none;
-}
-
-.admin-users-search input:focus {
-  border-color: var(--secondary);
-  background: var(--white);
-}
-
-.admin-users-count {
-  color: var(--text-gray);
-  font-size: 13px;
-  white-space: nowrap;
-}
-
-.admin-users-count span {
-  color: var(--dark);
-  font-weight: 800;
-}
-
-.admin-users-alert {
-  background: rgba(255, 118, 117, 0.12);
-  border: 1px solid rgba(255, 118, 117, 0.25);
-  color: #c0392b;
-  padding: 10px 12px;
-  border-radius: 12px;
-  margin-bottom: 12px;
-  font-size: 14px;
-}
-
-.admin-users-empty {
-  background: var(--white);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: 16px;
-  color: var(--text-gray);
-}
-
-.admin-users-tableWrap {
-  background: var(--white);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  overflow: auto;
-}
-
-.admin-users-table {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  min-width: 780px;
-}
-
-.admin-users-table thead th {
-  position: sticky;
-  top: 0;
-  background: var(--white);
-  z-index: 1;
-  text-align: left;
-  font-size: 12px;
-  color: var(--text-gray);
-  letter-spacing: 0.3px;
-  padding: 12px 14px;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-}
-
-.admin-users-table tbody td {
-  padding: 12px 14px;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-  vertical-align: middle;
-}
-
-.admin-users-table tbody tr:hover {
-  background: rgba(0, 0, 0, 0.02);
-}
-
-.admin-users-avatar,
-.admin-users-avatarFallback {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  object-fit: cover;
-  background: rgba(0, 0, 0, 0.06);
-  font-weight: 800;
-}
-
-.admin-users-nameCell {
-  min-width: 180px;
-}
-.admin-users-name {
-  font-weight: 800;
-  color: var(--dark);
-}
-.admin-users-id {
-  font-size: 12px;
-  color: var(--text-gray);
-  margin-top: 4px;
-}
-
-.admin-users-email {
-  color: var(--dark);
-  max-width: 340px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Badge rol */
-.role-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 6px 10px;
-  border-radius: 999px;
-  font-weight: 800;
-  font-size: 12px;
-  background: rgba(0, 0, 0, 0.04);
-  border: 1px solid rgba(0, 0, 0, 0.08);
-}
-
-.role-badge.admin {
-  border-color: rgba(253, 121, 168, 0.35);
-  background: rgba(253, 121, 168, 0.12);
-}
-
-.role-badge.user {
-  border-color: rgba(0, 184, 148, 0.35);
-  background: rgba(0, 184, 148, 0.12);
-}
-
-/* Acciones (icon buttons con tus botones existentes) */
-.admin-users-actions {
-  display: flex;
-  gap: 8px;
-  justify-content: flex-end;
-}
-
-.admin-users-actions .btn-secondary,
-.admin-users-actions .btn-confirm {
-  width: 38px;
-  height: 38px;
-  padding: 0;
-  border-radius: 12px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* Modal: mejor reparto */
-.admin-users-modal {
-  width: min(760px, 92vw);
-}
-
-.admin-users-modalHeader {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 6px;
-}
-
-.admin-users-modalSub {
-  color: var(--text-gray);
-  font-size: 13px;
-  margin-top: 6px;
-}
-
-.admin-users-grid {
-  display: grid;
-  gap: 14px;
-}
-
-@media (min-width: 768px) {
-  .admin-users-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-  .admin-users-full {
-    grid-column: 1 / -1;
   }
 }
 
@@ -1617,7 +1340,7 @@ body {
   background: rgba(0, 184, 148, 0.12);
 }
 
-/* Actions */
+/* Acciones (icon buttons con tus botones existentes) */
 .admin-users-actions {
   display: flex;
   gap: 8px;
@@ -1635,192 +1358,28 @@ body {
   justify-content: center;
 }
 
-/* Hover animations for edit/delete */
-.admin-action-btn {
-  transition: transform 0.12s, box-shadow 0.12s, filter 0.12s;
-}
-
-.admin-action-btn:hover {
-  transform: translateY(-1px) scale(1.03);
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
-  filter: brightness(1.02);
-}
-
-.admin-action-btn:active {
-  transform: translateY(0) scale(1);
-  box-shadow: none;
-}
-
-.admin-action-edit:hover {
-  box-shadow: 0 10px 22px rgba(108, 92, 231, 0.18);
-}
-
-.admin-action-delete:hover {
-  box-shadow: 0 10px 22px rgba(255, 118, 117, 0.18);
-}
-
-/* Modal overlay effect */
-.admin-users-modalOverlay {
-  backdrop-filter: blur(6px);
-}
-
-/* Modal container + animation */
+/* Modal: mejor reparto */
 .admin-users-modal {
   width: min(760px, 92vw);
-  border-radius: calc(var(--radius) + 6px);
-  overflow: hidden;
-  border: 1px solid rgba(0, 0, 0, 0.08);
 }
 
-.admin-users-modalEnter {
-  animation: adminModalIn 180ms ease-out;
-}
-
-@keyframes adminModalIn {
-  from {
-    transform: translateY(10px) scale(0.99);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0) scale(1);
-    opacity: 1;
-  }
-}
-
-/* Modal top area */
-.admin-users-modalTop {
+.admin-users-modalHeader {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 14px;
-  padding: 16px 16px 14px;
-  background: linear-gradient(
-    135deg,
-    rgba(108, 92, 231, 0.14),
-    rgba(0, 184, 148, 0.1)
-  );
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-}
-
-.admin-users-modalTitle {
-  display: flex;
   gap: 12px;
-  align-items: flex-start;
+  margin-bottom: 6px;
 }
 
-.admin-users-modalTitle h3 {
-  margin: 0;
-}
-
-.admin-users-modalTitle p {
-  margin: 6px 0 0;
+.admin-users-modalSub {
   color: var(--text-gray);
   font-size: 13px;
-  line-height: 1.35;
+  margin-top: 6px;
 }
 
-.admin-users-modalIcon {
-  width: 42px;
-  height: 42px;
-  border-radius: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(108, 92, 231, 0.16);
-  border: 1px solid rgba(108, 92, 231, 0.25);
-  color: var(--secondary);
-  flex: 0 0 auto;
-}
-
-.admin-users-closeBtn {
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border-radius: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* User summary inside modal */
-.admin-users-modalUser {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  padding: 14px 16px 0;
-}
-
-.admin-users-modalAvatar,
-.admin-users-modalAvatarFallback {
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  object-fit: cover;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 900;
-  letter-spacing: 0.5px;
-  flex: 0 0 auto;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.1);
-}
-
-.admin-users-modalAvatarFallback {
-  color: white;
-  background: linear-gradient(135deg, var(--secondary), var(--primary));
-}
-
-.admin-users-modalUserInfo {
-  min-width: 0;
-}
-
-.admin-users-modalUserName {
-  font-weight: 900;
-  color: var(--dark);
-  font-size: 14px;
-  line-height: 1.2;
-}
-
-.admin-users-modalUserEmail {
-  margin-top: 4px;
-  color: var(--text-gray);
-  font-size: 13px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.admin-users-modalUserMeta {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 10px;
-}
-
-.admin-users-miniPill {
-  font-size: 12px;
-  font-weight: 900;
-  padding: 6px 10px;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.04);
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  color: var(--dark);
-}
-
-.admin-users-divider {
-  height: 1px;
-  background: rgba(0, 0, 0, 0.06);
-  margin: 14px 16px;
-}
-
-/* Form grid */
 .admin-users-grid {
   display: grid;
   gap: 14px;
-}
-
-.admin-users-gridPretty {
-  padding: 0 16px 8px;
 }
 
 @media (min-width: 768px) {
@@ -1830,66 +1389,4 @@ body {
   .admin-users-full {
     grid-column: 1 / -1;
   }
-}
-
-.admin-users-field label {
-  display: block;
-  font-weight: 800;
-  font-size: 13px;
-  margin-bottom: 7px;
-  color: var(--dark);
-}
-
-.admin-users-field input,
-.admin-users-field select {
-  width: 100%;
-  padding: 12px 12px;
-  border-radius: 12px;
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  background: var(--bg-gray);
-  outline: none;
-  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s,
-    transform 0.05s;
-}
-
-.admin-users-field input:focus,
-.admin-users-field select:focus {
-  border-color: var(--secondary);
-  background: var(--white);
-  box-shadow: 0 0 0 4px rgba(108, 92, 231, 0.1);
-}
-
-.admin-users-helper {
-  margin-top: 6px;
-  font-size: 12px;
-  color: var(--text-gray);
-}
-
-/* Modal actions */
-.admin-users-modalActions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  padding: 14px 16px 16px;
-}
-
-.admin-users-btnSoft,
-.admin-users-btnGlow {
-  transition: transform 0.12s, box-shadow 0.12s, filter 0.12s;
-}
-
-.admin-users-btnGlow {
-  box-shadow: 0 10px 22px rgba(108, 92, 231, 0.18);
-}
-
-.admin-users-btnSoft:hover,
-.admin-users-btnGlow:hover {
-  transform: translateY(-1px);
-  filter: brightness(1.02);
-}
-
-.admin-users-btnSoft:active,
-.admin-users-btnGlow:active {
-  transform: translateY(0);
-  box-shadow: none;
 }

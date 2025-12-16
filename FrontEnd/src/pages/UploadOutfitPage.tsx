@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { GarmentService } from "../services/garmentService";
@@ -26,6 +26,7 @@ const UploadOutfitPage: React.FC = () => {
   const [outfitName, setOutfitName] = useState("");
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string>("");
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [tags, setTags] = useState<Tag[]>([]);
   const [tempTag, setTempTag] = useState<Omit<Tag, "id"> | null>(null);
@@ -85,10 +86,13 @@ const UploadOutfitPage: React.FC = () => {
 
   const handleImageClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (tempTag) return;
+
+    // ✅ Si no hay foto aún, abre el selector (sin alert, sin romper layout)
     if (!photoPreviewUrl) {
-      alert("Primero sube una foto del outfit.");
+      fileInputRef.current?.click();
       return;
     }
+
     if (tags.length >= 10) return;
 
     const rect = e.currentTarget.getBoundingClientRect();
@@ -169,33 +173,8 @@ const UploadOutfitPage: React.FC = () => {
       </div>
 
       <div className="upload-layout">
-        {!photoPreviewUrl && (
-          <div
-            style={{
-              color: "var(--text-gray)",
-              opacity: 0.7,
-              pointerEvents: "none",
-            }}
-          >
-            <svg
-              width="84"
-              height="84"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3l2-3h8l2 3h3a2 2 0 0 1 2 2z" />
-              <circle cx="12" cy="13" r="4" />
-            </svg>
-          </div>
-        )}
-
         <div
-          className="image-area"
+          className={`image-area ${photoPreviewUrl ? "has-image" : "is-empty"}`}
           onClick={handleImageClick}
           style={
             photoPreviewUrl
@@ -205,6 +184,32 @@ const UploadOutfitPage: React.FC = () => {
               : undefined
           }
         >
+          {!photoPreviewUrl && (
+            <div className="image-area-placeholder">
+              <svg
+                width="84"
+                height="84"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3l2-3h8l2 3h3a2 2 0 0 1 2 2z" />
+                <circle cx="12" cy="13" r="4" />
+              </svg>
+
+              <div className="image-area-placeholder-title">
+                Sube una foto del outfit
+              </div>
+              <div className="image-area-placeholder-subtitle">
+                Luego haz clic en la imagen para añadir tags
+              </div>
+            </div>
+          )}
+
           {tags.map((t) => {
             const g = wardrobeById.get(Number(t.garmentId));
             return (
@@ -286,6 +291,7 @@ const UploadOutfitPage: React.FC = () => {
             <div className="fade-in" style={{ width: "100%" }}>
               <h3>Foto del outfit</h3>
               <input
+                ref={fileInputRef}
                 type="file"
                 accept="image/*"
                 className="auth-input"

@@ -12,7 +12,7 @@ import type { Type } from "../models/type/type.model";
 // ✅ CAMBIO 1: Aumentado a 15 para llenar mejor pantallas grandes
 const ITEMS_PER_PAGE = 15;
 
-// const NAVBAR_HEIGHT = "80px"; 
+const NAVBAR_HEIGHT = "80px"; 
 
 const Home: React.FC = () => {
   const [activeFilter, setActiveFilter] = useState<Type | null>(null);
@@ -113,7 +113,7 @@ const Home: React.FC = () => {
         </div>
 
         {/* Barra de Filtros (He reasegurado los estilos Sticky aquí) */}
-        <div className="filters-bar" >
+        <div className="filters-bar">
           {filters.map((filter) => (
             <FilterChip
               key={filter.id}

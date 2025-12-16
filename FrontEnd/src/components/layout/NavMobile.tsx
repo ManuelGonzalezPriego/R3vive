@@ -28,31 +28,28 @@ const NavMobile: React.FC = () => {
         <i className="fas fa-home"></i> <span>Inicio</span>
       </NavLink>
 
-      <NavLink
-        to="/posts"
-        className={`nav-item ${isActive("/posts") ? "active" : ""}`}
-      >
-        <i className="fas fa-layer-group"></i> <span>Posts</span>
-      </NavLink>
+      {!isLoading && isAuthenticated ? (
+        <>
+          <NavLink
+            to="/posts"
+            className={`nav-item ${isActive("/posts") ? "active" : ""}`}
+          >
+            <i className="fas fa-layer-group"></i> <span>Posts</span>
+          </NavLink>
 
-      <NavLink to="/add-new-outfit" className="nav-add-mobile">
-        <img
-          src={PlusSVG}
-          alt="Subir Outfit"
-          style={{ width: "100%", height: "100%", filter: "invert(1)" }}
-        />
-      </NavLink>
+          <NavLink to="/add-new-outfit" className="nav-add-mobile">
+            <img
+              src={PlusSVG}
+              alt="Subir Outfit"
+              style={{ width: "100%", height: "100%", filter: "invert(1)" }}
+            />
+          </NavLink>
 
-      {/* ✅ Favoritos eliminado */}
-
-      <NavLink
-        to="/profile"
-        end
-        className={`nav-item ${isActive("/profile") ? "active" : ""}`}
-      >
-        {/* ✅ Solo cambiamos el contenido del botón de perfil */}
-        {!isLoading && isAuthenticated ? (
-          <>
+          <NavLink
+            to="/profile"
+            end
+            className={`nav-item ${isActive("/profile") ? "active" : ""}`}
+          >
             <img
               src={avatarSrc}
               alt="Avatar"
@@ -65,13 +62,16 @@ const NavMobile: React.FC = () => {
               }}
             />
             <span>{displayName}</span>
-          </>
-        ) : (
-          <>
-            <i className="far fa-user"></i> <span>Perfil</span>
-          </>
-        )}
-      </NavLink>
+          </NavLink>
+        </>
+      ) : (
+        <NavLink
+          to="/login"
+          className={`nav-item ${isActive("/login") ? "active" : ""}`}
+        >
+          <i className="fas fa-sign-in-alt"></i> <span>Login</span>
+        </NavLink>
+      )}
     </div>
   );
 };
