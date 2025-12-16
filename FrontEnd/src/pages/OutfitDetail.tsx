@@ -4,6 +4,8 @@ import { GarmentService } from "../services/garmentService";
 import { UserService } from "../services/userService";
 import type { Garment } from "../models/garment/garment.model";
 import type { UserContextDTO } from "../models/user/user.model";
+import type { Type } from "../models/type/type.model";
+import { TypeService } from "../services/typeService";
 
 const OutfitDetail: React.FC = () => {
   const navigate = useNavigate();
@@ -12,8 +14,9 @@ const OutfitDetail: React.FC = () => {
   const [item, setItem] = useState<Garment>();
   const [seller, setSeller] = useState<UserContextDTO>();
   const [loading, setLoading] = useState<boolean>(true);
+  const [types, setTypes] = useState<Type[]>([]);
 
-  // NUEVO: Estado para controlar el "colorinchi" al pasar el ratón
+  // Estado para controlar el "colorinchi" al pasar el ratón
   const [isHoveringExchange, setIsHoveringExchange] = useState(false);
 
   useEffect(() => {
@@ -36,10 +39,19 @@ const OutfitDetail: React.FC = () => {
       } finally {
         setLoading(false);
       }
+
+      if (item?.types && item.types.length > 0) {
+        // Nota: Idealmente usarías un mapa aquí como vimos antes, 
+        // pero como es una vista de detalle única, el Promise.all es aceptable.
+        const fetchedTypes = await Promise.all(
+          item.types.map((element) => TypeService.getOneById(element))
+        );
+        setTypes(fetchedTypes);
+      }
     };
 
     fetchData();
-  }, [id]);
+  }, [item, id]);
 
   if (loading)
     return (
@@ -70,12 +82,9 @@ const OutfitDetail: React.FC = () => {
 
   const hasPrice = item.price !== null && item.price > 0;
   const displayPrice = hasPrice
-    ? `${item.price.toFixed(2)} €`
+    ? `${item.price!.toFixed(2)} €`
     : "Solo Intercambio";
   const isPurchasable = hasPrice && item.available;
-
-  // NUEVO: Comprobamos si la prenda pertenece a un outfit
-  // Asumo que tu modelo Garment tiene un campo 'outfitId'
   const hasParentOutfit = item.outfitId && item.outfitId > 0;
 
   return (
@@ -101,7 +110,7 @@ const OutfitDetail: React.FC = () => {
             }")`,
             backgroundSize: "cover",
             backgroundPosition: "center",
-            backgroundColor: "#f1f2f6", // Color de fondo por si falla la imagen
+            backgroundColor: "#f1f2f6",
             display: "block",
           }}
         ></div>
@@ -139,7 +148,6 @@ const OutfitDetail: React.FC = () => {
             {item.name}
           </h1>
 
-          {/* NUEVO: Enlace al Outfit si existe */}
           {hasParentOutfit && (
             <div
               onClick={() => navigate(`/outfit/${item.outfitId}`)}
@@ -147,7 +155,7 @@ const OutfitDetail: React.FC = () => {
                 display: "inline-block",
                 marginTop: "5px",
                 padding: "5px 10px",
-                backgroundColor: "#ffeaa7", // Un amarillo suave
+                backgroundColor: "#ffeaa7",
                 color: "#d35400",
                 borderRadius: "15px",
                 fontSize: "12px",
@@ -171,11 +179,11 @@ const OutfitDetail: React.FC = () => {
             {displayPrice}
           </div>
 
+          {/* GRUPO DE BOTONES */}
           <div
             className="btn-action-group"
-            style={{ display: "flex", gap: "10px" }}
+            style={{ display: "flex", gap: "10px", marginBottom: "20px" }}
           >
-            {/* BOTÓN INTERCAMBIO CON COLORINCHI */}
             <button
               className="btn-full btn-outline"
               style={{
@@ -185,8 +193,8 @@ const OutfitDetail: React.FC = () => {
                 color: isHoveringExchange ? "white" : "#6c5ce7",
                 borderColor: "#6c5ce7",
               }}
-              onMouseEnter={() => setIsHoveringExchange(true)} // Ratón entra
-              onMouseLeave={() => setIsHoveringExchange(false)} // Ratón sale
+              onMouseEnter={() => setIsHoveringExchange(true)}
+              onMouseLeave={() => setIsHoveringExchange(false)}
               onClick={() => console.log("Solicitar Intercambio")}
             >
               <i
@@ -195,7 +203,6 @@ const OutfitDetail: React.FC = () => {
                 }`}
               ></i>{" "}
               Intercambiar
-              {/* Truco extra: el icono gira si pasas el ratón */}
             </button>
 
             {isPurchasable && (
@@ -208,6 +215,36 @@ const OutfitDetail: React.FC = () => {
               </button>
             )}
           </div>
+
+          {types.length > 0 && (
+            <div style={{ paddingTop: "15px", borderTop: "1px solid #f0f0f0" }}>
+              <p style={{ fontSize: "0.85rem", color: "#aaa", marginBottom: "8px" }}>
+                Etiquetas:
+              </p>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                {types.map((type, index) => (
+                  <span
+                    key={index}
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "5px",
+                      border: "1px solid #6c5ce7", 
+                      color: "#6c5ce7",
+                      backgroundColor: "rgba(108, 92, 231, 0.05)",
+                      padding: "6px 14px",
+                      borderRadius: "20px",
+                      fontSize: "0.85rem",
+                      fontWeight: "500",
+                    }}
+                  >
+                    <i className="fas fa-tag" style={{ fontSize: "0.7rem" }}></i>
+                    {type.type}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

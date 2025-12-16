@@ -9,7 +9,7 @@ const api = axios.create({
 
 postToken(api);
 
-export const TypeService = {
+export const LikeService = {
     getNumberLikes: async (id: number) => {
         const response = await api.get<number>(`/count/${id}`);
         return response.data;

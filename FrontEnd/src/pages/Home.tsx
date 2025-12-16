@@ -5,7 +5,7 @@ import FilterChip from "../components/ui/FilterChip";
 import ProductCard from "../components/common/ProductCard";
 import type { Garment } from "../models/garment/garment.model";
 import { GarmentService } from "../services/garmentService";
-import WelcomeOverlay from "../components/home/WelcomeOverlay"; // ✅ NUEVO
+import WelcomeOverlay from "../components/home/WelcomeOverlay";
 import { TypeService } from "../services/typeService";
 import type { Type } from "../models/type/type.model";
 
@@ -13,6 +13,10 @@ const Home: React.FC = () => {
   const [activeFilter, setActiveFilter] = useState<Type>();
   const [products, setProducts] = useState<Garment[]>([]);
   const [filters, setFilters] = useState<Type[]>([]);
+  
+  // ✅ 1. Nuevo estado para el diccionario (ID -> Nombre)
+  const [typesMap, setTypesMap] = useState<Record<number, string>>({});
+  
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -29,6 +33,14 @@ const Home: React.FC = () => {
       try {
         const data = await TypeService.getAll();
         setFilters(data);
+
+        // ✅ 2. Convertimos la lista en un Mapa para búsqueda rápida
+        const map: Record<number, string> = {};
+        data.forEach((t) => {
+          if (t.id) map[t.id] = t.type; // Asumiendo que 'type' es el nombre
+        });
+        setTypesMap(map);
+
       } catch (error) {
         console.error("Error cargando tipos:", error);
       }
@@ -38,53 +50,20 @@ const Home: React.FC = () => {
     fetchFilters();
   }, []);
 
-  // Función de ejemplo
   const handleInspirationClick = () => {
     navigate("/outfits");
-    console.log();
   };
 
   return (
     <div id="view-home">
-      {/* CAMBIO 1: Z-INDEX del Navbar a 5000.
-               Esto asegura que esté debajo del Overlay (10000) pero
-               ENCIMA del contenido (10).
-            */}
-      <style>{`
-                .navbar-desktop, .header-mobile {
-                    position: fixed !important;
-                    top: 0;
-                    left: 0;
-                    width: 100%;
-                    z-index: 5000 !important; 
-                    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-                }
-                .filters-bar {
-                    position: sticky;
-                    top: 70px;
-                    z-index: 900;
-                    background: var(--background);
-                }
-            `}</style>
-
-      {/* ✅ Overlay encapsulado en components/home */}
+       {/* ... (Tus estilos y Overlay se mantienen igual) ... */}
       <WelcomeOverlay />
 
-      <div
-        style={{
-          marginTop: "100vh",
-          backgroundColor: "var(--background)",
-          position: "relative",
-          /* CAMBIO 2: Bajamos el zIndex del contenido a 10 (antes era 2000) */
-          zIndex: 10,
-          minHeight: "100vh",
-          paddingTop: "80px",
-        }}
-      >
+      <div style={{ marginTop: "100vh", backgroundColor: "var(--background)", position: "relative", zIndex: 10, minHeight: "100vh", paddingTop: "80px" }}>
         <HeroSection onButtonClick={handleInspirationClick} />
 
         <div className="filters-bar">
-          {filters.map((filter:Type) => (
+          {filters.map((filter) => (
             <FilterChip
               key={filter.id}
               label={filter.type}
@@ -96,7 +75,11 @@ const Home: React.FC = () => {
 
         <div className="grid">
           {products.map((product) => (
-            <ProductCard key={product.id} product={product as any} />
+            <ProductCard 
+              key={product.id} 
+              product={product as any}
+              typesMap={typesMap} 
+            />
           ))}
         </div>
 

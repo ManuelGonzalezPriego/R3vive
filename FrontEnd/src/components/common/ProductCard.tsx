@@ -1,14 +1,14 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import type { Garment } from "../../models/garment/garment.model";
+// Ya no necesitas importar TypeService aquí
 
 type CardEntity = Partial<Garment> & {
-  // compat con outfits / objetos guardados en localStorage / backend
   id?: number | string;
   image?: string;
   imageUrls?: string[];
   garmentIds?: number[];
-  tags?: any[];
+  types?: number[]; // IDs de los tipos
   name?: string;
   size?: string;
   price?: number | null;
@@ -17,28 +17,24 @@ type CardEntity = Partial<Garment> & {
 
 interface ProductCardProps {
   product: CardEntity;
-  hideFavorite?: boolean; // se mantiene por compatibilidad, pero aquí NO se usa
+  hideFavorite?: boolean;
+  // ✅ 1. Recibimos el mapa como prop
+  typesMap?: Record<number, string>;
 }
 
 const resolveImageUrl = (product: CardEntity): string | null => {
   const raw = product?.imageUrls?.[0] ?? product?.image ?? null;
   if (!raw) return null;
-
   if (raw.startsWith("data:") || raw.startsWith("http")) return raw;
   return `http://localhost:8080${raw}`;
 };
 
-const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
+const ProductCard: React.FC<ProductCardProps> = ({ product, typesMap }) => {
   const img = resolveImageUrl(product);
   const hasPrice = typeof product.price === "number" && product.price > 0;
-  const displayPrice = hasPrice
-    ? `${product.price!.toFixed(2)} €`
-    : "Intercambio";
+  const displayPrice = hasPrice ? `${product.price!.toFixed(2)} €` : "Intercambio";
 
-  // ✅ Outfit del backend: siempre trae garmentIds
   const isOutfit = Array.isArray((product as any).garmentIds);
-
-  // ✅ Prendas -> /item/:id ; Outfits -> Perfil / Mis Outfits (detalle)
   const path = product?.id
     ? isOutfit
       ? `/profile/saved?outfitId=${product.id}`
@@ -56,10 +52,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         style={
           img
             ? { background: `url("${img}") no-repeat center / cover` }
-            : {
-                background:
-                  'url("/images/default_placeholder.png") center / cover, #f0f0f0',
-              }
+            : { background: 'url("/images/default_placeholder.png") center / cover, #f0f0f0' }
         }
       />
 
@@ -67,6 +60,15 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
         <div className="card-price" style={{ color: "var(--primary)" }}>
           {displayPrice}
         </div>
+
+        <div style={{ fontSize: "0.8rem", color: "#666", display: "flex", flexWrap: "wrap", gap: "4px" }}>
+          {product.types?.map((id) => (
+            <span key={id} style={{ backgroundColor: "#f0f0f0", padding: "2px 6px", borderRadius: "4px" }}>
+              {typesMap ? typesMap[id] : "..."}
+            </span>
+          ))}
+        </div>
+        
         <div className="card-meta">
           <span>{product?.name ?? ""}</span>
           <span>{product?.size ?? ""}</span>
