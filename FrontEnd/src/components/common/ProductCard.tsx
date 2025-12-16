@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import type { Garment } from "../../models/garment/garment.model";
 
 type CardEntity = Partial<Garment> & {
-  // compat con outfits / objetos guardados en localStorage
+  // compat con outfits / objetos guardados en localStorage / backend
   id?: number | string;
   image?: string;
   imageUrls?: string[];
@@ -25,7 +25,7 @@ const resolveImageUrl = (product: CardEntity): string | null => {
   if (!raw) return null;
 
   if (raw.startsWith("data:") || raw.startsWith("http")) return raw;
-  return `http://127.0.0.1:8080${raw}`;
+  return `http://localhost:8080${raw}`;
 };
 
 const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
@@ -36,12 +36,10 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
     ? `${product.price!.toFixed(2)} €`
     : "Intercambio";
 
-  // 👇 Outfit si viene con tags o garmentIds (tu caso: localStorage userOutfits)
-  const isOutfit =
-    Array.isArray((product as any).tags) ||
-    Array.isArray((product as any).garmentIds);
+  // ✅ Outfit del backend: siempre trae garmentIds
+  const isOutfit = Array.isArray((product as any).garmentIds);
 
-  // 👇 Prendas -> /item/:id ; Outfits -> Perfil / Mis Outfits, con outfitId seleccionado
+  // ✅ Prendas -> /item/:id ; Outfits -> Perfil / Mis Outfits (detalle)
   const path = product?.id
     ? isOutfit
       ? `/profile/saved?outfitId=${product.id}`

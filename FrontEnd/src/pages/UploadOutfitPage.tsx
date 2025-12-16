@@ -169,15 +169,38 @@ const UploadOutfitPage: React.FC = () => {
       </div>
 
       <div className="upload-layout">
+        {!photoPreviewUrl && (
+          <div
+            style={{
+              color: "var(--text-gray)",
+              opacity: 0.7,
+              pointerEvents: "none",
+            }}
+          >
+            <svg
+              width="84"
+              height="84"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3l2-3h8l2 3h3a2 2 0 0 1 2 2z" />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
+          </div>
+        )}
+
         <div
           className="image-area"
           onClick={handleImageClick}
           style={
             photoPreviewUrl
               ? {
-                  backgroundImage: `url(${photoPreviewUrl})`,
-                  backgroundSize: "cover",
-                  backgroundPosition: "center",
+                  background: `url(${photoPreviewUrl}) center / cover no-repeat`,
                 }
               : undefined
           }

@@ -842,7 +842,12 @@ body {
   width: 100%;
   height: 500px;
   /* Altura fija para el placeholder */
-  background-color: #ffaa5e;
+  background-color: var(--bg-gray);
+  border: 2px dashed #ddd;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
   /* Placeholder Naranja */
   border-radius: var(--radius);
   position: relative;
