@@ -51,6 +51,10 @@ public class UserService {
         return this.mapperUser.toDTO(this.repository.findByUsername(name).orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,"User not found")));
     }
 
+    public User getUserByMe(String name){
+        return this.repository.findByUsername(name).orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,"User not found"));
+    }
+
     public User getUserByEmail(String email){
         return this.repository.findByEmail(email).orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,"User not found"));
     }
