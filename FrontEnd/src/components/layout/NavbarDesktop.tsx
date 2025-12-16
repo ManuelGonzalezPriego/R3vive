@@ -72,11 +72,12 @@ const NavbarDesktop: React.FC<NavbarDesktopProps> = ({ setSearchTerm }) => {
           <i className="fas fa-home"></i> Inicio
         </NavLink>
 
-        {/* ✅ Si NO está logueado, NO mostramos nada más (solo Home + Login) */}
+        {/* Si NO está logueado, NO mostramos nada más (solo Home + Login) */}
         {!isLoading && isAuthenticated && (
           <>
             <NavLink
-              to="/outfits"
+              // el botón de Outfits del header ahora abre la pantalla de creación
+              to="/add-new-outfit"
               className={({ isActive }) =>
                 `nav-link ${isActive ? "active" : ""}`
               }

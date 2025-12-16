@@ -27,6 +27,7 @@ public class AuthController {
     @GetMapping("/me")
     public ResponseEntity<UserContextDTO> me(Authentication authentication) {
         return ResponseEntity.ok(this.mapperUserContext.toDTO(userService.getUserByMe(authentication.getName())));
+
     }
 
     @PostMapping("/login")

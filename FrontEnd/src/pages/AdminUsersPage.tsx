@@ -439,14 +439,6 @@ const AdminUsersPage: React.FC = () => {
 
               <div className="admin-users-modalActions">
                 <button
-                  className="btn-cancel admin-users-btnSoft"
-                  type="button"
-                  onClick={closeEdit}
-                  disabled={saving}
-                >
-                  Cancelar
-                </button>
-                <button
                   className="btn-primary admin-users-btnGlow"
                   type="submit"
                   disabled={saving}

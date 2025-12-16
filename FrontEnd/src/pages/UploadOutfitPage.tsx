@@ -1,153 +1,223 @@
-import React, { useState } from "react";
-import { useAuth } from "../context/AuthContext";
+import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { GarmentService } from "../services/garmentService";
+import { OutfitService } from "../services/outfitService";
 
-// Interfaz para definir la estructura de una etiqueta (prenda)
 interface Tag {
   id: number;
   x: number;
   y: number;
-  garment: string;
-  brand: string;
-  size: string;
-  price: string;
-  condition: string;
+  garmentId: number;
 }
 
+const belongsToMe = (g: any, userId: number) => {
+  const uid = g?.userId ?? g?.user?.id ?? g?.ownerId;
+  return uid != null && Number(uid) === Number(userId);
+};
+
 const UploadOutfitPage: React.FC = () => {
-  const { isAuthenticated, id } = useAuth(); // ✅ AÑADIDO id
   const navigate = useNavigate();
-  // Idealmente esto debería verificar el rol, pero lo dejamos pasar por ahora
-  const isUserAllowed = isAuthenticated || true;
+  const { id } = useAuth();
+
+  const [wardrobe, setWardrobe] = useState<any[]>([]);
+  const [loadingWardrobe, setLoadingWardrobe] = useState(true);
+
+  const [outfitName, setOutfitName] = useState("");
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string>("");
 
   const [tags, setTags] = useState<Tag[]>([]);
-  const [tempTag, setTempTag] = useState<Partial<Tag> | null>(null);
+  const [tempTag, setTempTag] = useState<Omit<Tag, "id"> | null>(null);
 
-  // Maneja el clic en la imagen para iniciar una nueva etiqueta
+  // Cargar armario (API + localStorage), filtrado por usuario
+  useEffect(() => {
+    const load = async () => {
+      if (!id) {
+        setWardrobe([]);
+        setLoadingWardrobe(false);
+        return;
+      }
+
+      setLoadingWardrobe(true);
+
+      const local = JSON.parse(
+        localStorage.getItem("userWardrobe") || "[]"
+      ) as any[];
+      let api: any[] = [];
+      try {
+        api = await GarmentService.getAll();
+      } catch {
+        api = [];
+      }
+
+      const merged = [
+        ...api.filter((g) => belongsToMe(g, id)),
+        ...local.filter((g) => belongsToMe(g, id)),
+      ];
+
+      const map = new Map<string, any>();
+      merged.forEach((g) => map.set(String(g.id), g));
+      setWardrobe(Array.from(map.values()));
+
+      setLoadingWardrobe(false);
+    };
+
+    load();
+  }, [id]);
+
+  // Preview de imagen
+  useEffect(() => {
+    if (!photoFile) {
+      setPhotoPreviewUrl("");
+      return;
+    }
+    const url = URL.createObjectURL(photoFile);
+    setPhotoPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [photoFile]);
+
+  const wardrobeById = useMemo(() => {
+    const map = new Map<number, any>();
+    wardrobe.forEach((g) => map.set(Number(g.id), g));
+    return map;
+  }, [wardrobe]);
+
   const handleImageClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    // Si ya estamos editando una o hay 10, no hacemos nada
-    if (tempTag || tags.length >= 10) return;
+    if (tempTag) return;
+    if (!photoPreviewUrl) {
+      alert("Primero sube una foto del outfit.");
+      return;
+    }
+    if (tags.length >= 10) return;
 
     const rect = e.currentTarget.getBoundingClientRect();
-    // Calcular porcentajes relativos para que funcione responsive
     const x = ((e.clientX - rect.left) / rect.width) * 100;
     const y = ((e.clientY - rect.top) / rect.height) * 100;
 
-    // Valores por defecto al crear
-    setTempTag({
-      x,
-      y,
-      garment: "",
-      brand: "",
-      size: "",
-      price: "",
-      condition: "Usado",
-    });
+    setTempTag({ x, y, garmentId: 0 });
   };
 
-  // Guarda la etiqueta temporal en la lista definitiva
   const handleSaveTag = () => {
-    // Validación simple: prenda, marca, talla y precio obligatorios
-    if (
-      tempTag &&
-      tempTag.garment &&
-      tempTag.price &&
-      tempTag.brand &&
-      tempTag.size
-    ) {
-      setTags([...tags, { ...tempTag, id: Date.now() } as Tag]);
-      setTempTag(null);
-    } else {
-      alert(
-        "Por favor, rellena los campos obligatorios (Prenda, Marca, Talla, Precio)."
-      );
+    if (!tempTag) return;
+    if (!tempTag.garmentId || !wardrobeById.has(Number(tempTag.garmentId))) {
+      alert("Selecciona una prenda del armario.");
+      return;
     }
+    setTags((prev) => [...prev, { id: Date.now(), ...tempTag }]);
+    setTempTag(null);
   };
 
-  // Nueva función para eliminar una etiqueta específica
   const handleDeleteTag = (idToDelete: number) => {
-    setTags(tags.filter((tag) => tag.id !== idToDelete));
+    setTags((prev) => prev.filter((t) => t.id !== idToDelete));
   };
 
-  // Maneja la publicación final del outfit
-  const handlePublish = () => {
-    // ✅ coherente con el filtrado por usuario: si no hay id, no guardamos nada “huérfano”
+  const handlePublish = async () => {
     if (!id) {
       navigate("/login");
       return;
     }
+    if (!photoFile) {
+      alert("Necesitas subir una foto del outfit.");
+      return;
+    }
+    if (tags.length === 0) {
+      alert("Añade al menos un tag.");
+      return;
+    }
 
-    const timestamp = Date.now();
-
-    // 1. Crear el objeto del Outfit principal
-    const newOutfit = {
-      id: timestamp,
-      userId: id, // ✅ NUEVO
-      name: `Outfit ${tags.length} prendas`,
-      // Sumar precios de las prendas
-      price: tags.reduce((sum, tag) => sum + (parseFloat(tag.price) || 0), 0),
-      image: "", // Aquí iría la URL de la imagen subida en un caso real
-      isPlaceholder: true,
-      tags: tags,
-    };
-
-    // Guardar outfit en localStorage
-    const currentOutfits = JSON.parse(
-      localStorage.getItem("userOutfits") || "[]"
+    const garmentIds = Array.from(
+      new Set(tags.map((t) => Number(t.garmentId)))
     );
-    localStorage.setItem(
-      "userOutfits",
-      JSON.stringify([...currentOutfits, newOutfit])
-    );
+    const name = outfitName.trim() || "Outfit";
 
-    // 2. Convertir etiquetas en prendas individuales para el armario
-    const newGarments = tags.map((tag, index) => ({
-      id: timestamp + index,
-      userId: id, // ✅ NUEVO
-      name: `${tag.garment} ${tag.brand}`,
-      price: parseFloat(tag.price),
-      image: "",
-      isPlaceholder: true,
-      size: tag.size,
-      brand: tag.brand,
-      type: tag.garment,
-    }));
+    try {
+      // ✅ 1) Crear en BACKEND (Swagger)
+      const created = await OutfitService.create(
+        { name, userId: id, garmentIds },
+        [photoFile]
+      );
 
-    // Guardar prendas en localStorage
-    const currentWardrobe = JSON.parse(
-      localStorage.getItem("userWardrobe") || "[]"
-    );
-    localStorage.setItem(
-      "userWardrobe",
-      JSON.stringify([...newGarments, ...currentWardrobe])
-    );
+      // ✅ 2) Guardar tags (x,y) en localStorage porque backend no los guarda
+      const tagMap = JSON.parse(localStorage.getItem("outfitTags") || "{}");
+      tagMap[String(created.id)] = tags;
+      localStorage.setItem("outfitTags", JSON.stringify(tagMap));
 
-    // Redirigir al feed tras publicar
-    navigate("/outfits");
+      // ✅ 3) Redirigir a Mis Outfits y abrirlo grande
+      navigate(`/profile/saved?outfitId=${created.id}`);
+    } catch (e) {
+      console.error(e);
+      alert("Error creando el outfit en el servidor.");
+    }
   };
-
-  if (!isUserAllowed) return <div className="container">Cargando...</div>;
 
   return (
     <div className="container fade-in" style={{ marginTop: "20px" }}>
-      <h2>Añade tu Outfit</h2>
+      <h2>Crear Outfit</h2>
+
+      <div style={{ marginTop: "15px", marginBottom: "10px" }}>
+        <label style={{ display: "block", fontWeight: 600, marginBottom: 6 }}>
+          Nombre (opcional)
+        </label>
+        <input
+          className="auth-input"
+          type="text"
+          placeholder="Ej: Outfit diario"
+          value={outfitName}
+          onChange={(e) => setOutfitName(e.target.value)}
+        />
+      </div>
+
       <div className="upload-layout">
-        {/* --- ZONA IZQUIERDA: IMAGEN --- */}
-        <div className="image-area" onClick={handleImageClick}>
-          {/* Puntos guardados */}
-          {tags.map((tag) => (
-            <div
-              key={tag.id}
-              className="tag-point"
-              style={{ left: `${tag.x}%`, top: `${tag.y}%` }}
+        {!photoPreviewUrl && (
+          <div
+            style={{
+              color: "var(--text-gray)",
+              opacity: 0.7,
+              pointerEvents: "none",
+            }}
+          >
+            <svg
+              width="84"
+              height="84"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
             >
-              {/* Tooltip simple al pasar el ratón */}
-              <span className="tooltip">
-                {tag.garment} ({tag.size}) - {tag.price}€
-              </span>
-            </div>
-          ))}
-          {/* Punto temporal que se está editando */}
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3l2-3h8l2 3h3a2 2 0 0 1 2 2z" />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
+          </div>
+        )}
+
+        <div
+          className="image-area"
+          onClick={handleImageClick}
+          style={
+            photoPreviewUrl
+              ? {
+                  background: `url(${photoPreviewUrl}) center / cover no-repeat`,
+                }
+              : undefined
+          }
+        >
+          {tags.map((t) => {
+            const g = wardrobeById.get(Number(t.garmentId));
+            return (
+              <div
+                key={t.id}
+                className="tag-point"
+                style={{ left: `${t.x}%`, top: `${t.y}%` }}
+              >
+                <span className="tooltip">{g ? g.name : "Prenda"}</span>
+              </div>
+            );
+          })}
+
           {tempTag && (
             <div
               className="tag-point active"
@@ -156,133 +226,56 @@ const UploadOutfitPage: React.FC = () => {
           )}
         </div>
 
-        {/* --- ZONA DERECHA: FORMULARIO Y LISTA --- */}
         <div className="form-area">
           {tempTag ? (
-            /* ESTADO 1: Formulario de edición activo */
             <div className="tag-form-card fade-in">
-              <h3>Nueva Prenda</h3>
+              <h3>Nueva etiqueta</h3>
 
-              <label
-                style={{
-                  display: "block",
-                  marginBottom: "5px",
-                  fontWeight: 500,
-                }}
-              >
-                Prenda*
-              </label>
-              <input
-                type="text"
-                className="auth-input"
-                placeholder="Ej: Camisa, Falda..."
-                autoFocus
-                value={tempTag.garment}
-                onChange={(e) =>
-                  setTempTag({ ...tempTag, garment: e.target.value })
-                }
-              />
+              {loadingWardrobe ? (
+                <p style={{ color: "var(--text-gray)" }}>Cargando armario…</p>
+              ) : wardrobe.length === 0 ? (
+                <div className="empty-state-form">
+                  <p>No tienes prendas en tu armario todavía.</p>
+                </div>
+              ) : (
+                <select
+                  className="auth-input"
+                  aria-label="Selecciona una prenda del armario"
+                  value={tempTag.garmentId || 0}
+                  onChange={(e) =>
+                    setTempTag({
+                      ...tempTag,
+                      garmentId: Number(e.target.value),
+                    })
+                  }
+                >
+                  <option value={0} disabled>
+                    Selecciona una prenda…
+                  </option>
+                  {wardrobe
+                    .slice()
+                    .sort((a, b) => Number(b.id) - Number(a.id))
+                    .map((g) => (
+                      <option key={g.id} value={g.id}>
+                        {g.name} {g.size ? `· ${g.size}` : ""}
+                      </option>
+                    ))}
+                </select>
+              )}
 
-              <div style={{ display: "flex", gap: "10px" }}>
-                <div style={{ flex: 1 }}>
-                  <label
-                    style={{
-                      display: "block",
-                      marginBottom: "5px",
-                      fontWeight: 500,
-                    }}
-                  >
-                    Marca*
-                  </label>
-                  <input
-                    type="text"
-                    className="auth-input"
-                    placeholder="Ej: Zara"
-                    value={tempTag.brand}
-                    onChange={(e) =>
-                      setTempTag({ ...tempTag, brand: e.target.value })
-                    }
-                  />
-                </div>
-                <div style={{ width: "100px" }}>
-                  <label
-                    style={{
-                      display: "block",
-                      marginBottom: "5px",
-                      fontWeight: 500,
-                    }}
-                  >
-                    Talla*
-                  </label>
-                  <input
-                    type="text"
-                    className="auth-input"
-                    placeholder="M/38"
-                    value={tempTag.size}
-                    onChange={(e) =>
-                      setTempTag({ ...tempTag, size: e.target.value })
-                    }
-                  />
-                </div>
-              </div>
-
-              <div style={{ display: "flex", gap: "10px" }}>
-                <div style={{ flex: 1 }}>
-                  <label
-                    style={{
-                      display: "block",
-                      marginBottom: "5px",
-                      fontWeight: 500,
-                    }}
-                  >
-                    Precio* (€)
-                  </label>
-                  <input
-                    type="number"
-                    className="auth-input"
-                    placeholder="0.00"
-                    value={tempTag.price}
-                    onChange={(e) =>
-                      setTempTag({ ...tempTag, price: e.target.value })
-                    }
-                  />
-                </div>
-                <div style={{ flex: 1 }}>
-                  <label
-                    style={{
-                      display: "block",
-                      marginBottom: "5px",
-                      fontWeight: 500,
-                    }}
-                  >
-                    Estado*
-                  </label>
-                  <select
-                    className="auth-input"
-                    aria-label="Estado"
-                    value={tempTag.condition}
-                    onChange={(e) =>
-                      setTempTag({ ...tempTag, condition: e.target.value })
-                    }
-                  >
-                    <option value="Nuevo">Nuevo</option>
-                    <option value="Usado">Usado</option>
-                    <option value="Muy usado">Muy usado</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="btn-action-group" style={{ marginTop: "20px" }}>
+              <div className="btn-action-group" style={{ marginTop: 20 }}>
                 <button
                   className="btn-primary"
                   style={{ flex: 1 }}
+                  type="button"
                   onClick={handleSaveTag}
                 >
-                  Guardar Prenda
+                  Guardar Tag
                 </button>
                 <button
                   className="btn-secondary"
                   style={{ flex: 1 }}
+                  type="button"
                   onClick={() => setTempTag(null)}
                 >
                   Cancelar
@@ -290,101 +283,95 @@ const UploadOutfitPage: React.FC = () => {
               </div>
             </div>
           ) : (
-            /* ESTADO 2: Lista de prendas guardadas */
-            <div className="fade-in">
-              <h3>Prendas Añadidas ({tags.length})</h3>
+            <div className="fade-in" style={{ width: "100%" }}>
+              <h3>Foto del outfit</h3>
+              <input
+                type="file"
+                accept="image/*"
+                className="auth-input"
+                placeholder="Selecciona una foto del outfit"
+                onChange={(e) => {
+                  const f = e.target.files?.[0] || null;
+                  setPhotoFile(f);
+                  setTags([]);
+                  setTempTag(null);
+                }}
+              />
 
+              <h3 style={{ marginTop: 20 }}>Etiquetas ({tags.length})</h3>
               {tags.length === 0 ? (
-                <p style={{ color: "var(--text-gray)", marginTop: "20px" }}>
-                  Haz clic en la imagen para empezar a etiquetar prendas.
+                <p style={{ color: "var(--text-gray)" }}>
+                  {photoPreviewUrl
+                    ? "Haz clic en la foto para añadir tags."
+                    : "Sube una foto para empezar."}
                 </p>
               ) : (
                 <div
                   style={{
-                    marginTop: "15px",
+                    marginTop: 12,
                     display: "flex",
                     flexDirection: "column",
-                    gap: "10px",
+                    gap: 10,
                   }}
                 >
-                  {tags.map((tag) => (
-                    <div
-                      key={tag.id}
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        padding: "12px",
-                        background: "var(--white)",
-                        borderRadius: "8px",
-                        border: "1px solid var(--border)",
-                        boxShadow: "sm",
-                      }}
-                    >
-                      <div style={{ flex: 1 }}>
-                        <div
-                          style={{ fontWeight: 600, color: "var(--primary)" }}
-                        >
-                          {tag.garment}
-                        </div>
-                        <div
-                          style={{
-                            fontSize: "0.9rem",
-                            color: "var(--text-gray)",
-                          }}
-                        >
-                          {tag.brand} · Talla {tag.size} · {tag.condition}
-                        </div>
-                      </div>
-                      <div style={{ fontWeight: 700, marginRight: "15px" }}>
-                        {parseFloat(tag.price).toFixed(2)} €
-                      </div>
-                      <button
-                        onClick={() => handleDeleteTag(tag.id)}
+                  {tags.map((t) => {
+                    const g = wardrobeById.get(Number(t.garmentId));
+                    return (
+                      <div
+                        key={t.id}
                         style={{
-                          background: "none",
-                          border: "none",
-                          color: "#ff7675",
-                          cursor: "pointer",
-                          padding: "5px",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          padding: 12,
+                          background: "var(--white)",
+                          borderRadius: 8,
+                          border: "1px solid #eee",
                         }}
-                        title="Eliminar prenda"
                       >
-                        <i className="fas -alt"></i>
-                      </button>
-                    </div>
-                  ))}
+                        <div>
+                          <div
+                            style={{ fontWeight: 600, color: "var(--primary)" }}
+                          >
+                            {g?.name ?? "Prenda"}
+                          </div>
+                          <div
+                            style={{
+                              fontSize: "0.9rem",
+                              color: "var(--text-gray)",
+                            }}
+                          >
+                            {g?.size ? `Talla ${g.size}` : ""}
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteTag(t.id)}
+                          style={{
+                            background: "none",
+                            border: "none",
+                            color: "#ff7675",
+                            cursor: "pointer",
+                          }}
+                          title="Eliminar tag"
+                        >
+                          <i className="fas fa-trash-alt"></i>
+                        </button>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
 
-              {/* Mensaje sutil debajo de la lista */}
-              {tags.length > 0 && tags.length < 10 && (
-                <p
-                  style={{
-                    textAlign: "center",
-                    color: "#b2bec3",
-                    fontSize: "0.9rem",
-                    margin: "20px 0",
-                    fontStyle: "italic",
-                  }}
-                >
-                  <i
-                    className="fas fa-hand-pointer"
-                    style={{ marginRight: "5px" }}
-                  ></i>
-                  Pulsa en otro punto para añadir nueva prenda.
-                </p>
-              )}
-
-              {tags.length > 0 && (
-                <button
-                  className="btn-primary"
-                  style={{ marginTop: "10px", width: "100%", padding: "15px" }}
-                  onClick={handlePublish}
-                >
-                  Publicar Outfit Completo
-                </button>
-              )}
+              <button
+                className="btn-primary"
+                style={{ marginTop: 20, width: "100%" }}
+                type="button"
+                onClick={handlePublish}
+              >
+                Publicar Outfit
+              </button>
             </div>
           )}
         </div>

@@ -13,8 +13,7 @@ import UserWardrobe from "./pages/UserWardrobe";
 import OutfitsFeed from "./pages/OutfitsFeed";
 import AdminUsersPage from "./pages/AdminUsersPage";
 import AdminRoute from "./components/adminRoute/AdminRoute";
-
-const SavedOutfitsPage = () => <div>Outfits Guardados (WIP)</div>;
+import SavedOutfitsPage from "./pages/SavedOutfitsPage";
 
 interface AppLayoutRouteProps {
   children: ReactNode;
