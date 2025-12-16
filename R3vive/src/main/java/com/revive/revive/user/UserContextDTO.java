@@ -13,5 +13,6 @@ public class UserContextDTO {
     private String username;
     private String email;
     private String avatar;
+    private String password;
     private Role role;
 }

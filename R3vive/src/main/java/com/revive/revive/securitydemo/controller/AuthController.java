@@ -26,13 +26,7 @@ public class AuthController {
 
     @GetMapping("/me")
     public ResponseEntity<UserContextDTO> me(Authentication authentication) {
-
-        if (authentication == null || !authentication.isAuthenticated()) {
-            return ResponseEntity.status(401).build();
-        }
-        return ResponseEntity.ok(
-                this.mapperUserContext.toDTO(userService.getUserByEmail(authentication.getName()))
-        );
+        return ResponseEntity.ok(this.mapperUserContext.toDTO(userService.getUserByMe(authentication.getName())));
 
     }
 
