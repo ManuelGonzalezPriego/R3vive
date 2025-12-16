@@ -1,39 +1,50 @@
-import React, { useState } from "react";
-import { NavLink } from "react-router-dom";
-import user from "../../assets/user.svg";
+import React, { useState, useEffect } from "react";
+import { NavLink, useNavigate, useSearchParams } from "react-router-dom";
+import user from "../../assets/user.svg"; // Asegúrate de que esta ruta sea correcta
 import { useAuth } from "../../context/AuthContext";
-import type { Dispatch, SetStateAction } from "react";
 
-interface NavbarDesktopProps {
-  setSearchTerm: Dispatch<SetStateAction<string>>;
-}
+const NavbarDesktop: React.FC = () => {
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const { isAuthenticated, user: authUser, username, isLoading } = useAuth();
 
-const NavbarDesktop: React.FC<NavbarDesktopProps> = ({ setSearchTerm }) => {
-  const [localSearchTerm, setLocalSearchTerm] = useState("");
-  const { isAuthenticated, user: authUser, username, isLoading } = useAuth(); // ✅ añadimos username
+  // Inicializamos con lo que haya en la URL para no perder la búsqueda al recargar
+  const [localSearchTerm, setLocalSearchTerm] = useState(searchParams.get("q") || "");
 
   const isAdmin = isAuthenticated && authUser?.role?.role === "ADMIN";
+
+  // --- LÓGICA DE BÚSQUEDA REACTIVA (DEBOUNCE) ---
+  useEffect(() => {
+    const currentUrlParam = searchParams.get("q") || "";
+    
+    // Si el estado local coincide con la URL, no hacemos nada
+    if (localSearchTerm === currentUrlParam) return;
+
+    // Esperamos 300ms después de que dejes de escribir
+    const delayDebounceFn = setTimeout(() => {
+      if (localSearchTerm.trim() === "") {
+        // Si borras todo, limpiamos la URL
+        navigate("/", { replace: true });
+      } else {
+        // Actualizamos la URL con la búsqueda
+        navigate(`/?q=${localSearchTerm}`, { replace: true });
+      }
+    }, 300);
+
+    return () => clearTimeout(delayDebounceFn);
+  }, [localSearchTerm, navigate, searchParams]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setLocalSearchTerm(e.target.value);
   };
 
-  const handleSearch = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      setSearchTerm(localSearchTerm);
-    }
-  };
-
+  // --- DATOS DE USUARIO ---
   const authLink = isAuthenticated ? "/profile" : "/login";
-
-  // ✅ si hay sesión: nombre de usuario en vez de "Perfil"
   const authText = isAuthenticated
     ? authUser?.username ?? username ?? "Perfil"
     : "Login";
   const authIcon = isAuthenticated ? "far fa-user" : "fas fa-sign-in-alt";
 
-  // ✅ avatar real si existe; soporta url absoluta o ruta del backend
   const rawAvatar = (authUser as any)?.avatar as string | undefined;
   const avatarSrc =
     isAuthenticated && rawAvatar
@@ -44,40 +55,43 @@ const NavbarDesktop: React.FC<NavbarDesktopProps> = ({ setSearchTerm }) => {
 
   return (
     <nav className="navbar-desktop">
+      {/* LOGO */}
       <NavLink
         to="/"
         className="logo"
         style={{ textDecoration: "none", color: "var(--primary)" }}
+        onClick={() => setLocalSearchTerm("")} // Resetear búsqueda al ir a inicio
       >
         <i className="fas fa-shapes"></i> R3vive
       </NavLink>
 
+      {/* BARRA DE BÚSQUEDA */}
       <div className="search-bar">
         <i className="fas fa-search search-icon"></i>
         <input
           type="text"
-          placeholder="Buscar ropa, marcas..."
+          placeholder="Buscar ropa, marcas, estilos..."
           value={localSearchTerm}
           onChange={handleInputChange}
-          onKeyDown={handleSearch}
         />
       </div>
 
+      {/* BOTONES DE NAVEGACIÓN */}
       <div className="nav-actions">
         <NavLink
           to="/"
           className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}
           end
+          onClick={() => setLocalSearchTerm("")}
         >
           <i className="fas fa-home"></i> Inicio
         </NavLink>
 
-        {/* Si NO está logueado, NO mostramos nada más (solo Home + Login) */}
         {!isLoading && isAuthenticated && (
           <>
+            {/* ENLACE A LA PESTAÑA DE OUTFITS (Separada del Home) */}
             <NavLink
-              // el botón de Outfits del header ahora abre la pantalla de creación
-              to="/add-new-outfit"
+              to="/outfits"
               className={({ isActive }) =>
                 `nav-link ${isActive ? "active" : ""}`
               }
@@ -96,13 +110,11 @@ const NavbarDesktop: React.FC<NavbarDesktopProps> = ({ setSearchTerm }) => {
               </NavLink>
             )}
 
-            {/* ✅ Favoritos eliminado */}
-
             <button className="btn-sell">Vender</button>
           </>
         )}
 
-        {/* ✅ Este link existe siempre, pero cuando estás logueado ya NO es login: es Perfil */}
+        {/* PERFIL / LOGIN */}
         {!isLoading && (
           <NavLink
             to={authLink}
@@ -118,14 +130,14 @@ const NavbarDesktop: React.FC<NavbarDesktopProps> = ({ setSearchTerm }) => {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                overflow: "hidden", // ✅ para que el avatar recorte bien
+                overflow: "hidden",
               }}
             >
               {isAuthenticated ? (
                 <img
                   src={avatarSrc}
                   alt="User"
-                  style={{ width: "100%", height: "100%", objectFit: "cover" }} // ✅ avatar real
+                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
                 />
               ) : (
                 <i className={authIcon} style={{ fontSize: "18px" }}></i>

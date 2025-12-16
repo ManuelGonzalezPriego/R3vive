@@ -150,7 +150,7 @@ const OutfitDetail: React.FC = () => {
 
           {hasParentOutfit && (
             <div
-              onClick={() => navigate(`/outfit/${item.outfitId}`)}
+              onClick={() => navigate(`/saved?outfitId=${item.outfitId}`)}
               style={{
                 display: "inline-block",
                 marginTop: "5px",
