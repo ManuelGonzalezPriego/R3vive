@@ -97,8 +97,6 @@ const NavbarDesktop: React.FC<NavbarDesktopProps> = ({ setSearchTerm }) => {
             )}
 
             {/* ✅ Favoritos eliminado */}
-
-            <button className="btn-sell">Vender</button>
           </>
         )}
 
@@ -107,31 +105,32 @@ const NavbarDesktop: React.FC<NavbarDesktopProps> = ({ setSearchTerm }) => {
           <NavLink
             to={authLink}
             end
-            className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}
+            className={({ isActive }) => {
+              const stateClass = isAuthenticated
+                ? "nav-auth--profile"
+                : "nav-auth--login";
+              return `nav-link nav-auth ${stateClass} ${
+                isActive ? "active" : ""
+              }`;
+            }}
           >
-            <div
-              style={{
-                width: "35px",
-                height: "35px",
-                background: "#dfe6e9",
-                borderRadius: "50%",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                overflow: "hidden", // ✅ para que el avatar recorte bien
-              }}
-            >
-              {isAuthenticated ? (
-                <img
-                  src={avatarSrc}
-                  alt="User"
-                  style={{ width: "100%", height: "100%", objectFit: "cover" }} // ✅ avatar real
-                />
-              ) : (
-                <i className={authIcon} style={{ fontSize: "18px" }}></i>
-              )}
-            </div>
-            <span>{authText}</span>
+            {isAuthenticated ? (
+              <>
+                <div className="nav-auth-avatar">
+                  <img
+                    src={avatarSrc}
+                    alt="User"
+                    className="nav-auth-avatar-img"
+                  />
+                </div>
+                <span className="nav-auth-name">{authText}</span>
+              </>
+            ) : (
+              <>
+                <i className="fas fa-sign-in-alt"></i>
+                <span>Login</span>
+              </>
+            )}
           </NavLink>
         )}
       </div>

@@ -17,7 +17,9 @@ html {
 
 body,
 #root {
-  height: 100%;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
   padding: 0;
   margin: 0;
 }
@@ -55,6 +57,41 @@ body {
   justify-content: space-between;
   align-items: center;
   border-bottom: 1px solid #eee;
+}
+/* Header mobile: profile pill */
+.header-profile-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--primary);
+  background: rgba(0, 184, 148, 0.08);
+}
+
+.header-profile-avatar {
+  width: 35px;
+  height: 35px;
+  background: #dfe6e9;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.header-profile-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.header-profile-name {
+  color: var(--dark);
+  font-weight: 700;
+}
+
+.layout-content {
+  flex: 1;
 }
 
 .header-mobile h1 {
@@ -200,20 +237,61 @@ body {
   font-weight: 700;
   text-decoration: none;
 }
-
-.btn-sell {
-  background: var(--primary);
-  color: white;
-  padding: 10px 25px;
-  border-radius: 8px;
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: 0 4px 10px rgba(0, 184, 148, 0.3);
-  transition: transform 0.2s;
+/* --- Auth pill (Login / Profile) --- */
+.nav-auth {
+  border-radius: 999px;
+  padding: 8px 14px;
 }
 
-.btn-sell:hover {
-  transform: translateY(-2px);
+/* Login (verde tipo “Vender”) */
+.nav-link.nav-auth--login {
+  background: var(--primary);
+  color: var(--white);
+  box-shadow: 0 4px 10px rgba(0, 184, 148, 0.3);
+}
+
+.nav-link.nav-auth--login:hover,
+.nav-link.nav-auth--login.active {
+  background: var(--primary);
+  color: var(--white);
+}
+
+/* Profile (recuadro verde alrededor de avatar + username) */
+.nav-link.nav-auth--profile {
+  border: 2px solid var(--primary);
+  background: rgba(0, 184, 148, 0.08);
+  color: var(--dark);
+}
+
+.nav-link.nav-auth--profile:hover,
+.nav-link.nav-auth--profile.active {
+  color: var(--dark);
+}
+
+/* Avatar dentro del pill */
+.nav-auth-avatar {
+  width: 35px;
+  height: 35px;
+  background: #dfe6e9;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.nav-auth-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nav-auth-name {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* --- 3. LAYOUT GENERAL Y COMPONENTES --- */
@@ -222,7 +300,6 @@ body {
   max-width: 1200px;
   margin: 0 auto;
   padding: 20px;
-  flex-grow: 1;
 }
 
 /* HERO & FILTROS */
@@ -518,7 +595,76 @@ body {
   font-weight: 600;
 }
 
+/* Preview Armario en /profile (últimas 5 prendas) */
+.wardrobe-preview-card {
+  background: var(--white);
+  padding: 20px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  min-width: 0; /* evita que el grid “se encoja raro” en columnas */
+}
+
+.wardrobe-preview-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.wardrobe-preview-header h3 {
+  margin: 0;
+}
+
+/* texto vacío */
+.wardrobe-preview-empty {
+  color: var(--text-gray);
+  margin-top: 10px;
+}
+
+/* grid compacto tipo “tabla” */
+.wardrobe-preview-grid {
+  display: grid;
+  grid-template-columns: 1fr; /* móvil */
+  gap: 16px;
+}
+
+@media (min-width: 640px) {
+  .wardrobe-preview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .wardrobe-preview-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Compacta las cards SOLO en este preview (sin afectar al resto) */
+.wardrobe-preview-grid .card-img {
+  height: 160px;
+}
+
+@media (min-width: 1024px) {
+  .wardrobe-preview-grid .card-img {
+    height: 180px; /* evita el 260px global en desktop */
+  }
+}
+
 /* --- 4. ESTILOS DEL FOOTER SIMPLE --- */
+.app-shell {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-main {
+  flex: 1; /* 👈 esto empuja el footer abajo */
+  display: flex;
+  flex-direction: column;
+}
+
 .app-footer {
   background-color: var(--white);
   color: var(--text-gray);
@@ -830,7 +976,7 @@ body {
 @media (min-width: 1024px) {
   .upload-layout {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1.2fr 0.8fr;
     /* Mitad y mitad */
     gap: 40px;
     align-items: start;
@@ -854,6 +1000,55 @@ body {
   cursor: crosshair;
   overflow: hidden;
   box-shadow: var(--shadow);
+}
+.image-area.is-empty {
+  cursor: pointer; /* antes era crosshair siempre */
+}
+
+/* Fondo “bonito” usando tus variables de color (sin depender de la imagen) */
+.image-area.is-empty::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+      circle at 18% 22%,
+      var(--primary) 0%,
+      transparent 55%
+    ),
+    radial-gradient(circle at 82% 10%, var(--secondary) 0%, transparent 55%),
+    radial-gradient(circle at 60% 92%, var(--accent) 0%, transparent 60%);
+  opacity: 0.12;
+  pointer-events: none;
+}
+
+.image-area.has-image {
+  cursor: crosshair;
+}
+
+.image-area-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+  color: var(--text-gray);
+  pointer-events: none; /* importante: el click lo maneja .image-area */
+}
+
+.image-area-placeholder svg {
+  color: var(--primary);
+  opacity: 0.9;
+}
+
+.image-area-placeholder-title {
+  font-weight: 800;
+  color: var(--dark);
+}
+
+.image-area-placeholder-subtitle {
+  font-size: 0.95rem;
 }
 
 /* Puntos sobre la imagen */

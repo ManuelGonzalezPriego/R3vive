@@ -80,36 +80,23 @@ const WardrobePreview: React.FC = () => {
   }, [id]);
 
   return (
-    <div
-      style={{
-        background: "var(--white)",
-        padding: "20px",
-        borderRadius: "var(--radius)",
-      }}
-    >
-      <h3 style={{ marginBottom: "20px" }}>Mi Armario</h3>
+    <section className="wardrobe-preview-card">
+      <div className="wardrobe-preview-header">
+        <h3>Mi Armario</h3>
+        {/* opcional: link a /profile/wardrobe */}
+        {/* <Link className="wardrobe-preview-link" to="/profile/wardrobe">Ver todo</Link> */}
+      </div>
 
       {items.length === 0 ? (
-        <p style={{ color: "var(--text-gray)", marginTop: "20px" }}>
-          Aún no has subido prendas.
-        </p>
+        <p className="wardrobe-preview-empty">Aún no has subido prendas.</p>
       ) : (
-        <div
-          className="grid"
-          style={{
-            gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))",
-          }}
-        >
+        <div className="wardrobe-preview-grid">
           {items.map((item, idx) => (
-            <ProductCard
-              key={item.id || idx}
-              product={item}
-              hideFavorite={true}
-            />
+            <ProductCard key={item.id || idx} product={item} hideFavorite />
           ))}
         </div>
       )}
-    </div>
+    </section>
   );
 };
 
