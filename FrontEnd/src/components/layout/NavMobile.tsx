@@ -29,10 +29,10 @@ const NavMobile: React.FC = () => {
       </NavLink>
 
       <NavLink
-        to="/outfits"
-        className={`nav-item ${isActive("/outfits") ? "active" : ""}`}
+        to="/posts"
+        className={`nav-item ${isActive("/posts") ? "active" : ""}`}
       >
-        <i className="fas fa-layer-group"></i> <span>Outfits</span>
+        <i className="fas fa-layer-group"></i> <span>Posts</span>
       </NavLink>
 
       <NavLink to="/add-new-outfit" className="nav-add-mobile">

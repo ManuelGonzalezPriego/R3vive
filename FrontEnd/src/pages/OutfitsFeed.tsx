@@ -15,28 +15,29 @@ const OutfitsFeed: React.FC = () => {
   const loadFeed = () => {
     const savedOutfits = JSON.parse(
       localStorage.getItem("userOutfits") || "[]"
-    ) as any[];
-    const mine = savedOutfits.filter(
-      (o) => o.userId === id || (o.userId == null && id != null)
-    ); // fallback antiguos
-    setFeedItems(mine.reverse());
+    );
+    // Mostrar primero los nuevos (reverse)
+    setFeedItems(savedOutfits.reverse());
   };
 
-  const handleDelete = (outfitId: number) => {
+  const handleDelete = (id: number) => {
     if (window.confirm("¿Seguro que quieres eliminar este outfit?")) {
+      // Filtrar y eliminar del localStorage
       const savedOutfits = JSON.parse(
         localStorage.getItem("userOutfits") || "[]"
-      ) as any[];
-      const updated = savedOutfits.filter((item) => item.id !== outfitId);
-      localStorage.setItem("userOutfits", JSON.stringify(updated));
+      );
+      const updatedOutfits = savedOutfits.filter((item: any) => item.id !== id);
+      localStorage.setItem("userOutfits", JSON.stringify(updatedOutfits));
+
+      // Recargar estado
       loadFeed();
     }
   };
 
   return (
-    <div id="view-outfits-feed" className="container fade-in">
+    <div id="view-outfits-feed" className="container">
       <div style={{ marginBottom: "20px" }}>
-        <h2>Mis Outfits</h2>
+        <h2>Outfits de la Comunidad</h2>
         <p style={{ color: "var(--text-gray)" }}>
           Tus publicaciones recientes.
         </p>
@@ -66,12 +67,10 @@ const OutfitsFeed: React.FC = () => {
         <div className="grid">
           {feedItems.map((outfit) => (
             <div key={outfit.id} style={{ position: "relative" }}>
-              <ProductCard product={outfit} />
+              <ProductCard product={outfit} hideFavorite={false} />
 
+              {/* Botón de Eliminar */}
               <button
-                type="button"
-                aria-label="Eliminar outfit"
-                title="Eliminar outfit"
                 onClick={() => handleDelete(outfit.id)}
                 style={{
                   position: "absolute",
@@ -91,9 +90,8 @@ const OutfitsFeed: React.FC = () => {
                 }}
               >
                 <i
-                  className="fas -alt"
+                  className="fas fa-trash-alt"
                   style={{ fontSize: "14px" }}
-                  aria-hidden="true"
                 ></i>
               </button>
             </div>

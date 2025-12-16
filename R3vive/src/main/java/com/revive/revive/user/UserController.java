@@ -13,45 +13,40 @@ import java.util.List;
 @RequestMapping("/api/v1/user")
 public class UserController {
     private final UserService userService;
-    private final MapperUserContext mapperUserContext;
 
-    public UserController(UserService userService,MapperUserContext mapperUserContext) {
+    public UserController(UserService userService) {
         this.userService = userService;
-        this.mapperUserContext=mapperUserContext;
     }
 
     @GetMapping("/context")
     public List<UserContextDTO> getUsersContext() {
-        return userService.getAllUsers()
-                .stream()
-                .map(mapperUserContext::toDTO)
-                .toList();
+        return userService.getAllContext();
     }
 
     @GetMapping
-    public List<User> getUsers(){
+    public List<UserGetDTO> getUsers(){
         return this.userService.getAllUsers();
     }
 
     @GetMapping("id/{id}")
-    public User getUserById(@PathVariable Long id){
+    public UserGetDTO getUserById(@PathVariable Long id){
         return this.userService.getUserById(id);
     }
 
     @PostMapping
-    public ResponseEntity<User> createUser(@RequestBody UserDTO user) {
-        User newUser = this.userService.createUser(user);
+    public ResponseEntity<UserGetDTO> createUser(@RequestBody UserDTO user) {
+        UserGetDTO newUser = this.userService.createUser(user);
         return ResponseEntity.ok(newUser);
     }
 
     @GetMapping("name/{name}")
-    public User getUserByName(@PathVariable String name){
+    public UserGetDTO getUserByName(@PathVariable String name){
         return this.userService.getUserByName(name);
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<User> updateUser(@PathVariable Long id,@RequestBody UserDTO user) {
-        User updatedUser = this.userService.updateUser(id, user);
+    public ResponseEntity<UserGetDTO> updateUser(@PathVariable Long id,@RequestBody UserDTO user) {
+        UserGetDTO updatedUser = this.userService.updateUser(id, user);
         return ResponseEntity.ok(updatedUser);
     }
 

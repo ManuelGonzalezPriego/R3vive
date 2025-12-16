@@ -5,6 +5,7 @@ export interface CreateGarmentDTO {
   types: number[];
   price: number;
   userId: number;
+  outfitId: number;
   imageUrls?: string[];
 }
 

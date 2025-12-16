@@ -43,8 +43,9 @@ const AuthPage: React.FC = () => {
       await Promise.resolve(login(me.id, me.username, 0));
 
       navigate("/");
-    } catch (err) {
+    } catch (err: any) {
       console.error("Error cargando perfil tras login:", err);
+      console.error("Error response:", err?.response?.data);
       throw new Error("El token es válido, pero falló la carga del perfil.");
     }
   };
@@ -71,11 +72,17 @@ const AuthPage: React.FC = () => {
         password: registerPassword,
         avatar: "",
       } as any);
+      console.log("Registro exitoso, token recibido");
 
       await performUserLogin();
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error en registro:", error);
-      setRegisterError("Error en el registro. Inténtalo de nuevo.");
+      console.error("Error response:", error?.response?.data);
+      const errorMsg =
+        error?.response?.data?.message ||
+        error?.message ||
+        "Error en el registro. Inténtalo de nuevo.";
+      setRegisterError(errorMsg);
     }
   };
 
@@ -88,17 +95,23 @@ const AuthPage: React.FC = () => {
         email: loginEmail,
         password: loginPassword,
       });
+      console.log("Login exitoso, token recibido");
 
       await performUserLogin();
     } catch (error: any) {
       console.error("Error completo en handleLogin:", error);
+      console.error("Error response:", error?.response?.data);
 
       if (error?.message && error.message.includes("perfil")) {
         setLoginError(
           "Inicio correcto, pero falló la carga de datos del usuario."
         );
       } else {
-        setLoginError("Credenciales incorrectas o error de conexión.");
+        const errorMsg =
+          error?.response?.data?.message ||
+          error?.message ||
+          "Credenciales incorrectas o error de conexión.";
+        setLoginError(errorMsg);
       }
     }
   };

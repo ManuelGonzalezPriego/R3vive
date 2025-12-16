@@ -1,6 +1,5 @@
 package com.revive.revive.garment;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.*;
 
 import java.util.ArrayList;
@@ -14,6 +13,7 @@ public class GarmentContextDTO {
     private boolean available=false;
     private List<Long> types;
     private Float price;
+    private Long outfitId;
     private Long userId;
     private List<String> imageUrls = new ArrayList<>();
 }

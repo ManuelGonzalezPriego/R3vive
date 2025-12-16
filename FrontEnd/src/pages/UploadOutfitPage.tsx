@@ -259,6 +259,7 @@ const UploadOutfitPage: React.FC = () => {
                   </label>
                   <select
                     className="auth-input"
+                    aria-label="Estado"
                     value={tempTag.condition}
                     onChange={(e) =>
                       setTempTag({ ...tempTag, condition: e.target.value })
