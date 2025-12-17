@@ -40,7 +40,9 @@ export const OutfitService = {
       });
     }
 
+    console.log("Enviando outfit:", data);
     const response = await api.post<Outfit>("", formData);
+    console.log("Outfit creado:", response.data);
     return response.data;
   },
 

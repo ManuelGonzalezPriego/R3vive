@@ -4,8 +4,9 @@ import { useAuth } from "../context/AuthContext";
 import { GarmentService } from "../services/garmentService";
 import { OutfitService } from "../services/outfitService";
 
+// Interfaz local para el estado visual de los tags
 interface Tag {
-  id: number;
+  id: number; // ID temporal para el renderizado en React
   x: number;
   y: number;
   garmentId: number;
@@ -31,7 +32,7 @@ const UploadOutfitPage: React.FC = () => {
   const [tags, setTags] = useState<Tag[]>([]);
   const [tempTag, setTempTag] = useState<Omit<Tag, "id"> | null>(null);
 
-  // Cargar armario (API + localStorage), filtrado por usuario
+  // 1. Cargar el armario del usuario
   useEffect(() => {
     const load = async () => {
       if (!id) {
@@ -67,7 +68,7 @@ const UploadOutfitPage: React.FC = () => {
     load();
   }, [id]);
 
-  // Preview de imagen
+  // 2. Preview de la imagen seleccionada
   useEffect(() => {
     if (!photoFile) {
       setPhotoPreviewUrl("");
@@ -78,16 +79,17 @@ const UploadOutfitPage: React.FC = () => {
     return () => URL.revokeObjectURL(url);
   }, [photoFile]);
 
+  // Mapa para buscar prendas rápido por ID
   const wardrobeById = useMemo(() => {
     const map = new Map<number, any>();
     wardrobe.forEach((g) => map.set(Number(g.id), g));
     return map;
   }, [wardrobe]);
 
+  // Manejador de clics en la imagen (añadir tag)
   const handleImageClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (tempTag) return;
 
-    // ✅ Si no hay foto aún, abre el selector (sin alert, sin romper layout)
     if (!photoPreviewUrl) {
       fileInputRef.current?.click();
       return;
@@ -116,8 +118,10 @@ const UploadOutfitPage: React.FC = () => {
     setTags((prev) => prev.filter((t) => t.id !== idToDelete));
   };
 
+  // -------------------------------------------------------------
+  // ✅ FUNCIÓN CORREGIDA PARA ENVIAR GARMENTIDS Y TAGS
+  // -------------------------------------------------------------
   const handlePublish = async () => {
-    // 1. Validaciones básicas
     if (!id) {
       navigate("/login");
       return;
@@ -131,47 +135,47 @@ const UploadOutfitPage: React.FC = () => {
       return;
     }
 
-    const garmentIds = Array.from(
-      new Set(tags.map((t) => Number(t.garmentId)))
-    );
     const name = outfitName.trim() || "Outfit";
 
-    try {
-      console.log("Enviando datos...", { name, garmentIds });
+    // 1. Preparar el array de Tags limpio (TagDTO)
+    const tagsPayload = tags.map((t) => ({
+      garmentId: Number(t.garmentId),
+      x: t.x,
+      y: t.y,
+    }));
 
-      // ✅ 2) Crear en BACKEND
-      // 'response' contiene lo que devuelve el servicio (response.data)
-      const response = await OutfitService.create(
-        { name, userId: id, garmentIds },
-        [photoFile]
-      );
+    // 2. Preparar el array de IDs de prendas (garmentIds)
+    const garmentIdsPayload = Array.from(
+      new Set(tagsPayload.map((t) => t.garmentId))
+    );
+
+    // 3. Crear el objeto final que cumple con CreateOutfitDTO
+    const outfitData = {
+      name: name,
+      userId: id,
+      garmentIds: garmentIdsPayload, // <--- Aquí va el array de IDs
+      tags: tagsPayload,             // <--- Aquí va el array de Tags con coordenadas
+    };
+
+    try {
+      console.log("Enviando Payload:", outfitData);
+
+      // 4. Enviar al servicio
+      const response = await OutfitService.create(outfitData, [photoFile]);
 
       console.log("Respuesta del servidor:", response);
 
       const createdId = response?.id || response?.data?.id;
 
       if (!createdId) {
-        console.error("ERROR: No se recibió un ID válido", response);
-        alert("El outfit se creó pero no pudimos recuperar su ID. Revisa la consola.");
+        console.error("No se recibió ID del outfit creado", response);
+        alert("El outfit se creó pero hubo un problema recibiendo la confirmación.");
         return;
       }
 
-      console.log("ID Recuperado correctamente:", createdId);
-
-      // ✅ 3) Guardar tags (x,y) en localStorage usando el ID REAL
-      const storageKey = "outfitTags";
-      const tagMap = JSON.parse(localStorage.getItem(storageKey) || "{}");
+      // 5. Redirigir al detalle
+      navigate(`/outfit/${createdId}`);
       
-      // Forzamos que la clave sea string
-      tagMap[String(createdId)] = tags;
-      
-      localStorage.setItem(storageKey, JSON.stringify(tagMap));
-      console.log("Tags guardados en local para ID:", createdId);
-
-      // ✅ 4) Redirigir a la vista de detalle
-      // Asegúrate de usar la misma ruta que tienes definida en tus rutas (App.tsx)
-      navigate(`/profile/saved?outfitId=${createdId}`);
-
     } catch (e) {
       console.error("Error fatal creando outfit:", e);
       alert("Error creando el outfit en el servidor.");
@@ -196,6 +200,7 @@ const UploadOutfitPage: React.FC = () => {
       </div>
 
       <div className="upload-layout">
+        {/* Zona de imagen */}
         <div
           className={`image-area ${photoPreviewUrl ? "has-image" : "is-empty"}`}
           onClick={handleImageClick}
@@ -233,6 +238,7 @@ const UploadOutfitPage: React.FC = () => {
             </div>
           )}
 
+          {/* Renderizado de Tags sobre la imagen */}
           {tags.map((t) => {
             const g = wardrobeById.get(Number(t.garmentId));
             return (
@@ -246,6 +252,7 @@ const UploadOutfitPage: React.FC = () => {
             );
           })}
 
+          {/* Punto temporal mientras seleccionas */}
           {tempTag && (
             <div
               className="tag-point active"
@@ -254,6 +261,7 @@ const UploadOutfitPage: React.FC = () => {
           )}
         </div>
 
+        {/* Zona de formulario lateral */}
         <div className="form-area">
           {tempTag ? (
             <div className="tag-form-card fade-in">

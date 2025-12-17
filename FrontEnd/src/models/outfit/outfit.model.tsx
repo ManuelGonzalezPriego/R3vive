@@ -8,6 +8,7 @@ export interface TagDTO {
 export interface CreateOutfitDTO {
   name: string;
   userId: number;
+  garmentIds: number[];
   tags: TagDTO[]; 
 }
 

@@ -57,7 +57,7 @@ public class OutfitService {
 
     @Transactional
     public OutfitContextDTO createOutfit(OutfitDto dto, List<MultipartFile> images) {
-        // 1. Mapeo básico (nombre, etc)
+        // 1. Mapeo inicial
         Outfit outfit = mapperOutfit.toEntity(dto);
 
         // 2. Asignar Usuario
@@ -65,22 +65,25 @@ public class OutfitService {
                 .orElseThrow(() -> new RuntimeException("User not found"));
         outfit.setUser(user);
 
-        // 3. PROCESAR TAGS (Puntos + Prendas)
+        // 3. Procesar Tags y Ropa (Sincronización de ambas listas)
         if (dto.getTags() != null) {
             for (TagDTO tagDto : dto.getTags()) {
                 Garment garment = garmentRepository.findById(tagDto.getGarmentId())
-                        .orElseThrow(() -> new RuntimeException("Garment not found with ID: " + tagDto.getGarmentId()));
+                        .orElseThrow(() -> new RuntimeException("Garment not found ID: " + tagDto.getGarmentId()));
 
-                // Crear la relación intermedia
+                // Creamos el tag con coordenadas
                 OutfitTag newTag = new OutfitTag();
                 newTag.setGarment(garment);
                 newTag.setX(tagDto.getX());
                 newTag.setY(tagDto.getY());
 
-                outfit.addTag(newTag);
+                // ✅ USAMOS TUS MÉTODOS DE LA ENTIDAD OUTFIT
+                outfit.addTag(newTag);      // Guarda en outfit_tags con outfit_id
+                outfit.addGarment(garment); // Actualiza la tabla garments poniendo el outfit_id
             }
         }
 
+        // 4. Procesar imágenes
         List<String> imageUrls = new ArrayList<>();
         if (images != null && !images.isEmpty()) {
             for (MultipartFile file : images) {
@@ -92,8 +95,19 @@ public class OutfitService {
         }
         outfit.setImageUrls(imageUrls);
 
+        // 5. Guardar todo
         Outfit savedOutfit = outfitRepository.save(outfit);
-        return mapperOutfit.toDTO(savedOutfit);
+
+        // 6. Preparar DTO de salida
+        OutfitContextDTO responseDTO = mapperOutfit.toDTO(savedOutfit);
+
+        // Rellenamos garmentIds para que el front lo reciba sí o sí
+        List<Long> ids = savedOutfit.getTags().stream()
+                .map(tag -> tag.getGarment().getId())
+                .collect(Collectors.toList());
+        responseDTO.setGarmentIds(ids);
+
+        return responseDTO;
     }
 
     @Transactional
@@ -101,22 +115,17 @@ public class OutfitService {
         Outfit outfit = outfitRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Outfit not found"));
 
-        // 1. Actualizar campos básicos
         outfit.setName(dto.getName());
 
-        // 2. Validar Usuario (opcional si no permites cambiar de dueño)
-        if (!outfit.getUser().getId().equals(dto.getUserId())) {
-            User user = userRepository.findById(dto.getUserId())
-                    .orElseThrow(() -> new RuntimeException("User not found"));
-            outfit.setUser(user);
-        }
+        // Limpiamos relaciones actuales para no duplicar
         outfit.getTags().clear();
+        outfit.getGarmentList().forEach(g -> g.setOutfit(null));
+        outfit.getGarmentList().clear();
 
-        // Añadimos los nuevos
         if (dto.getTags() != null) {
             for (TagDTO tagDto : dto.getTags()) {
                 Garment garment = garmentRepository.findById(tagDto.getGarmentId())
-                        .orElseThrow(() -> new RuntimeException("Garment not found ID: " + tagDto.getGarmentId()));
+                        .orElseThrow(() -> new RuntimeException("Garment not found"));
 
                 OutfitTag newTag = new OutfitTag();
                 newTag.setGarment(garment);
@@ -124,11 +133,19 @@ public class OutfitService {
                 newTag.setY(tagDto.getY());
 
                 outfit.addTag(newTag);
+                outfit.addGarment(garment);
             }
         }
 
         Outfit savedOutfit = outfitRepository.save(outfit);
-        return mapperOutfit.toDTO(savedOutfit);
+        OutfitContextDTO responseDTO = mapperOutfit.toDTO(savedOutfit);
+
+        List<Long> ids = savedOutfit.getTags().stream()
+                .map(tag -> tag.getGarment().getId())
+                .collect(Collectors.toList());
+        responseDTO.setGarmentIds(ids);
+
+        return responseDTO;
     }
 
     @Transactional
