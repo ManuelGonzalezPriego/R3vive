@@ -20,6 +20,8 @@ interface ProductCardProps {
   hideFavorite?: boolean;
   // ✅ 1. Recibimos el mapa como prop
   typesMap?: Record<number, string>;
+  userName?: string;
+  fromPage?: string;
 }
 
 const resolveImageUrl = (product: CardEntity): string | null => {
@@ -29,10 +31,12 @@ const resolveImageUrl = (product: CardEntity): string | null => {
   return `http://localhost:8080${raw}`;
 };
 
-const ProductCard: React.FC<ProductCardProps> = ({ product, typesMap }) => {
+const ProductCard: React.FC<ProductCardProps> = ({ product, typesMap, userName = 'Usuario', fromPage }) => {
   const img = resolveImageUrl(product);
   const hasPrice = typeof product.price === "number" && product.price > 0;
   const displayPrice = hasPrice ? `${product.price!.toFixed(2)} €` : "Intercambio";
+
+  console.log('ProductCard - userName:', userName, 'product:', product);
 
   const isOutfit = Array.isArray((product as any).garmentIds);
   const path = product?.id
@@ -44,19 +48,25 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, typesMap }) => {
   return (
     <Link
       to={path}
+      state={fromPage ? { from: fromPage } : undefined}
       className="card"
       style={{ position: "relative", textDecoration: "none", color: "inherit" }}
     >
       <div
         className="card-img"
-        style={
-          img
-            ? { background: `url("${img}") no-repeat center / cover` }
-            : { background: 'url("/images/default_placeholder.png") center / cover, #f0f0f0' }
-        }
+        style={{
+          backgroundImage: img ? `url("${img}")` : 'url("/images/default_placeholder.png")',
+          backgroundPosition: 'center',
+          backgroundSize: 'cover',
+          backgroundRepeat: 'no-repeat',
+          backgroundColor: img ? 'transparent' : '#f0f0f0'
+        }}
       />
 
       <div className="card-body">
+        <div style={{ fontSize: "0.85rem", fontWeight: "600", color: "#333", marginBottom: "4px" }}>
+          {userName}
+        </div>
         <div className="card-price" style={{ color: "var(--primary)" }}>
           {displayPrice}
         </div>

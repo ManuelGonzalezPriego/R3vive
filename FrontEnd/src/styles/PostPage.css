@@ -66,7 +66,7 @@
     border-radius: 12px;
     font-weight: 600;
     cursor: pointer;
-    display: flex;
+    /* display: flex; */
     align-items: center;
     gap: 8px;
     transition: all 0.3s;

@@ -15,6 +15,9 @@ import AdminUsersPage from "./pages/AdminUsersPage";
 import AdminRoute from "./components/adminRoute/AdminRoute";
 import SavedOutfitsPage from "./pages/SavedOutfitsPage";
 import OutfitDetailPage from "./pages/OutfitDetailPage";
+import PostPage from "./pages/PostPage";
+import PostDetail from "./pages/PostDetail";
+import MisPostsPage from "./pages/MisPostsPage";
 
 interface AppLayoutRouteProps {
   children: ReactNode;
@@ -101,6 +104,7 @@ function App() {
               </ProtectedRoute>
             }
           />
+          
 
           <Route
             path="/add-new-outfit"
@@ -143,11 +147,39 @@ function App() {
           {/* ✅ Favoritos eliminado */}
 
           <Route path="/outfit/:id" element={<OutfitDetailPage />} />
+          
+          <Route
+            path="/post"
+            element={
+              <ProtectedRoute>
+                <PostPage />
+              </ProtectedRoute>
+            }
+          />
+          
+          <Route
+            path="/post/:id"
+            element={
+              <ProtectedRoute>
+                <PostDetail />
+              </ProtectedRoute>
+            }
+          />
+
           <Route
             path="/profile/saved"
             element={
               <ProtectedRoute>
                 <SavedOutfitsPage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/profile/posts"
+            element={
+              <ProtectedRoute>
+                <MisPostsPage />
               </ProtectedRoute>
             }
           />

@@ -106,7 +106,7 @@ const Home: React.FC = () => {
         }}
       >
         <div style={{ margin: 0, padding: 0 }}>
-          <HeroSection onButtonClick={() => navigate("/outfits")} />
+          <HeroSection onButtonClick={() => navigate("/post")} />
         </div>
 
         {/* Barra de Filtros (He reasegurado los estilos Sticky aquí) */}
@@ -136,7 +136,7 @@ const Home: React.FC = () => {
                   key={product.id}
                   product={product}
                   typesMap={typesMap}
-                  
+                  fromPage="/"
                 />
               ))}
             </div>

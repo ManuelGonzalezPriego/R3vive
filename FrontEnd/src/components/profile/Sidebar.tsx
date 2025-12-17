@@ -14,6 +14,7 @@ const Sidebar: React.FC = () => {
   const navItems = [
     { name: "Mi Armario", path: "/profile/wardrobe" },
     { name: "Mis Outfits", path: "/profile/saved" },
+    { name: "Mis Posts", path: "/profile/posts" },
   ]; // ✅ Favoritos eliminado
 
   const displayName = user?.username ?? username ?? "Usuario";
