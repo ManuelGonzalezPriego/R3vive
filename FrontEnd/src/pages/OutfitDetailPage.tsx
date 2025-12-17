@@ -146,6 +146,7 @@ const OutfitDetailPage: React.FC = () => {
         const updatePayload: CreateOutfitDTO = { 
             name: outfitName,
             userId: Number(outfit.userId),
+            garmentIds: tags.map(t => Number(t.garmentId)),
             tags: tags 
         };
         const updatedOutfit = await OutfitService.update(Number(outfit.id), updatePayload);
@@ -322,13 +323,13 @@ const OutfitDetailPage: React.FC = () => {
                                 <div 
                                     key={t.id || `list-${idx}`} 
                                     onClick={() => {
-                                        // -------------------------------------------------------------
-                                        // NAVEGACIÓN SIMPLE (Sin state, sin lios)
-                                        // -------------------------------------------------------------
                                         if (!isEditing && g?.id) {
-                                            navigate(`/item/${g.id}`);
+                                            // Pasamos el ID del outfit actual en el state de la navegación
+                                            navigate(`/item/${g.id}`, { 
+                                                state: { cameFromOutfitId: outfit.id } 
+                                            });
                                         }
-                                    }}
+                                    }} 
                                     style={{
                                         display: "flex", gap: 10, padding: 10, 
                                         border: "1px solid #eee", borderRadius: 8, 
@@ -357,7 +358,7 @@ const OutfitDetailPage: React.FC = () => {
                                             }} 
                                             style={{border:'none', background:'transparent', color:'red', cursor:'pointer'}}
                                         >
-                                            ✖
+                                            <i className="fas fa-trash-alt"></i>
                                         </button>
                                     )}
                                 </div>

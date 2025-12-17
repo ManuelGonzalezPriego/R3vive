@@ -153,8 +153,8 @@ const UploadOutfitPage: React.FC = () => {
     const outfitData = {
       name: name,
       userId: id,
-      garmentIds: garmentIdsPayload, // <--- Aquí va el array de IDs
-      tags: tagsPayload,             // <--- Aquí va el array de Tags con coordenadas
+      garmentIds: garmentIdsPayload, 
+      tags: tagsPayload,             
     };
 
     try {
@@ -165,7 +165,7 @@ const UploadOutfitPage: React.FC = () => {
 
       console.log("Respuesta del servidor:", response);
 
-      const createdId = response?.id || response?.data?.id;
+      const createdId = response?.id;
 
       if (!createdId) {
         console.error("No se recibió ID del outfit creado", response);
