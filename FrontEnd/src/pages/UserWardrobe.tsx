@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import ProductCard from "../components/common/ProductCard";
 import { useAuth } from "../context/AuthContext";
 import { GarmentService } from "../services/garmentService";
+import AddGarmentToWardrobeForm from "../components/garment/AddGarmentToWardrobeForm";
+import "../components/garment/garmentModal.css";
 
 type AnyGarment = any & { __source?: "local" | "api" };
 
@@ -15,6 +17,8 @@ const UserWardrobe: React.FC = () => {
     if (uid == null) return false;
     return Number(uid) === Number(userId);
   };
+
+  const [showAddGarmentForm, setShowAddGarmentForm] = useState(false);
 
   const loadWardrobe = async () => {
     if (!id) {
@@ -69,11 +73,20 @@ const UserWardrobe: React.FC = () => {
   };
 
   useEffect(() => {
+    if (!showAddGarmentForm) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [showAddGarmentForm]);
+
+  useEffect(() => {
     loadWardrobe();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
-  const handleDeleteGarment = (garmentId: number) => {
+  const handleDeleteGarment = async (garment: AnyGarment) => {
     if (!id) return;
 
     if (
@@ -81,25 +94,80 @@ const UserWardrobe: React.FC = () => {
     )
       return;
 
+    // 1) Borrar de localStorage si existe
     const saved = JSON.parse(
       localStorage.getItem("userWardrobe") || "[]"
     ) as any[];
-
-    // elimina solo del LOCAL y solo si pertenece al usuario
     const updated = saved.filter(
-      (g) => !(g.id === garmentId && Number(g.userId) === Number(id))
+      (g) => !(g.id === garment.id && Number(g.userId) === Number(id))
     );
-
     localStorage.setItem("userWardrobe", JSON.stringify(updated));
+
+    // 2) Si viene del backend, borrar en backend
+    if (garment.__source === "api") {
+      try {
+        await GarmentService.DeleteById(Number(garment.id));
+      } catch (e) {
+        alert(
+          "No se pudo borrar en el servidor (¿sesión caducada o prenda asociada a un outfit?)."
+        );
+      }
+    }
+
     loadWardrobe();
   };
 
   return (
     <div id="view-wardrobe" className="fade-in">
-      <h2>Mi Armario Completo</h2>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          gap: 12,
+          flexWrap: "wrap",
+        }}
+      >
+        <h2 style={{ margin: 0 }}>Mi Armario Completo</h2>
+
+        <button
+          type="button"
+          className="btn-primary"
+          style={{
+            padding: "10px 14px",
+            borderRadius: 12,
+            border: "none",
+            fontWeight: 700,
+            cursor: "pointer",
+          }}
+          onClick={() => setShowAddGarmentForm((v) => !v)}
+        >
+          Añade más ropa a tu armario
+        </button>
+      </div>
       <p style={{ marginBottom: "20px", color: "var(--text-gray)" }}>
         Aquí están todas tus prendas subidas hasta la fecha.
       </p>
+      {showAddGarmentForm && (
+        <div
+          className="garment-modal-overlay"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) setShowAddGarmentForm(false);
+          }}
+        >
+          <div className="garment-modal-dialog">
+            <div className="garment-modal-scroll">
+              <AddGarmentToWardrobeForm
+                onClose={() => setShowAddGarmentForm(false)}
+                onCreated={() => {
+                  setShowAddGarmentForm(false);
+                  loadWardrobe();
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      )}
 
       {items.length === 0 ? (
         <div style={{ textAlign: "center", padding: "40px", color: "#b2bec3" }}>
@@ -112,41 +180,41 @@ const UserWardrobe: React.FC = () => {
               <ProductCard product={item} hideFavorite={true} />
 
               {/* ✅ Eliminar solo para prendas del localStorage */}
-              {item.__source === "local" && (
-                <button
-                  type="button"
-                  aria-label="Eliminar prenda"
-                  title="Eliminar prenda"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    handleDeleteGarment(item.id);
-                  }}
-                  style={{
-                    position: "absolute",
-                    top: "10px",
-                    right: "10px",
-                    background: "#ff7675",
-                    color: "white",
-                    border: "none",
-                    borderRadius: "50%",
-                    width: "30px",
-                    height: "30px",
-                    cursor: "pointer",
-                    boxShadow: "0 2px 5px rgba(0,0,0,0.2)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    zIndex: 999,
-                  }}
-                >
-                  <i
-                    className="fas fa-trash-alt"
-                    style={{ fontSize: "14px" }}
-                    aria-hidden="true"
-                  ></i>
-                </button>
-              )}
+
+              <button
+                type="button"
+                aria-label="Eliminar prenda"
+                title="Eliminar prenda"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  handleDeleteGarment(item);
+                }}
+                style={{
+                  position: "absolute",
+                  top: "10px",
+                  right: "10px",
+                  background: "#ff7675",
+                  color: "white",
+                  border: "none",
+                  borderRadius: "50%",
+                  width: "30px",
+                  height: "30px",
+                  cursor: "pointer",
+                  boxShadow: "0 2px 5px rgba(0,0,0,0.2)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  zIndex: 5000, // 🔥 súbelo mucho por si acaso
+                  pointerEvents: "auto",
+                }}
+              >
+                <i
+                  className="fas fa-trash-alt"
+                  style={{ fontSize: "14px" }}
+                  aria-hidden="true"
+                ></i>
+              </button>
             </div>
           ))}
         </div>

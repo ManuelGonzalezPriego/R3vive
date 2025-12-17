@@ -1,0 +1,291 @@
+/* --- AdminUsers (solo estilos, sin tocar funcionalidad) --- */
+
+.admin-users-page {
+  padding: 18px 18px 30px;
+}
+
+.admin-users-title {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: -0.3px;
+}
+
+.admin-users-subtitle {
+  margin: 4px 0 0;
+  color: var(--text-gray);
+  font-weight: 600;
+}
+
+/* Overlay del modal (borroso tipo imagen) */
+.admin-users-modalOverlay {
+  background: rgba(10, 15, 20, 0.35) !important;
+  backdrop-filter: blur(10px) saturate(120%);
+  -webkit-backdrop-filter: blur(10px) saturate(120%);
+}
+
+/* Tarjeta del modal: mantiene tu "modal-content" pero lo deja bonito */
+.modal-content.admin-users-modal {
+  text-align: left; /* el global lo centra, aquí lo corregimos */
+  border-radius: 34px;
+  padding: 26px;
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.18);
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  position: relative;
+  overflow: hidden; /* para que el fondo no se salga */
+}
+
+/* Fondo suave tipo “glow” como tus otras cards */
+.modal-content.admin-users-modal::before {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background: radial-gradient(
+      circle at 20% 15%,
+      rgba(0, 184, 148, 0.25) 0%,
+      transparent 50%
+    ),
+    radial-gradient(
+      circle at 80% 10%,
+      rgba(108, 92, 231, 0.18) 0%,
+      transparent 55%
+    ),
+    radial-gradient(
+      circle at 55% 85%,
+      rgba(253, 121, 168, 0.14) 0%,
+      transparent 60%
+    );
+  pointer-events: none;
+  opacity: 0.35;
+}
+
+.admin-users-modalEnter {
+  animation: adminUsersPop 140ms ease-out;
+}
+
+@keyframes adminUsersPop {
+  from {
+    transform: translateY(6px) scale(0.99);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+/* Cabecera modal */
+.admin-users-modalTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  position: relative;
+  z-index: 1;
+}
+
+.admin-users-modalTitle {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.admin-users-modalTitle h3 {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  color: var(--dark);
+}
+
+.admin-users-modalTitle p {
+  margin: 6px 0 0;
+  color: var(--text-gray);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.admin-users-modalIcon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: rgba(0, 184, 148, 0.14);
+  color: var(--primary);
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.admin-users-closeBtn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 2px solid rgba(0, 184, 148, 0.35);
+  background: rgba(255, 255, 255, 0.7);
+}
+
+/* Bloque usuario */
+.admin-users-modalUser {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+
+.admin-users-modalAvatar,
+.admin-users-modalAvatarFallback {
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 4px solid rgba(0, 184, 148, 0.18);
+  background: #e9f7f4;
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  color: var(--primary);
+}
+
+.admin-users-modalAvatar {
+  object-fit: cover;
+}
+
+.admin-users-modalUserName {
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--dark);
+  margin-top: 2px;
+}
+
+.admin-users-modalUserEmail {
+  color: var(--text-gray);
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.admin-users-modalUserMeta {
+  margin-top: 10px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.admin-users-miniPill {
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  background: rgba(255, 255, 255, 0.65);
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--dark);
+}
+
+/* Separador */
+.admin-users-divider {
+  height: 1px;
+  background: rgba(0, 0, 0, 0.08);
+  margin: 18px 0 14px;
+  position: relative;
+  z-index: 1;
+}
+
+/* Alert */
+.admin-users-alert {
+  background: rgba(255, 118, 117, 0.12);
+  border: 1px solid rgba(255, 118, 117, 0.35);
+  color: #b23b3b;
+  padding: 10px 12px;
+  border-radius: 14px;
+  font-weight: 700;
+  margin: 12px 0 0;
+  position: relative;
+  z-index: 1;
+}
+
+/* Form */
+.admin-users-form {
+  position: relative;
+  z-index: 1;
+}
+
+.admin-users-gridPretty {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 560px) {
+  .admin-users-gridPretty {
+    grid-template-columns: 1fr 1fr;
+  }
+  .admin-users-full {
+    grid-column: 1 / -1;
+  }
+}
+
+.admin-users-field label {
+  display: block;
+  margin: 0 0 6px;
+  font-weight: 800;
+  color: var(--dark);
+}
+
+.admin-users-field input,
+.admin-users-field select {
+  width: 100%;
+  border-radius: 14px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  background: rgba(255, 255, 255, 0.9);
+  padding: 14px 14px;
+  font-size: 16px;
+  outline: none;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease,
+    background 0.12s ease;
+}
+
+.admin-users-field input:focus,
+.admin-users-field select:focus {
+  border-color: rgba(0, 184, 148, 0.65);
+  box-shadow: 0 0 0 4px rgba(0, 184, 148, 0.12);
+  background: #ffffff;
+}
+
+.admin-users-helper {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--text-gray);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+/* Botón guardar */
+.admin-users-modalActions {
+  margin-top: 18px;
+  display: flex;
+  justify-content: center;
+}
+
+.btn-primary.admin-users-btnGlow {
+  width: 100%;
+  border: none;
+  border-radius: 18px;
+  padding: 16px 18px;
+  font-size: 18px;
+  font-weight: 900;
+  background: linear-gradient(90deg, #00c49f 0%, var(--primary) 100%);
+  box-shadow: 0 16px 34px rgba(0, 184, 148, 0.25);
+}
+
+.btn-primary.admin-users-btnGlow:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
