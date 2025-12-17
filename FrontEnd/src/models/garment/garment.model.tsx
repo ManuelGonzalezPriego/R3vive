@@ -1,11 +1,11 @@
 export interface CreateGarmentDTO {
   name: string;
   size: string;
-  available:boolean;
+  available: boolean;
   types: number[];
   price: number;
   userId: number;
-  outfitId: number;
+  outfitId?: number;
   imageUrls?: string[];
 }
 

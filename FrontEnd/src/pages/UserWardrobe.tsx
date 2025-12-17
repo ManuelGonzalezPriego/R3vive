@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import ProductCard from "../components/common/ProductCard";
 import { useAuth } from "../context/AuthContext";
 import { GarmentService } from "../services/garmentService";
+import AddGarmentToWardrobeForm from "../components/garment/AddGarmentToWardrobeForm";
+import "../components/garment/garmentModal.css";
 
 type AnyGarment = any & { __source?: "local" | "api" };
 
@@ -15,6 +17,8 @@ const UserWardrobe: React.FC = () => {
     if (uid == null) return false;
     return Number(uid) === Number(userId);
   };
+
+  const [showAddGarmentForm, setShowAddGarmentForm] = useState(false);
 
   const loadWardrobe = async () => {
     if (!id) {
@@ -96,10 +100,54 @@ const UserWardrobe: React.FC = () => {
 
   return (
     <div id="view-wardrobe" className="fade-in">
-      <h2>Mi Armario Completo</h2>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          gap: 12,
+          flexWrap: "wrap",
+        }}
+      >
+        <h2 style={{ margin: 0 }}>Mi Armario Completo</h2>
+
+        <button
+          type="button"
+          className="btn-primary"
+          style={{
+            padding: "10px 14px",
+            borderRadius: 12,
+            border: "none",
+            fontWeight: 700,
+            cursor: "pointer",
+          }}
+          onClick={() => setShowAddGarmentForm((v) => !v)}
+        >
+          Añade más ropa a tu armario
+        </button>
+      </div>
       <p style={{ marginBottom: "20px", color: "var(--text-gray)" }}>
         Aquí están todas tus prendas subidas hasta la fecha.
       </p>
+      {showAddGarmentForm && (
+        <div
+          className="garment-modal-overlay"
+          onMouseDown={(e) => {
+            // click fuera cierra
+            if (e.target === e.currentTarget) setShowAddGarmentForm(false);
+          }}
+        >
+          <div className="garment-modal-dialog">
+            <AddGarmentToWardrobeForm
+              onClose={() => setShowAddGarmentForm(false)}
+              onCreated={() => {
+                setShowAddGarmentForm(false);
+                loadWardrobe();
+              }}
+            />
+          </div>
+        </div>
+      )}
 
       {items.length === 0 ? (
         <div style={{ textAlign: "center", padding: "40px", color: "#b2bec3" }}>
