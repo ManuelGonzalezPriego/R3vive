@@ -37,7 +37,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, typesMap }) => {
   const isOutfit = Array.isArray((product as any).garmentIds);
   const path = product?.id
     ? isOutfit
-      ? `/profile/saved?outfitId=${product.id}`
+      ? `/outfit/${product.id}`
       : `/item/${product.id}`
     : "/";
 

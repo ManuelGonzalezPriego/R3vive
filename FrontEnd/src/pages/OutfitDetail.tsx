@@ -21,37 +21,40 @@ const OutfitDetail: React.FC = () => {
 
   useEffect(() => {
     const fetchData = async () => {
+      // Si no hay ID, no hacemos nada
+      if (!id) return;
+      
       try {
-        if (!id) return;
         const itemId = parseInt(id);
 
+        // 1. Cargar la prenda
         const fetchedItem = await GarmentService.getOneById(itemId);
         setItem(fetchedItem);
 
+        // 2. Cargar el vendedor (usando fetchedItem, la variable local)
         if (fetchedItem) {
-          const fetchedSeller = await UserService.getOneById(
-            fetchedItem.userId
-          );
+          const fetchedSeller = await UserService.getOneById(fetchedItem.userId);
           setSeller(fetchedSeller);
+        
+          // 3. Cargar los tipos (usando fetchedItem, no el estado item)
+          if (fetchedItem.types && fetchedItem.types.length > 0) {
+             const fetchedTypes = await Promise.all(
+               fetchedItem.types.map((element) => TypeService.getOneById(element))
+             );
+             setTypes(fetchedTypes);
+          }
         }
+
       } catch (error) {
         console.error("Error cargando datos:", error);
       } finally {
         setLoading(false);
       }
-
-      if (item?.types && item.types.length > 0) {
-        // Nota: Idealmente usarías un mapa aquí como vimos antes, 
-        // pero como es una vista de detalle única, el Promise.all es aceptable.
-        const fetchedTypes = await Promise.all(
-          item.types.map((element) => TypeService.getOneById(element))
-        );
-        setTypes(fetchedTypes);
-      }
     };
 
     fetchData();
-  }, [item, id]);
+    // OJO AQUÍ: Quitamos 'item' de las dependencias. Solo depende del 'id'.
+  }, [id]);
 
   if (loading)
     return (
@@ -150,7 +153,7 @@ const OutfitDetail: React.FC = () => {
 
           {hasParentOutfit && (
             <div
-              onClick={() => navigate(`/saved?outfitId=${item.outfitId}`)}
+              onClick={() => navigate(`/outfit/${item.outfitId}`)}
               style={{
                 display: "inline-block",
                 marginTop: "5px",

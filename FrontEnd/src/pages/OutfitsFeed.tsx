@@ -1,99 +1,85 @@
-import React, { useEffect, useState } from "react";
-import { NavLink } from "react-router-dom";
+import React, { useEffect, useState, useMemo } from "react";
+import { NavLink, useNavigate, useSearchParams } from "react-router-dom"; // <--- Importamos useSearchParams
 import ProductCard from "../components/common/ProductCard";
-import { useAuth } from "../context/AuthContext";
+import { OutfitService } from "../services/outfitService"; 
+import type { Outfit } from '../models/outfit/outfit.model';
 
-const OutfitsFeed: React.FC = () => {
-  const [feedItems, setFeedItems] = useState<any[]>([]);
-  const { id } = useAuth();
+const OutfitsFeed = () => {
+  const [feedItems, setFeedItems] = useState<Outfit[]>([]);
+  const [loading, setLoading] = useState(true);
+  
+  // 1. LEER EL BUSCADOR DE LA URL (Lo que escribe el Navbar)
+  const [searchParams] = useSearchParams();
+  const searchTerm = searchParams.get("q") || ""; // Si no hay nada, es string vacío
+  
+  const navigate = useNavigate();
 
   useEffect(() => {
     loadFeed();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
+  }, []);
 
-  const loadFeed = () => {
-    const savedOutfits = JSON.parse(
-      localStorage.getItem("userOutfits") || "[]"
-    );
-    // Mostrar primero los nuevos (reverse)
-    setFeedItems(savedOutfits.reverse());
-  };
-
-  const handleDelete = (id: number) => {
-    if (window.confirm("¿Seguro que quieres eliminar este outfit?")) {
-      // Filtrar y eliminar del localStorage
-      const savedOutfits = JSON.parse(
-        localStorage.getItem("userOutfits") || "[]"
-      );
-      const updatedOutfits = savedOutfits.filter((item: any) => item.id !== id);
-      localStorage.setItem("userOutfits", JSON.stringify(updatedOutfits));
-
-      // Recargar estado
-      loadFeed();
+  const loadFeed = async () => {
+    try {
+      setLoading(true);
+      const data = await OutfitService.getAll();
+      
+      if (Array.isArray(data)) {
+        setFeedItems([...data].reverse());
+      }
+    } catch (error) {
+      console.error("Error al cargar los outfits:", error);
+    } finally {
+      setLoading(false);
     }
   };
 
+  // 2. FILTRADO AUTOMÁTICO
+  // Cada vez que cambie la URL (searchTerm) o los datos, se recalcula esto.
+  const filteredItems = useMemo(() => {
+      if (!searchTerm) return feedItems; 
+
+      return feedItems.filter((outfit) => {
+          const term = searchTerm.toLowerCase();
+          const name = outfit.name?.toLowerCase() || "";
+          return name.includes(term);
+      });
+  }, [searchTerm, feedItems]);
+
   return (
-    <div id="view-outfits-feed" className="container">
+    <div id="view-outfits-feed" className="container fade-in" style={{ marginTop: "20px" }}>
+      
+      {/* Cabecera */}
       <div style={{ marginBottom: "20px" }}>
         <h2>Outfits de la Comunidad</h2>
         <p style={{ color: "var(--text-gray)" }}>
-          Tus publicaciones recientes.
+          Explora los últimos looks subidos por los usuarios.
         </p>
       </div>
 
-      <NavLink
-        to="/add-new-outfit"
-        style={{
-          textDecoration: "none",
-          display: "block",
-          marginBottom: "30px",
-        }}
-      >
-        <button
-          className="btn-primary"
-          style={{ width: "100%", padding: "15px", fontSize: "1.1rem" }}
-        >
-          <i className="fas fa-plus"></i> Subir Nuevo Outfit
-        </button>
-      </NavLink>
-
-      {feedItems.length === 0 ? (
-        <div style={{ textAlign: "center", padding: "40px", color: "#b2bec3" }}>
-          <p>No has subido outfits aún.</p>
+      {/* RESULTADOS */}
+      {loading ? (
+        <div style={{ textAlign: "center", padding: "50px", color: "var(--secondary)" }}>
+          <h3><i className="fas fa-spinner fa-spin"></i> Cargando el feed...</h3>
+        </div>
+      ) : filteredItems.length === 0 ? (
+        <div style={{ textAlign: "center", padding: "50px", color: "#b2bec3", background: "#f9f9f9", borderRadius: 12 }}>
+          {searchTerm ? (
+              <p>No hay resultados para "<strong>{searchTerm}</strong>".</p>
+          ) : (
+              <p>Aún no hay outfits públicos. ¡Sé el primero!</p>
+          )}
         </div>
       ) : (
         <div className="grid">
-          {feedItems.map((outfit) => (
-            <div key={outfit.id} style={{ position: "relative" }}>
-              <ProductCard product={outfit} hideFavorite={false} />
-
-              {/* Botón de Eliminar */}
-              <button
-                onClick={() => handleDelete(outfit.id)}
-                style={{
-                  position: "absolute",
-                  top: "10px",
-                  right: "10px",
-                  background: "#ff7675",
-                  color: "white",
-                  border: "none",
-                  borderRadius: "50%",
-                  width: "30px",
-                  height: "30px",
-                  cursor: "pointer",
-                  boxShadow: "0 2px 5px rgba(0,0,0,0.2)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <i
-                  className="fas fa-trash-alt"
-                  style={{ fontSize: "14px" }}
-                ></i>
-              </button>
+          {filteredItems.map((outfit) => (
+            <div 
+                key={`feed-outfit-${outfit.id}`} 
+                style={{ cursor: "pointer", transition: "transform 0.2s" }}
+                onClick={() => navigate(`/outfit/${outfit.id}`)}
+            >
+              <ProductCard 
+                product={outfit as any}
+              />
             </div>
           ))}
         </div>

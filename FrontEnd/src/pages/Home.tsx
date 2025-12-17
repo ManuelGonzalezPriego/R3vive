@@ -9,10 +9,7 @@ import WelcomeOverlay from "../components/home/WelcomeOverlay";
 import { TypeService } from "../services/typeService";
 import type { Type } from "../models/type/type.model";
 
-// ✅ CAMBIO 1: Aumentado a 15 para llenar mejor pantallas grandes
 const ITEMS_PER_PAGE = 15;
-
-const NAVBAR_HEIGHT = "80px"; 
 
 const Home: React.FC = () => {
   const [activeFilter, setActiveFilter] = useState<Type | null>(null);
@@ -109,7 +106,7 @@ const Home: React.FC = () => {
         }}
       >
         <div style={{ margin: 0, padding: 0 }}>
-           <HeroSection onButtonClick={() => navigate("/outfits")} />
+          <HeroSection onButtonClick={() => navigate("/outfits")} />
         </div>
 
         {/* Barra de Filtros (He reasegurado los estilos Sticky aquí) */}
@@ -139,13 +136,13 @@ const Home: React.FC = () => {
                   key={product.id}
                   product={product}
                   typesMap={typesMap}
+                  
                 />
               ))}
             </div>
           )}
         </div>
 
-        {/* ✅ CAMBIO 2: Paginación Estilizada */}
         {totalPages > 1 && (
           <div style={{ 
             display: "flex", 

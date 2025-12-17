@@ -14,6 +14,7 @@ import OutfitsFeed from "./pages/OutfitsFeed";
 import AdminUsersPage from "./pages/AdminUsersPage";
 import AdminRoute from "./components/adminRoute/AdminRoute";
 import SavedOutfitsPage from "./pages/SavedOutfitsPage";
+import OutfitDetailPage from "./pages/OutfitDetailPage";
 
 interface AppLayoutRouteProps {
   children: ReactNode;
@@ -76,7 +77,6 @@ function App() {
               </AppLayoutRoute>
             }
           />
-
           {/* ✅ LOGIN solo si NO estás autenticado */}
           <Route
             path="/login"
@@ -129,6 +129,8 @@ function App() {
             }
           />
 
+          
+
           <Route
             path="/profile/wardrobe"
             element={
@@ -140,6 +142,7 @@ function App() {
 
           {/* ✅ Favoritos eliminado */}
 
+          <Route path="/outfit/:id" element={<OutfitDetailPage />} />
           <Route
             path="/profile/saved"
             element={
