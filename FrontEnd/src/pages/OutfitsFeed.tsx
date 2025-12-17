@@ -2,10 +2,15 @@ import React, { useEffect, useState, useMemo } from "react";
 import { NavLink, useNavigate, useSearchParams } from "react-router-dom"; // <--- Importamos useSearchParams
 import ProductCard from "../components/common/ProductCard";
 import { OutfitService } from "../services/outfitService"; 
+import { UserService } from "../services/userService";
 import type { Outfit } from '../models/outfit/outfit.model';
 
+interface OutfitWithUser extends Outfit {
+  userName?: string;
+}
+
 const OutfitsFeed = () => {
-  const [feedItems, setFeedItems] = useState<Outfit[]>([]);
+  const [feedItems, setFeedItems] = useState<OutfitWithUser[]>([]);
   const [loading, setLoading] = useState(true);
   
   // 1. LEER EL BUSCADOR DE LA URL (Lo que escribe el Navbar)
@@ -24,7 +29,25 @@ const OutfitsFeed = () => {
       const data = await OutfitService.getAll();
       
       if (Array.isArray(data)) {
-        setFeedItems([...data].reverse());
+        // Cargar usuarios para cada outfit
+        const outfitsWithUsers = await Promise.all(
+          data.map(async (outfit) => {
+            let userName = 'Usuario';
+            if (outfit.userId) {
+              try {
+                const user = await UserService.getOneById(outfit.userId);
+                userName = user.username || 'Usuario';
+                console.log('Usuario cargado:', userName, 'para outfit:', outfit.id);
+              } catch (error) {
+                console.error(`Error cargando usuario ${outfit.userId}:`, error);
+              }
+            }
+            return { ...outfit, userName };
+          })
+        );
+        
+        console.log('Outfits con usuarios cargados:', outfitsWithUsers);
+        setFeedItems([...outfitsWithUsers].reverse());
       }
     } catch (error) {
       console.error("Error al cargar los outfits:", error);
@@ -79,6 +102,7 @@ const OutfitsFeed = () => {
             >
               <ProductCard 
                 product={outfit as any}
+                userName={outfit.userName}
               />
             </div>
           ))}

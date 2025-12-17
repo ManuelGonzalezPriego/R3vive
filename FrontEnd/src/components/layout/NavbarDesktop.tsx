@@ -81,6 +81,9 @@ const NavbarDesktop: React.FC = () => {
             <NavLink to="/outfits" className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}>
               <i className="fas fa-layer-group"></i> Outfits
             </NavLink>
+            <NavLink to="/post" className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}>
+              <i className="fas fa-images"></i> Posts
+            </NavLink>
             {isAdmin && (
               <NavLink to="/admin/users" className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}>
                 <i className="fas fa-users"></i> Usuarios
