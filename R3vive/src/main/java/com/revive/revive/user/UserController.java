@@ -3,6 +3,7 @@ package com.revive.revive.user;
 import com.revive.revive.mapper.MapperUserContext;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -45,6 +46,7 @@ public class UserController {
     }
 
     @PatchMapping("/{id}")
+    @PreAuthorize("@securityUtils.isOwnerOrAdmin(authentication, #id)")
     public ResponseEntity<UserGetDTO> updateUser(@PathVariable Long id,@RequestBody UserDTO user) {
         UserGetDTO updatedUser = this.userService.updateUser(id, user);
         return ResponseEntity.ok(updatedUser);

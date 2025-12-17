@@ -10,6 +10,7 @@ import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -25,6 +26,7 @@ import java.util.List;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfig {
     private final DatabaseUserDetailsService databaseUserDetailsService;
     private final JwtAuthenticationFilter jwtFilter;
@@ -57,15 +59,15 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/v1/auth/**").permitAll()
-                        .requestMatchers("/swagger-ui/**").permitAll()
-                        .requestMatchers("/v3/**").permitAll()
                         .requestMatchers(HttpMethod.POST,"/api/v1/user/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT,"/api/v1/user/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE,"/api/v1/user/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PATCH,"/api/v1/user/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/v1/role").hasRole("ADMIN")
+                        .requestMatchers("/api/v1/auth/**").permitAll()
+                        .requestMatchers("/swagger-ui/**").permitAll()
+                        .requestMatchers("/v3/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/**").permitAll()
+                        .requestMatchers(HttpMethod.PATCH, "/api/v1/user/**").authenticated()
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session ->
