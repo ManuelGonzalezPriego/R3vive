@@ -165,17 +165,38 @@ const AddGarmentToWardrobeForm: React.FC<Props> = ({ onCreated, onClose }) => {
       if (attachToOutfit === "yes" && selectedOutfitId) {
         const outfit = await OutfitService.getOneById(Number(selectedOutfitId));
 
-        const existingTags: TagDTO[] = outfit.tags ?? [];
-        const newTags: TagDTO[] = [
-          ...existingTags,
-          { garmentId: createdGarment.id, x: 50, y: 50 },
-        ];
+        // 1) Tags existentes
+        let existingTags: TagDTO[] = Array.isArray(outfit.tags)
+          ? outfit.tags
+          : [];
 
+        // 2) Si no hay tags pero sí garmentIds (outfits antiguos), los convertimos a tags para no perder prendas
+        if (
+          existingTags.length === 0 &&
+          Array.isArray((outfit as any).garmentIds)
+        ) {
+          existingTags = (outfit as any).garmentIds.map((gid: number) => ({
+            garmentId: gid,
+            x: 50,
+            y: 50,
+          }));
+        }
+
+        // 3) Evitar duplicados
+        const already = new Set(existingTags.map((t) => Number(t.garmentId)));
+        if (!already.has(Number(createdGarment.id))) {
+          existingTags = [
+            ...existingTags,
+            { garmentId: createdGarment.id, x: 50, y: 50 },
+          ];
+        }
+
+        // 4) PATCH con TODOS los tags (esto evita que el backend limpie prendas anteriores)
         await OutfitService.update(outfit.id, {
           name: outfit.name,
           userId: outfit.userId,
-          garmentIds: newTags.map((t) => t.garmentId),
-          tags: newTags,
+          garmentIds: existingTags.map((t) => Number(t.garmentId)), // para TS (aunque el backend usa tags)
+          tags: existingTags,
         } as any);
       }
 
