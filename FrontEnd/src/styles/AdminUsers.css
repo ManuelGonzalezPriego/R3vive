@@ -1,4 +1,4 @@
-/* --- AdminUsers (solo estilos, sin tocar funcionalidad) --- */
+/* --- AdminUsers (Estilos Originales Adaptables) --- */
 
 .admin-users-page {
   padding: 18px 18px 30px;
@@ -17,25 +17,36 @@
   font-weight: 600;
 }
 
-/* Overlay del modal (borroso tipo imagen) */
+/* Overlay del modal */
 .admin-users-modalOverlay {
   background: rgba(10, 15, 20, 0.35) !important;
   backdrop-filter: blur(10px) saturate(120%);
   -webkit-backdrop-filter: blur(10px) saturate(120%);
+  /* Añadido para centrar en cualquier pantalla */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
 }
 
-/* Tarjeta del modal: mantiene tu "modal-content" pero lo deja bonito */
+/* Tarjeta del modal: Mantiene tus 34px y estilo intacto */
 .modal-content.admin-users-modal {
-  text-align: left; /* el global lo centra, aquí lo corregimos */
+  text-align: left;
   border-radius: 34px;
   padding: 26px;
   box-shadow: 0 22px 55px rgba(0, 0, 0, 0.18);
   border: 1px solid rgba(0, 0, 0, 0.04);
   position: relative;
-  overflow: hidden; /* para que el fondo no se salga */
+  overflow: hidden;
+
+  /* AJUSTES DE ADAPTABILIDAD SIN CAMBIAR TU ESTILO */
+  width: 100%;
+  max-width: 580px;      /* Se encoge si la pantalla es menor a 580px */
+  max-height: 90vh;      /* Evita que se salga por arriba/abajo */
+  overflow-y: auto;      /* Permite scroll interno si el contenido es largo */
 }
 
-/* Fondo suave tipo “glow” como tus otras cards */
+/* Fondo glow - INTACTO */
 .modal-content.admin-users-modal::before {
   content: "";
   position: absolute;
@@ -64,17 +75,10 @@
 }
 
 @keyframes adminUsersPop {
-  from {
-    transform: translateY(6px) scale(0.99);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0) scale(1);
-    opacity: 1;
-  }
+  from { transform: translateY(6px) scale(0.99); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
 }
 
-/* Cabecera modal */
 .admin-users-modalTop {
   display: flex;
   align-items: flex-start;
@@ -128,7 +132,6 @@
   background: rgba(255, 255, 255, 0.7);
 }
 
-/* Bloque usuario */
 .admin-users-modalUser {
   margin-top: 18px;
   display: flex;
@@ -189,7 +192,6 @@
   color: var(--dark);
 }
 
-/* Separador */
 .admin-users-divider {
   height: 1px;
   background: rgba(0, 0, 0, 0.08);
@@ -198,7 +200,6 @@
   z-index: 1;
 }
 
-/* Alert */
 .admin-users-alert {
   background: rgba(255, 118, 117, 0.12);
   border: 1px solid rgba(255, 118, 117, 0.35);
@@ -211,7 +212,6 @@
   z-index: 1;
 }
 
-/* Form */
 .admin-users-form {
   position: relative;
   z-index: 1;
@@ -248,8 +248,7 @@
   padding: 14px 14px;
   font-size: 16px;
   outline: none;
-  transition: border-color 0.12s ease, box-shadow 0.12s ease,
-    background 0.12s ease;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
 }
 
 .admin-users-field input:focus,
@@ -267,7 +266,6 @@
   line-height: 1.25;
 }
 
-/* Botón guardar */
 .admin-users-modalActions {
   margin-top: 18px;
   display: flex;
