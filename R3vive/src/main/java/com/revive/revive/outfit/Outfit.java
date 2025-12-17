@@ -52,6 +52,19 @@ public class Outfit {
         garment.setOutfit(null);
     }
 
+    @OneToMany(mappedBy = "outfit", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<OutfitTag> tags = new ArrayList<>();
+
+    public void addTag(OutfitTag tag) {
+        tags.add(tag);
+        tag.setOutfit(this);
+    }
+
+    public void removeTag(OutfitTag tag) {
+        tags.remove(tag);
+        tag.setOutfit(null);
+    }
+
     @Override
     public String toString(){
         return "Outfit{name='" + name + "'}";

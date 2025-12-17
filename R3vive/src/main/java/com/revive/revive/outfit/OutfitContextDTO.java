@@ -11,5 +11,6 @@ public class OutfitContextDTO {
     private String name;
     private Long userId;
     private List<Long> garmentIds;
+    private List<TagDTO> tags;
     private List<String> imageUrls = new ArrayList<>();
 }

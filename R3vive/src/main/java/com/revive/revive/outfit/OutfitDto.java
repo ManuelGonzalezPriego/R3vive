@@ -9,4 +9,5 @@ public class OutfitDto {
     private String name;
     private List<Long> garmentIds;
     private Long userId;
+    private List<TagDTO> tags;
 }

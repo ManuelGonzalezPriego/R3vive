@@ -1,14 +1,11 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom"; // Ya no necesitamos useLocation aquí
 import { useAuth } from "../context/AuthContext";
 import { OutfitService } from "../services/outfitService";
+import type { Outfit, TagDTO, CreateOutfitDTO } from "../models/outfit/outfit.model";
 import { GarmentService } from "../services/garmentService";
-import type { Outfit, CreateOutfitDTO } from "../models/outfit/outfit.model";
 
-// --- Tipos para los puntitos ---
-type Tag = { id: number; x: number | null; y: number | null; garmentId: number };
-
-// --- Helpers de Imagen ---
+// Helpers de Imagen
 const resolveImageUrl = (url?: string): string | null => {
   if (!url) return null;
   if (url.startsWith("http") || url.startsWith("data:")) return url;
@@ -18,7 +15,7 @@ const resolveImageUrl = (url?: string): string | null => {
 
 const resolveOutfitImage = (outfit: Outfit | null) => {
   const raw = outfit?.imageUrls?.[0] ?? null;
-  return resolveImageUrl(raw);
+  return resolveImageUrl(raw!);
 };
 
 const resolveGarmentImage = (g: any) => {
@@ -42,8 +39,9 @@ const OutfitDetailPage: React.FC = () => {
 
   // Estados de Edición
   const [isEditing, setIsEditing] = useState(false);
-  const [tags, setTags] = useState<Tag[]>([]);
-  const [tempTag, setTempTag] = useState<Omit<Tag, "id"> | null>(null);
+  
+  const [tags, setTags] = useState<TagDTO[]>([]);
+  const [tempTag, setTempTag] = useState<Partial<TagDTO> | null>(null);
   const [outfitName, setOutfitName] = useState("");
 
   const isOwner = useMemo(() => {
@@ -81,29 +79,24 @@ const OutfitDetailPage: React.FC = () => {
         try {
               foundOutfit = await OutfitService.getOneById(Number(paramId));
         } catch {
-              const all = await OutfitService.getAll();
-              foundOutfit = all.find(o => Number(o.id) === Number(paramId)) || null;
+              console.error("Error fetching specific outfit");
         }
 
         if (foundOutfit) {
           setOutfit(foundOutfit);
           setOutfitName(foundOutfit.name || "");
           
-          const serverGarmentIds = foundOutfit.garmentIds || [];
-          const tagMap = JSON.parse(localStorage.getItem("outfitTags") || "{}");
-          const localTags = tagMap[String(foundOutfit.id)] || [];
+          const serverTags = foundOutfit.tags || [];
+          const localTagsMap = JSON.parse(localStorage.getItem("outfitTags") || "{}");
+          const myLocalTags = localTagsMap[String(foundOutfit.id)] || [];
 
-          const reconstructedTags: Tag[] = serverGarmentIds.map((gId: number) => {
-              const savedTag = localTags.find((t: any) => Number(t.garmentId) === Number(gId));
-              return {
-                  id: savedTag?.id || Date.now() + Math.random(),
-                  x: savedTag?.x ?? null,
-                  y: savedTag?.y ?? null,
-                  garmentId: gId
-              };
-          });
-
-          setTags(reconstructedTags);
+          if (serverTags.length > 0) {
+              setTags(serverTags);
+          } else if (myLocalTags.length > 0) {
+              setTags(myLocalTags);
+          } else {
+              setTags([]);
+          }
         }
 
       } catch (error) {
@@ -134,12 +127,17 @@ const OutfitDetailPage: React.FC = () => {
      if (tags.some(t => Number(t.garmentId) === Number(tempTag.garmentId))) {
          return alert("Esa prenda ya está puesta.");
      }
-     setTags(prev => [...prev, { id: Date.now(), ...tempTag }]);
+     const newTag: TagDTO = {
+         garmentId: tempTag.garmentId,
+         x: tempTag.x!,
+         y: tempTag.y!
+     };
+     setTags(prev => [...prev, newTag]);
      setTempTag(null);
   };
 
-  const removeTag = (tagId: number) => {
-      setTags(prev => prev.filter(t => t.id !== tagId));
+  const removeTag = (garmentId: number) => {
+      setTags(prev => prev.filter(t => t.garmentId !== garmentId));
   };
 
   const handleSaveChanges = async () => {
@@ -148,16 +146,18 @@ const OutfitDetailPage: React.FC = () => {
         const updatePayload: CreateOutfitDTO = { 
             name: outfitName,
             userId: Number(outfit.userId),
-            garmentIds: tags.map(t => Number(t.garmentId))
+            tags: tags 
         };
-
         const updatedOutfit = await OutfitService.update(Number(outfit.id), updatePayload);
-
-        const tagMap = JSON.parse(localStorage.getItem("outfitTags") || "{}");
-        tagMap[String(outfit.id)] = tags; 
-        localStorage.setItem("outfitTags", JSON.stringify(tagMap));
-
         setOutfit(updatedOutfit);
+        
+        if (updatedOutfit.tags && updatedOutfit.tags.length > 0) {
+             setTags(updatedOutfit.tags);
+             const localTagsMap = JSON.parse(localStorage.getItem("outfitTags") || "{}");
+             delete localTagsMap[String(outfit.id)];
+             localStorage.setItem("outfitTags", JSON.stringify(localTagsMap));
+        }
+
         setIsEditing(false);
         setTempTag(null);
         alert("¡Guardado correctamente!");
@@ -172,9 +172,6 @@ const OutfitDetailPage: React.FC = () => {
     try {
         if (outfit?.id) {
             await OutfitService.DeleteById(Number(outfit.id));
-            const tagMap = JSON.parse(localStorage.getItem("outfitTags") || "{}");
-            delete tagMap[String(outfit.id)];
-            localStorage.setItem("outfitTags", JSON.stringify(tagMap));
             navigate("/profile/saved");
         }
     } catch (e) {
@@ -183,7 +180,6 @@ const OutfitDetailPage: React.FC = () => {
   };
 
   // --- RENDER ---
-  
   if (loading) return <div className="container" style={{marginTop: 50, textAlign: 'center'}}>Cargando...</div>;
   if (!outfit) return <div className="container" style={{marginTop: 50, textAlign: 'center'}}>No encontrado.</div>;
 
@@ -192,26 +188,19 @@ const OutfitDetailPage: React.FC = () => {
   return (
     <div className="container fade-in" style={{ marginTop: "20px", paddingBottom: 40 }}>
       
-      {/* CABECERA: Volver y Botones de Acción */}
+      {/* CABECERA */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
-         
-         {/* --- CAMBIO AQUÍ: Volver estilizado --- */}
+         {/* Botón Volver Sencillo: vuelve atrás en el historial general */}
          <div 
-            onClick={() => navigate(-1)}
+            onClick={() => navigate(-2)}
             style={{ 
-                cursor: "pointer", 
-                color: "#666", 
-                fontWeight: 600,
-                display: "flex",
-                alignItems: "center",
-                gap: "8px",
-                fontSize: "1rem"
+                cursor: "pointer", color: "#666", fontWeight: 600,
+                display: "flex", alignItems: "center", gap: "8px", fontSize: "1rem"
             }}
          >
             <i className="fas fa-arrow-left"></i> Volver
          </div>
          
-         {/* Botones Derecha */}
          {isOwner && !isEditing && (
              <div style={{display:'flex', gap: 10}}>
                  <button className="btn-secondary" onClick={() => setIsEditing(true)}>Editar</button>
@@ -222,7 +211,12 @@ const OutfitDetailPage: React.FC = () => {
          {isEditing && (
              <div style={{display:'flex', gap: 10}}>
                  <button className="btn-primary" onClick={handleSaveChanges}>Guardar</button>
-                 <button className="btn-secondary" onClick={() => { setIsEditing(false); setTempTag(null); }}>Cancelar</button>
+                 <button className="btn-secondary" onClick={() => { 
+                     setIsEditing(false); 
+                     setTempTag(null);
+                     setTags(outfit.tags || tags); 
+                     setOutfitName(outfit.name);
+                 }}>Cancelar</button>
              </div>
          )}
       </div>
@@ -239,7 +233,7 @@ const OutfitDetailPage: React.FC = () => {
           <h2 style={{ marginBottom: 20 }}>{outfit.name}</h2>
       )}
 
-      {/* --- Resto del Layout (Imagen y Lista) --- */}
+      {/* --- Layout --- */}
       <div className="upload-layout">
         
         {/* IMAGEN */}
@@ -265,23 +259,17 @@ const OutfitDetailPage: React.FC = () => {
                 <img 
                     src={outfitImgUrl} 
                     alt="outfit" 
-                    style={{
-                        width: '100%', 
-                        height: '100%', 
-                        objectFit: 'cover',
-                        pointerEvents: 'none'
-                    }} 
+                    style={{ width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none' }} 
                 />
             ) : (
                 <div style={{color: '#999'}}>Sin imagen</div>
             )}
 
-            {tags.map((t) => {
-                if (t.x === null || t.y === null) return null;
+            {tags.map((t, idx) => {
                 const g = wardrobeById.get(Number(t.garmentId));
                 return (
                   <div
-                    key={t.id}
+                    key={t.id || `temp-${idx}`}
                     className="tag-point"
                     style={{ left: `${t.x}%`, top: `${t.y}%` }}
                   >
@@ -290,7 +278,7 @@ const OutfitDetailPage: React.FC = () => {
                 );
             })}
 
-            {tempTag && (
+            {tempTag && tempTag.x !== undefined && (
                 <div 
                     className="tag-point active" 
                     style={{ left: `${tempTag.x}%`, top: `${tempTag.y}%` }} 
@@ -326,26 +314,25 @@ const OutfitDetailPage: React.FC = () => {
                 <div className="tag-form-card" style={{ width: "100%", maxWidth: 'none' }}>
                     <h4>Prendas ({tags.length})</h4>
                     <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 10 }}>
-                        {tags.map((t) => {
+                        {tags.map((t, idx) => {
                             const g = wardrobeById.get(Number(t.garmentId));
                             const gImg = g ? resolveGarmentImage(g) : null;
                             
                             return (
                                 <div 
-                                    key={t.id} 
+                                    key={t.id || `list-${idx}`} 
                                     onClick={() => {
+                                        // -------------------------------------------------------------
+                                        // NAVEGACIÓN SIMPLE (Sin state, sin lios)
+                                        // -------------------------------------------------------------
                                         if (!isEditing && g?.id) {
                                             navigate(`/item/${g.id}`);
                                         }
                                     }}
                                     style={{
-                                        display: "flex", 
-                                        gap: 10, 
-                                        padding: 10, 
-                                        border: "1px solid #eee", 
-                                        borderRadius: 8, 
-                                        alignItems: 'center', 
-                                        backgroundColor: 'white',
+                                        display: "flex", gap: 10, padding: 10, 
+                                        border: "1px solid #eee", borderRadius: 8, 
+                                        alignItems: 'center', backgroundColor: 'white',
                                         cursor: isEditing ? "default" : "pointer", 
                                         transition: "background 0.2s"
                                     }}
@@ -361,16 +348,12 @@ const OutfitDetailPage: React.FC = () => {
                                         <div style={{fontWeight: 'bold', fontSize: '0.9rem'}}>
                                             {g?.name || "Cargando..."}
                                         </div>
-                                        {(t.x === null && isEditing) && (
-                                            <small style={{color:'orange'}}>Falta ubicar en foto</small>
-                                        )}
                                     </div>
-
                                     {isEditing && (
                                         <button 
                                             onClick={(e) => {
                                                 e.stopPropagation(); 
-                                                removeTag(t.id);
+                                                removeTag(t.garmentId);
                                             }} 
                                             style={{border:'none', background:'transparent', color:'red', cursor:'pointer'}}
                                         >
@@ -380,6 +363,7 @@ const OutfitDetailPage: React.FC = () => {
                                 </div>
                             )
                         })}
+                        {tags.length === 0 && <div style={{color:'#888', fontStyle:'italic'}}>No hay prendas etiquetadas.</div>}
                     </div>
                 </div>
             )}

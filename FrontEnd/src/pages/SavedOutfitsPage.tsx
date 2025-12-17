@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import ProductCard from "../components/common/ProductCard";
 import { useAuth } from "../context/AuthContext";
-import { OutfitService } from "../services/outfitService";
+import { OutfitService } from "../services/outfitService"; // Import actualizado
 import type { Outfit } from "../models/outfit/outfit.model";
 
 const SavedOutfitsPage: React.FC = () => {
@@ -32,7 +32,6 @@ const SavedOutfitsPage: React.FC = () => {
       {items.length === 0 ? (
         <div className="empty-state-form">
           <p>No tienes outfits guardados.</p>
-          {/* Botón de subir (Sin el buscador extra, porque ya está arriba) */}
           <NavLink
             to="/add-new-outfit"
             style={{ textDecoration: "none", display: "block", marginBottom: "30px" }}
@@ -63,10 +62,12 @@ const SavedOutfitsPage: React.FC = () => {
               <div 
                 key={outfit.id} 
                 style={{ cursor: "pointer", transition: "transform 0.2s" }}
-                onClick={() => navigate(`/outfit/${outfit.id}`)} // <--- AQUÍ LA MAGIA
+                onClick={() => navigate(`/outfit/${outfit.id}`)}
                 onMouseEnter={(e) => e.currentTarget.style.transform = "scale(1.02)"}
                 onMouseLeave={(e) => e.currentTarget.style.transform = "scale(1)"}
               >
+                {/* ProductCard probablemente necesite ajustes si usa garmentIds internamente, 
+                    pero visualmente suele usar solo imagen y nombre */}
                 <ProductCard product={outfit as any} />
               </div>
             ))}

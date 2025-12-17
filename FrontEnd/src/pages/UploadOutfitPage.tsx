@@ -117,6 +117,7 @@ const UploadOutfitPage: React.FC = () => {
   };
 
   const handlePublish = async () => {
+    // 1. Validaciones básicas
     if (!id) {
       navigate("/login");
       return;
@@ -136,21 +137,43 @@ const UploadOutfitPage: React.FC = () => {
     const name = outfitName.trim() || "Outfit";
 
     try {
-      // ✅ 1) Crear en BACKEND (Swagger)
-      const created = await OutfitService.create(
+      console.log("Enviando datos...", { name, garmentIds });
+
+      // ✅ 2) Crear en BACKEND
+      // 'response' contiene lo que devuelve el servicio (response.data)
+      const response = await OutfitService.create(
         { name, userId: id, garmentIds },
         [photoFile]
       );
 
-      // ✅ 2) Guardar tags (x,y) en localStorage porque backend no los guarda
-      const tagMap = JSON.parse(localStorage.getItem("outfitTags") || "{}");
-      tagMap[String(created.id)] = tags;
-      localStorage.setItem("outfitTags", JSON.stringify(tagMap));
+      console.log("Respuesta del servidor:", response);
 
-      // ✅ 3) Redirigir a Mis Outfits y abrirlo grande
-      navigate(`/profile/saved?outfitId=${created.id}`);
+      const createdId = response?.id || response?.data?.id;
+
+      if (!createdId) {
+        console.error("ERROR: No se recibió un ID válido", response);
+        alert("El outfit se creó pero no pudimos recuperar su ID. Revisa la consola.");
+        return;
+      }
+
+      console.log("ID Recuperado correctamente:", createdId);
+
+      // ✅ 3) Guardar tags (x,y) en localStorage usando el ID REAL
+      const storageKey = "outfitTags";
+      const tagMap = JSON.parse(localStorage.getItem(storageKey) || "{}");
+      
+      // Forzamos que la clave sea string
+      tagMap[String(createdId)] = tags;
+      
+      localStorage.setItem(storageKey, JSON.stringify(tagMap));
+      console.log("Tags guardados en local para ID:", createdId);
+
+      // ✅ 4) Redirigir a la vista de detalle
+      // Asegúrate de usar la misma ruta que tienes definida en tus rutas (App.tsx)
+      navigate(`/profile/saved?outfitId=${createdId}`);
+
     } catch (e) {
-      console.error(e);
+      console.error("Error fatal creando outfit:", e);
       alert("Error creando el outfit en el servidor.");
     }
   };

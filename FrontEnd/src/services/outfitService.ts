@@ -1,6 +1,6 @@
 import axios from "axios";
-import type { CreateOutfitDTO, Outfit } from "../models/outfit/outfit.model";
 import { postToken } from "./cookieService";
+import type { CreateOutfitDTO, Outfit } from "../models/outfit/outfit.model";
 
 const api = axios.create({
   baseURL: "http://localhost:8080/api/v1/outfit",
@@ -28,6 +28,7 @@ export const OutfitService = {
   create: async (data: CreateOutfitDTO, files: File[]) => {
     const formData = new FormData();
 
+    // Enviamos el objeto JSON como string
     formData.append(
       "outfit",
       new Blob([JSON.stringify(data)], { type: "application/json" })
