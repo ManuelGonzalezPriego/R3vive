@@ -36,8 +36,6 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, typesMap, userName =
   const hasPrice = typeof product.price === "number" && product.price > 0;
   const displayPrice = hasPrice ? `${product.price!.toFixed(2)} €` : "Intercambio";
 
-  console.log('ProductCard - userName:', userName, 'product:', product);
-
   const isOutfit = Array.isArray((product as any).garmentIds);
   const path = product?.id
     ? isOutfit

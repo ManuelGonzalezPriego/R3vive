@@ -128,7 +128,7 @@ const UserWardrobe: React.FC = () => {
           flexWrap: "wrap",
         }}
       >
-        <h2 style={{ margin: 0 }}>Mi Armario Completo</h2>
+        <h2 style={{ margin: 0 }}>Mi Armario</h2>
 
         <button
           type="button"

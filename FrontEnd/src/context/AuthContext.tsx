@@ -1,5 +1,7 @@
 import React, { createContext, useEffect, useState, useContext } from "react";
 import type { UserState, AuthContextType } from "../types/authTypes";
+// Asegúrate de importar el tipo de usuario si lo necesitas para tipado estricto, 
+// o usa 'any' si prefieres flexibilidad rápida.
 import type { ReactNode } from "react";
 import { AuthService } from "../services/authService";
 import { deleteCookie, getCookie } from "../services/cookieService";
@@ -55,7 +57,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
     };
   }, []);
 
-  // ✅ CAMBIO: al hacer login, además de setear flags, pedimos /me para tener avatar/role/etc
+  // ✅ al hacer login
   const login = async (id: number, username: string, tokens: number) => {
     // set rápido para que la UI responda al instante
     setUserState((prev) => ({
@@ -73,17 +75,28 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
       setUserState((prev) => ({
         ...prev,
         user: me,
-        // por si el backend devuelve un username diferente/canonizado
         username: me.username ?? prev.username,
         id: me.id ?? prev.id,
       }));
     } catch {
-      // si falla, no rompemos la sesión; el navbar usará username fallback
+      // si falla, no rompemos la sesión
     }
   };
 
   const setUser = (u: any) => {
     setUserState((prev) => ({ ...prev, user: u }));
+  };
+
+  // ✅ NUEVA FUNCIÓN: Permite actualizar datos parciales (solo avatar, solo nombre, etc.)
+  // sin borrar el resto de datos del usuario y actualizando la vista al instante.
+  const updateUser = (data: any) => {
+    setUserState((prev) => ({
+      ...prev,
+      // 1. Si viene un username nuevo, actualizamos el nivel superior
+      username: data.username ?? prev.username,
+      // 2. Mezclamos el objeto usuario existente con los nuevos datos
+      user: prev.user ? { ...prev.user, ...data } : prev.user,
+    }));
   };
 
   const logout = () => {
@@ -98,7 +111,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
     }));
   };
 
-  const value = { ...userState, login, logout, updateTokens, setUser };
+  // ✅ AÑADIDO 'updateUser' AL VALUE
+  const value = { ...userState, login, logout, updateTokens, setUser, updateUser };
+  
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 

@@ -66,7 +66,6 @@ const MainLayout: React.FC<MainLayoutProps> = ({ children, setSearchTerm }) => {
     <>
       <div className="header-mobile">
         <h1>R3vive</h1>
-
         {/* ✅ SOLO si está logueado mostramos acceso a /profile */}
         {isAuthenticated && (
           <NavLink to="/profile" className="header-profile-pill">

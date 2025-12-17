@@ -3,39 +3,24 @@ import { UserService } from "../services/userService";
 import { RoleService } from "../services/roleService";
 import type { UserContextDTO } from "../types/UserContextDTO";
 import "../styles/AdminUsers.css";
-
-type EditForm = {
-  username: string;
-  email: string;
-  avatar: string;
-  password: string;
-  roleId: number;
-};
+import { UserEditForm } from '../components/user/UserEditForm';
 
 const AdminUsersPage: React.FC = () => {
   const [users, setUsers] = useState<UserContextDTO[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
   const [query, setQuery] = useState("");
 
+  // Control del modal
   const [editingUser, setEditingUser] = useState<UserContextDTO | null>(null);
   const [saving, setSaving] = useState(false);
-
-  const [deletingId, setDeletingId] = useState<number | null>(null);
   const [actionError, setActionError] = useState("");
 
-  const [rolesLoading, setRolesLoading] = useState(true);
+  // Roles
   const [roleIds, setRoleIds] = useState<{ ADMIN?: number; USER?: number }>({});
+  const [deletingId, setDeletingId] = useState<number | null>(null);
 
-  const [form, setForm] = useState<EditForm>({
-    username: "",
-    email: "",
-    avatar: "",
-    password: "",
-    roleId: 0,
-  });
-
+  // --- Carga Inicial ---
   const refreshUsers = async () => {
     setLoading(true);
     setError("");
@@ -51,27 +36,21 @@ const AdminUsersPage: React.FC = () => {
 
   const loadRoleIds = async () => {
     try {
-      setRolesLoading(true);
       const roles: any[] = await RoleService.getAll();
       const admin = roles.find((r) => (r.role ?? r.name) === "ADMIN");
       const user = roles.find((r) => (r.role ?? r.name) === "USER");
       setRoleIds({ ADMIN: admin?.id, USER: user?.id });
     } catch (e) {
       console.error(e);
-      setRoleIds({});
-    } finally {
-      setRolesLoading(false);
     }
   };
 
   useEffect(() => {
-    (async () => {
-      await refreshUsers();
-      await loadRoleIds();
-    })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    refreshUsers();
+    loadRoleIds();
   }, []);
 
+  // --- Filtrado ---
   const filteredUsers = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return users;
@@ -83,59 +62,26 @@ const AdminUsersPage: React.FC = () => {
     });
   }, [users, query]);
 
-  const initialsOf = (name?: string) => {
-    const base = (name ?? "?").trim();
-    if (!base) return "?";
-    return base
-      .split(" ")
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((p) => p[0]?.toUpperCase())
-      .join("");
-  };
-
-  const openEdit = (u: UserContextDTO) => {
-    setActionError("");
-    setEditingUser(u);
-    setForm({
-      username: u.username ?? "",
-      email: u.email ?? "",
-      avatar: u.avatar ?? "",
-      password: "",
-      roleId: u.role?.id ?? 0,
-    });
-  };
-
-  const closeEdit = () => {
-    setEditingUser(null);
-    setActionError("");
-    setForm({ username: "", email: "", avatar: "", password: "", roleId: 0 });
-  };
-
-  const saveEdit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  // --- Handlers ---
+  const handleUpdateUser = async (formData: any) => {
     if (!editingUser) return;
-
     setActionError("");
+    setSaving(true);
 
     try {
-      setSaving(true);
-
       await UserService.update(editingUser.id, {
-        username: form.username,
-        email: form.email,
-        avatar: form.avatar,
-        password: form.password,
-        roleId: Number(form.roleId),
-      } as any);
+        username: formData.username,
+        email: formData.email,
+        avatar: formData.avatar,
+        password: formData.password,
+        roleId: Number(formData.roleId),
+      });
 
       await refreshUsers();
-      closeEdit();
+      setEditingUser(null); // Cierra el modal al terminar con éxito
     } catch (err) {
       console.error(err);
-      setActionError(
-        "No se pudo actualizar el usuario (token/permisos o payload)."
-      );
+      setActionError("Error al actualizar. Revisa los permisos o datos.");
     } finally {
       setSaving(false);
     }
@@ -143,38 +89,33 @@ const AdminUsersPage: React.FC = () => {
 
   const deleteUser = async (u: UserContextDTO) => {
     setActionError("");
-    const ok = window.confirm(
-      `¿Eliminar a "${u.username}"? Esta acción no se puede deshacer.`
-    );
-    if (!ok) return;
+    if (!window.confirm(`¿Eliminar a "${u.username}"? Irreversible.`)) return;
 
     try {
       setDeletingId(u.id);
       await UserService.DeleteById(u.id);
       setUsers((prev) => prev.filter((x) => x.id !== u.id));
     } catch (err) {
-      console.error(err);
-      setActionError("No se pudo eliminar el usuario (token/permisos).");
+      setActionError("No se pudo eliminar el usuario.");
     } finally {
       setDeletingId(null);
     }
   };
 
+  // Helper visual para la tabla (si quieres mantenerlo aquí para la tabla)
+  const getInitials = (name?: string) => (name ? name.slice(0, 2).toUpperCase() : "??");
+
   if (error) return <p>{error}</p>;
 
   return (
     <div className="fade-in admin-users-page">
+      {/* Topbar y Search... (Igual que antes) */}
       <div className="admin-users-topbar">
         <div>
           <h2 className="admin-users-title">Usuarios</h2>
           <p className="admin-users-subtitle">Gestor de usuarios (admin)</p>
         </div>
-
-        <button
-          className="btn-secondary"
-          onClick={refreshUsers}
-          disabled={loading}
-        >
+        <button className="btn-secondary" onClick={refreshUsers} disabled={loading}>
           <i className="fa-solid fa-arrows-rotate" style={{ marginRight: 8 }} />
           Recargar
         </button>
@@ -182,14 +123,13 @@ const AdminUsersPage: React.FC = () => {
 
       <div className="admin-users-toolbar">
         <div className="admin-users-search">
-          <i className="fa-solid fa-magnifying-glass" aria-hidden="true" />
+          <i className="fa-solid fa-magnifying-glass" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Buscar por nombre, email o rol…"
+            placeholder="Buscar..."
           />
         </div>
-
         <div className="admin-users-count">
           <span>{filteredUsers.length}</span> usuarios
         </div>
@@ -197,14 +137,9 @@ const AdminUsersPage: React.FC = () => {
 
       {actionError && <div className="admin-users-alert">{actionError}</div>}
 
+      {/* Tabla de Usuarios */}
       {loading ? (
-        <div className="admin-users-empty">
-          <i
-            className="fa-solid fa-spinner fa-spin"
-            style={{ marginRight: 8 }}
-          />
-          Cargando usuarios…
-        </div>
+        <div className="admin-users-empty"><i className="fa-solid fa-spinner fa-spin" /> Cargando...</div>
       ) : (
         <div className="admin-users-tableWrap">
           <table className="admin-users-table">
@@ -217,58 +152,43 @@ const AdminUsersPage: React.FC = () => {
                 <th style={{ width: 140, textAlign: "right" }}>Acciones</th>
               </tr>
             </thead>
-
             <tbody>
               {filteredUsers.map((u) => {
-                const role = u.role?.role ?? "—";
-                const roleClass = role === "ADMIN" ? "admin" : "user";
                 const isDeleting = deletingId === u.id;
-
                 return (
                   <tr key={u.id}>
                     <td>
                       {u.avatar ? (
-                        <img
-                          src={u.avatar}
-                          alt={u.username}
-                          className="admin-users-avatar"
-                        />
+                        <img src={u.avatar} alt="avatar" className="admin-users-avatar" />
                       ) : (
-                        <div className="admin-users-avatarFallback">
-                          {initialsOf(u.username)}
-                        </div>
+                        <div className="admin-users-avatarFallback">{getInitials(u.username)}</div>
                       )}
                     </td>
-
                     <td>
                       <div className="admin-users-nameCell">
                         <div className="admin-users-name">{u.username}</div>
                         <div className="admin-users-id">ID: {u.id}</div>
                       </div>
                     </td>
-
                     <td>
-                      <span className={`role-badge ${roleClass}`}>{role}</span>
+                      <span className={`role-badge ${u.role?.role === "ADMIN" ? "admin" : "user"}`}>
+                        {u.role?.role ?? "—"}
+                      </span>
                     </td>
-
                     <td className="admin-users-email">{u.email}</td>
-
                     <td style={{ textAlign: "right" }}>
                       <div className="admin-users-actions">
                         <button
                           className="btn-secondary admin-action-btn admin-action-edit"
-                          onClick={() => openEdit(u)}
+                          onClick={() => { setActionError(""); setEditingUser(u); }}
                           disabled={isDeleting}
-                          title="Editar"
                         >
                           <i className="fa-solid fa-pen-to-square" />
                         </button>
-
                         <button
                           className="btn-confirm admin-action-btn admin-action-delete"
                           onClick={() => deleteUser(u)}
                           disabled={isDeleting}
-                          title="Eliminar"
                         >
                           <i className="fa-solid fa-trash" />
                         </button>
@@ -277,177 +197,38 @@ const AdminUsersPage: React.FC = () => {
                   </tr>
                 );
               })}
-
-              {filteredUsers.length === 0 && (
-                <tr>
-                  <td colSpan={5}>
-                    <div className="admin-users-empty">
-                      No hay usuarios que coincidan con la búsqueda.
-                    </div>
-                  </td>
-                </tr>
-              )}
             </tbody>
           </table>
         </div>
       )}
 
-      {/* Modal editar bonito */}
+      {/* MODAL SIMPLIFICADO */}
       {editingUser && (
-        <div
-          className="modal-overlay admin-users-modalOverlay"
-          onClick={closeEdit}
-        >
-          <div
-            className="modal-content admin-users-modal admin-users-modalEnter"
-            onClick={(e) => e.stopPropagation()}
-          >
+        <div className="modal-overlay admin-users-modalOverlay" onClick={() => setEditingUser(null)}>
+          <div className="modal-content admin-users-modal admin-users-modalEnter" onClick={(e) => e.stopPropagation()}>
+            
+            {/* Cabecera del modal */}
             <div className="admin-users-modalTop">
               <div className="admin-users-modalTitle">
-                <div className="admin-users-modalIcon">
-                  <i className="fa-solid fa-user-pen" />
-                </div>
+                <div className="admin-users-modalIcon"><i className="fa-solid fa-user-pen" /></div>
                 <div>
                   <h3>Editar usuario</h3>
-                  <p>Actualiza datos y rol. Guarda para aplicar cambios.</p>
                 </div>
               </div>
-
-              <button
-                className="btn-secondary admin-users-closeBtn"
-                type="button"
-                onClick={closeEdit}
-              >
+              <button className="btn-secondary admin-users-closeBtn" onClick={() => setEditingUser(null)}>
                 <i className="fa-solid fa-xmark" />
               </button>
             </div>
 
-            {actionError && (
-              <div className="admin-users-alert">{actionError}</div>
-            )}
-
-            <div className="admin-users-modalUser">
-              {editingUser.avatar ? (
-                <img
-                  src={editingUser.avatar}
-                  alt={editingUser.username}
-                  className="admin-users-modalAvatar"
-                />
-              ) : (
-                <div className="admin-users-modalAvatarFallback">
-                  {initialsOf(editingUser.username)}
-                </div>
-              )}
-
-              <div className="admin-users-modalUserInfo">
-                <div className="admin-users-modalUserName">
-                  {editingUser.username}
-                </div>
-                <div className="admin-users-modalUserEmail">
-                  {editingUser.email}
-                </div>
-                <div className="admin-users-modalUserMeta">
-                  <span className="admin-users-miniPill">
-                    ID: {editingUser.id}
-                  </span>
-                  <span className="admin-users-miniPill">
-                    Rol actual: {editingUser.role?.role ?? "—"}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="admin-users-divider" />
-
-            <form onSubmit={saveEdit} className="admin-users-form">
-              <div className="admin-users-grid admin-users-gridPretty">
-                <div className="admin-users-field">
-                  <label>Nombre</label>
-                  <input
-                    value={form.username}
-                    onChange={(e) =>
-                      setForm((p) => ({ ...p, username: e.target.value }))
-                    }
-                    required
-                  />
-                </div>
-
-                <div className="admin-users-field">
-                  <label>Email</label>
-                  <input
-                    type="email"
-                    value={form.email}
-                    onChange={(e) =>
-                      setForm((p) => ({ ...p, email: e.target.value }))
-                    }
-                    required
-                  />
-                </div>
-
-                <div className="admin-users-field">
-                  <label>Rol</label>
-                  <select
-                    value={form.roleId}
-                    onChange={(e) =>
-                      setForm((p) => ({ ...p, roleId: Number(e.target.value) }))
-                    }
-                    disabled={rolesLoading || (!roleIds.ADMIN && !roleIds.USER)}
-                    required
-                  >
-                    {roleIds.ADMIN && (
-                      <option value={roleIds.ADMIN}>ADMIN</option>
-                    )}
-                    {roleIds.USER && <option value={roleIds.USER}>USER</option>}
-                    {!roleIds.ADMIN && !roleIds.USER && (
-                      <option value={form.roleId}>Actual</option>
-                    )}
-                  </select>
-                  {rolesLoading && (
-                    <div className="admin-users-helper">Cargando roles…</div>
-                  )}
-                </div>
-
-                <div className="admin-users-field admin-users-full">
-                  <label>Avatar (URL)</label>
-                  <input
-                    value={form.avatar}
-                    onChange={(e) =>
-                      setForm((p) => ({ ...p, avatar: e.target.value }))
-                    }
-                    placeholder="https://…"
-                  />
-                  <div className="admin-users-helper">
-                    Opcional. Si está vacío se mostrará el avatar por defecto.
-                  </div>
-                </div>
-
-                <div className="admin-users-field admin-users-full">
-                  <label>Nueva contraseña</label>
-                  <input
-                    type="password"
-                    value={form.password}
-                    onChange={(e) =>
-                      setForm((p) => ({ ...p, password: e.target.value }))
-                    }
-                    placeholder="Inserta la nueva contraseña"
-                  />
-                  <div className="admin-users-helper">
-                    Por seguridad, introduce una nueva contraseña para aplicar
-                    cambios.
-                  </div>
-                </div>
-              </div>
-
-              <div className="admin-users-modalActions">
-                <button
-                  className="btn-primary admin-users-btnGlow"
-                  type="submit"
-                  disabled={saving}
-                >
-                  {saving ? "Guardando…" : "Guardar cambios"}
-                </button>
-              </div>
-            </form>
+            {/* Inyección del componente reutilizable */}
+            <UserEditForm
+              user={editingUser}
+              roleIds={roleIds}
+              isLoading={saving}
+              onSave={handleUpdateUser}
+              onCancel={() => setEditingUser(null)}
+            />
+            
           </div>
         </div>
       )}

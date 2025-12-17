@@ -13,6 +13,7 @@ export interface AuthContextType extends UserState {
   login: (userId: number, username: string, tokens: number) => void;
   logout: () => void;
   updateTokens: (newTokens: number) => void;
-
   setUser: (u: UserContextDTO | null) => void;
+  
+  updateUser: (data: Partial<UserContextDTO>) => void;
 }
