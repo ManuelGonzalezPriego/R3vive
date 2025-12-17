@@ -131,7 +131,7 @@ const Home: React.FC = () => {
             </div>
           ) : (
             <div className="grid">
-              {paginatedItems.map((product) => (
+              {[...paginatedItems].reverse().map((product) => (
                 <ProductCard
                   key={product.id}
                   product={product}

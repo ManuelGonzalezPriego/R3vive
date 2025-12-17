@@ -104,8 +104,6 @@ function App() {
               </ProtectedRoute>
             }
           />
-          
-
           <Route
             path="/add-new-outfit"
             element={

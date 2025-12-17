@@ -217,7 +217,7 @@ const PostDetail: React.FC = () => {
                                     </div>
                                     <div className="detail-item">
                                         <i className="fas fa-tshirt"></i>
-                                        <span>{outfit.garmentIds?.length || 0} prendas</span>
+                                        <span>{outfit.garmentIds?.length} prendas</span>
                                     </div>
                                 </>
                             )}
