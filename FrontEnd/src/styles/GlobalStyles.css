@@ -186,34 +186,41 @@ body {
   cursor: pointer;
 }
 
+/* Contenedor del search */
 .search-bar {
-  flex: 1;
-  max-width: 700px;
-  margin: 0 40px;
   position: relative;
+  width: 100%;
+  max-width: 560px; /* ajusta si quieres */
+  display: flex;
+  align-items: center;
 }
 
+/* Input con hueco para el icono a la izquierda */
 .search-bar input {
   width: 100%;
-  padding: 12px 20px 12px 45px;
-  border-radius: 30px;
-  border: 1px solid #dfe6e9;
-  background: var(--bg-gray);
+  box-sizing: border-box;
+  padding: 12px 16px 12px 44px; /* LEFT grande para el icono */
+  border-radius: 999px;
   outline: none;
-  transition: border 0.2s;
 }
 
-.search-bar input:focus {
-  border-color: var(--secondary);
-  background: white;
-}
-
-.search-icon {
+/* Icono dentro del input */
+.search-bar .search-icon {
   position: absolute;
-  left: 15px;
+  left: 14px;
   top: 50%;
   transform: translateY(-50%);
-  color: var(--text-gray);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none; /* no molesta al click en el input */
+  line-height: 1;
+}
+
+/* Si FontAwesome te lo sube/baja raro, esto lo estabiliza */
+.search-bar .search-icon i {
+  display: block;
+  font-size: 14px; /* ajusta */
 }
 
 .nav-actions {
@@ -301,12 +308,10 @@ body {
 
 .container {
   max-width: none;
-  width: 70%; 
+  width: 70%;
   margin: 0 auto;
   padding: 20px;
 }
-
-
 
 /* HERO & FILTROS */
 .hero {
@@ -647,26 +652,6 @@ body {
 }
 
 /* --- 4. ESTILOS DEL FOOTER SIMPLE --- */
-.app-shell {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-}
-
-.app-main {
-  flex: 1; /* 👈 esto empuja el footer abajo */
-  display: flex;
-  flex-direction: column;
-}
-
-.app-footer {
-  background-color: var(--white);
-  color: var(--text-gray);
-  padding: 10px 0;
-  border-top: 1px solid #eee;
-  margin-top: 20px;
-  flex-shrink: 0;
-}
 
 .footer-content {
   display: flex;
@@ -767,10 +752,6 @@ body {
 }
 
 /* --- 6. ESTILOS DE SUBIDA DE OUTFIT (UploadOutfitPage / ImageTagging) --- */
-
-.upload-outfit-container h2 {
-  margin-top: 0;
-}
 
 .tag-form input[type="text"],
 .tag-form input[type="number"],
@@ -1359,37 +1340,4 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-}
-
-/* Modal: mejor reparto */
-.admin-users-modal {
-  width: min(760px, 92vw);
-}
-
-.admin-users-modalHeader {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 6px;
-}
-
-.admin-users-modalSub {
-  color: var(--text-gray);
-  font-size: 13px;
-  margin-top: 6px;
-}
-
-.admin-users-grid {
-  display: grid;
-  gap: 14px;
-}
-
-@media (min-width: 768px) {
-  .admin-users-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-  .admin-users-full {
-    grid-column: 1 / -1;
-  }
 }
