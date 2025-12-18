@@ -67,7 +67,17 @@ public class PostService {
     }
 
     public void deletePost(Long id){
-        postRepository.delete(postRepository.findById(id).orElseThrow(() -> new RuntimeException("Outfit not Found")));
+        Post post = postRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Post not Found"));
+
+        Outfit outfit = post.getOutfit();
+
+        if (outfit != null) {
+            post.setOutfit(null);
+            postRepository.save(post);
+        }
+
+        postRepository.delete(post);
     }
 
 }
