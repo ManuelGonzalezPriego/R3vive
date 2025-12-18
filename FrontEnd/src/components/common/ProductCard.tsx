@@ -34,7 +34,7 @@ const resolveImageUrl = (product: CardEntity): string | null => {
 const ProductCard: React.FC<ProductCardProps> = ({ product, typesMap, userName = 'Usuario', fromPage }) => {
   const img = resolveImageUrl(product);
   const hasPrice = typeof product.price === "number" && product.price > 0;
-  const displayPrice = hasPrice ? `${product.price!.toFixed(2)} €` : "Intercambio";
+  const displayPrice = hasPrice ? `${product.price!.toFixed(2)} € / Intercambio` : "Intercambio";
 
   const isOutfit = Array.isArray((product as any).garmentIds);
   const path = product?.id

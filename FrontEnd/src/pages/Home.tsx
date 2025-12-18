@@ -130,7 +130,7 @@ const Home: React.FC = () => {
               <p>Intenta buscar por otro nombre o etiqueta.</p>
             </div>
           ) : (
-            <div className="grid">
+            <div className="grid-garments">
               {[...paginatedItems].reverse().map((product) => (
                 <ProductCard
                   key={product.id}
