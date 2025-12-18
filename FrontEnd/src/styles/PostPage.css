@@ -291,14 +291,20 @@
   max-width: 600px; /* Ancho máximo */
   max-height: 90vh; /* Para que no sea más alto que la pantalla */
   overflow-y: auto; /* Scroll si el contenido es muy largo */
-  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
   position: relative;
   animation: slideIn 0.3s ease-out;
 }
 
 @keyframes slideIn {
-  from { transform: translateY(20px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
 }
 
 .close-modal-btn {
@@ -310,4 +316,83 @@
   font-size: 1.5rem;
   cursor: pointer;
   color: #666;
+}
+.post-card {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--white);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+}
+
+.post-card__media {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  background: #f2f2f2;
+}
+
+.post-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.post-card__imgFallback {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    135deg,
+    rgba(108, 92, 231, 0.6),
+    rgba(0, 184, 148, 0.6)
+  );
+}
+
+.post-card__avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  object-fit: cover;
+  background: #eee;
+}
+/* --- Instagram-like feed --- */
+.posts-feed {
+  width: 100%;
+  max-width: 720px; /* ancho típico feed */
+  margin: 0 auto;
+  padding: 0 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* La card ya la tienes, pero asegúrate de que sea "grande" */
+.post-card {
+  border-radius: 18px;
+}
+
+/* Imagen grande */
+.post-card__media {
+  width: 100%;
+  aspect-ratio: 4 / 5; /* alto tipo IG */
+  background: #f2f2f2;
+}
+
+.post-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Avatar real */
+.post-card__avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  object-fit: cover;
+  background: #eee;
 }
