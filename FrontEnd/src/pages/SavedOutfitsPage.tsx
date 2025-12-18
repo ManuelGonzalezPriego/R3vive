@@ -28,7 +28,19 @@ const SavedOutfitsPage: React.FC = () => {
 
   return (
     <div className="container fade-in" style={{ marginTop: "20px" }}>
-      <PageTitle title="Mis Outfits" />
+      <div
+        style={{
+          marginBottom: "15px",
+          cursor: "pointer",
+          color: "var(--text-gray)",
+          fontWeight: 600,
+        }}
+        onClick={() => navigate(-1)}
+      >
+        <i className="fas fa-arrow-left"></i> Volver
+      </div>
+
+      <PageTitle title={`Mis Outfits (${items.length})`} />
 
       {items.length === 0 ? (
         <div className="empty-state-form">

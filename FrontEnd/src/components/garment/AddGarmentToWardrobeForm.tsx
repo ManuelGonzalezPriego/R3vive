@@ -11,14 +11,9 @@ import "./AddGarmentToWardrobeForm.css";
 type Props = {
   onCreated?: () => void;
   onClose?: () => void;
-  variant?: "full" | "mini";
-  showOutfitAssociation?: boolean;
 };
 
-export const AddGarmentToWardrobeForm: React.FC<Props> = ({
-  onCreated,
-  onClose,
-}) => {
+const AddGarmentToWardrobeForm: React.FC<Props> = ({ onCreated, onClose }) => {
   const { id: userId } = useAuth();
 
   // imagen (opcional, para parecerse a tu UI)

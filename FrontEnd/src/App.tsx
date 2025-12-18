@@ -131,8 +131,6 @@ function App() {
             }
           />
 
-          
-
           <Route
             path="/profile/wardrobe"
             element={
@@ -144,8 +142,15 @@ function App() {
 
           {/* ✅ Favoritos eliminado */}
 
-          <Route path="/outfit/:id" element={<OutfitDetailPage />} />
-          
+          <Route
+            path="/outfit/:id"
+            element={
+              <ProtectedRoute>
+                <OutfitDetailPage />
+              </ProtectedRoute>
+            }
+          />
+
           <Route
             path="/post"
             element={
@@ -154,7 +159,7 @@ function App() {
               </ProtectedRoute>
             }
           />
-          
+
           <Route
             path="/post/:id"
             element={

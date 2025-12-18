@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { GarmentService } from "../services/garmentService";
 import { OutfitService } from "../services/outfitService";
+import PageTitle from "../components/ui/PageTitle";
 
 // Interfaz local para el estado visual de los tags
 interface Tag {
@@ -17,6 +18,9 @@ const belongsToMe = (g: any, userId: number) => {
   return uid != null && Number(uid) === Number(userId);
 };
 
+const clamp = (n: number, min: number, max: number) =>
+  Math.max(min, Math.min(max, n));
+
 const UploadOutfitPage: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useAuth();
@@ -27,7 +31,12 @@ const UploadOutfitPage: React.FC = () => {
   const [outfitName, setOutfitName] = useState("");
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string>("");
+
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Ref para calcular coordenadas en drag (mejor que e.currentTarget)
+  const imageRef = useRef<HTMLDivElement | null>(null);
+  const draggingTempRef = useRef(false);
 
   const [tags, setTags] = useState<Tag[]>([]);
   const [tempTag, setTempTag] = useState<Omit<Tag, "id"> | null>(null);
@@ -46,6 +55,7 @@ const UploadOutfitPage: React.FC = () => {
       const local = JSON.parse(
         localStorage.getItem("userWardrobe") || "[]"
       ) as any[];
+
       let api: any[] = [];
       try {
         api = await GarmentService.getAll();
@@ -85,6 +95,45 @@ const UploadOutfitPage: React.FC = () => {
     wardrobe.forEach((g) => map.set(Number(g.id), g));
     return map;
   }, [wardrobe]);
+
+  // --- Drag del tempTag (solo si garmentId === 0) ---
+  const updateTempTagFromClient = (clientX: number, clientY: number) => {
+    if (!imageRef.current) return;
+
+    const rect = imageRef.current.getBoundingClientRect();
+    const x = ((clientX - rect.left) / rect.width) * 100;
+    const y = ((clientY - rect.top) / rect.height) * 100;
+
+    setTempTag((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        x: clamp(x, 0, 100),
+        y: clamp(y, 0, 100),
+      };
+    });
+  };
+
+  const onTempTagPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    // Solo arrastrable si existe tempTag y todavía NO tiene prenda asignada
+    if (!tempTag) return;
+    if (Number(tempTag.garmentId) !== 0) return;
+
+    e.stopPropagation();
+    draggingTempRef.current = true;
+
+    e.currentTarget.setPointerCapture(e.pointerId);
+    updateTempTagFromClient(e.clientX, e.clientY);
+  };
+
+  const onTempTagPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!draggingTempRef.current) return;
+    updateTempTagFromClient(e.clientX, e.clientY);
+  };
+
+  const onTempTagPointerUpOrCancel = () => {
+    draggingTempRef.current = false;
+  };
 
   // Manejador de clics en la imagen (añadir tag)
   const handleImageClick = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -153,8 +202,8 @@ const UploadOutfitPage: React.FC = () => {
     const outfitData = {
       name: name,
       userId: id,
-      garmentIds: garmentIdsPayload, 
-      tags: tagsPayload,             
+      garmentIds: garmentIdsPayload,
+      tags: tagsPayload,
     };
 
     try {
@@ -169,13 +218,14 @@ const UploadOutfitPage: React.FC = () => {
 
       if (!createdId) {
         console.error("No se recibió ID del outfit creado", response);
-        alert("El outfit se creó pero hubo un problema recibiendo la confirmación.");
+        alert(
+          "El outfit se creó pero hubo un problema recibiendo la confirmación."
+        );
         return;
       }
 
       // 5. Redirigir al detalle
       navigate(`/outfit/${createdId}`);
-      
     } catch (e) {
       console.error("Error fatal creando outfit:", e);
       alert("Error creando el outfit en el servidor.");
@@ -184,7 +234,7 @@ const UploadOutfitPage: React.FC = () => {
 
   return (
     <div className="container fade-in" style={{ marginTop: "20px" }}>
-      <h2>Crear Outfit</h2>
+      <PageTitle title="Crear un Outfit" />
 
       <div style={{ marginTop: "15px", marginBottom: "10px" }}>
         <label style={{ display: "block", fontWeight: 600, marginBottom: 6 }}>
@@ -202,6 +252,7 @@ const UploadOutfitPage: React.FC = () => {
       <div className="upload-layout">
         {/* Zona de imagen */}
         <div
+          ref={imageRef}
           className={`image-area ${photoPreviewUrl ? "has-image" : "is-empty"}`}
           onClick={handleImageClick}
           style={
@@ -253,10 +304,19 @@ const UploadOutfitPage: React.FC = () => {
           })}
 
           {/* Punto temporal mientras seleccionas */}
-          {tempTag && (
+          {tempTag && tempTag.x !== undefined && (
             <div
               className="tag-point active"
-              style={{ left: `${tempTag.x}%`, top: `${tempTag.y}%` }}
+              style={{
+                left: `${tempTag.x}%`,
+                top: `${tempTag.y}%`,
+                cursor: Number(tempTag.garmentId) === 0 ? "grab" : "default",
+                zIndex: 10,
+              }}
+              onPointerDown={onTempTagPointerDown}
+              onPointerMove={onTempTagPointerMove}
+              onPointerUp={onTempTagPointerUpOrCancel}
+              onPointerCancel={onTempTagPointerUpOrCancel}
             />
           )}
         </div>
@@ -320,7 +380,9 @@ const UploadOutfitPage: React.FC = () => {
             </div>
           ) : (
             <div className="fade-in" style={{ width: "100%" }}>
-              <h3>Foto del outfit</h3>
+              <h3 className="wardrobe-title">
+                <b>Foto del Outfit</b>
+              </h3>
               <input
                 ref={fileInputRef}
                 type="file"
@@ -335,7 +397,9 @@ const UploadOutfitPage: React.FC = () => {
                 }}
               />
 
-              <h3 style={{ marginTop: 20 }}>Etiquetas ({tags.length})</h3>
+              <h3 className="wardrobe-title">
+                <b>Nº de Tags ({tags.length})</b>
+              </h3>
               {tags.length === 0 ? (
                 <p style={{ color: "var(--text-gray)" }}>
                   {photoPreviewUrl

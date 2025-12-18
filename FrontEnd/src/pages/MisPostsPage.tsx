@@ -19,6 +19,7 @@ const MisPostsPage: React.FC = () => {
   const [posts, setPosts] = useState<PostWithImage[]>([]);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+  const [items, setItems] = useState<Post[]>([]);
 
   useEffect(() => {
     const fetchMyPosts = async () => {
@@ -91,7 +92,18 @@ const MisPostsPage: React.FC = () => {
       style={{ marginTop: "20px" }}
     >
       <div style={{ marginBottom: "20px" }}>
-        <PageTitle title="Mis Posts" />
+        <div
+          style={{
+            marginBottom: "15px",
+            cursor: "pointer",
+            color: "var(--text-gray)",
+            fontWeight: 600,
+          }}
+          onClick={() => navigate(-1)}
+        >
+          <i className="fas fa-arrow-left"></i> Volver
+        </div>
+        <PageTitle title={`Mis Posts (${items.length})`} />
 
         <p style={{ color: "var(--text-gray)", marginTop: "10px" }}>
           Todos los posts que has compartido en la comunidad

@@ -5,12 +5,14 @@ import { GarmentService } from "../services/garmentService";
 import AddGarmentToWardrobeForm from "../components/garment/AddGarmentToWardrobeForm";
 import "../components/garment/garmentModal.css";
 import PageTitle from "../components/ui/PageTitle";
+import { useNavigate } from "react-router-dom";
 
 type AnyGarment = any & { __source?: "local" | "api" };
 
 const UserWardrobe: React.FC = () => {
   const { id } = useAuth();
   const [items, setItems] = useState<AnyGarment[]>([]);
+  const navigate = useNavigate();
 
   const belongsToMe = (g: any, userId: number) => {
     const uid = g?.userId ?? g?.user?.id ?? g?.ownerId ?? g?.user?.userId;
@@ -122,6 +124,17 @@ const UserWardrobe: React.FC = () => {
     <div id="view-wardrobe" className="fade-in">
       <div
         style={{
+          marginBottom: "15px",
+          cursor: "pointer",
+          color: "var(--text-gray)",
+          fontWeight: 600,
+        }}
+        onClick={() => navigate(-1)}
+      >
+        <i className="fas fa-arrow-left"></i> Volver
+      </div>
+      <div
+        style={{
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
@@ -129,7 +142,7 @@ const UserWardrobe: React.FC = () => {
           flexWrap: "wrap",
         }}
       >
-        <PageTitle title="Mi Armario" />
+        <PageTitle title={`Mi Armario (${items.length})`} />
 
         <button
           type="button"

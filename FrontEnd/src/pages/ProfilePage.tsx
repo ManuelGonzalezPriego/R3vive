@@ -84,7 +84,7 @@ const WardrobePreview: React.FC = () => {
     <section className="wardrobe-preview-card">
       <div className="wardrobe-preview-header">
         <h3 className="wardrobe-title">
-          <b>Recientes</b>
+          <b>Recientes (Últimas 6 prendas subidas)</b>
         </h3>
         {/* opcional: link a /profile/wardrobe */}
         {/* <Link className="wardrobe-preview-link" to="/profile/wardrobe">Ver todo</Link> */}
