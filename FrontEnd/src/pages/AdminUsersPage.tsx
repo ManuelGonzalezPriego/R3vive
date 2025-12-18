@@ -6,12 +6,14 @@ import "../styles/AdminUsers.css";
 import { UserEditForm } from "../components/user/UserEditForm";
 import PageTitle from "../components/ui/PageTitle";
 import "../styles/GlobalStyles.css";
+import ConfirmModal from "../components/ui/ConfirmModal";
 
 const AdminUsersPage: React.FC = () => {
   const [users, setUsers] = useState<UserContextDTO[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
+  const [userToDelete, setUserToDelete] = useState<UserContextDTO | null>(null);
 
   // Control del modal
   const [editingUser, setEditingUser] = useState<UserContextDTO | null>(null);
@@ -207,7 +209,7 @@ const AdminUsersPage: React.FC = () => {
                         <button
                           type="button"
                           className="btn-confirm admin-action-btn admin-action-delete"
-                          onClick={() => deleteUser(u)}
+                          onClick={() => setUserToDelete(u)}
                           disabled={isDeleting}
                         >
                           <i className="fa-solid fa-trash" />
@@ -242,6 +244,30 @@ const AdminUsersPage: React.FC = () => {
                   <h3>Editar usuario</h3>
                 </div>
               </div>
+              <ConfirmModal
+                open={!!userToDelete}
+                title={`¿Eliminar a "${userToDelete?.username}"?`}
+                description="Acción irreversible."
+                confirmText="Sí, eliminar"
+                cancelText="Cancelar"
+                loading={deletingId != null}
+                onCancel={() => setUserToDelete(null)}
+                onConfirm={async () => {
+                  if (!userToDelete) return;
+                  try {
+                    setDeletingId(userToDelete.id);
+                    await UserService.DeleteById(userToDelete.id);
+                    setUsers((prev) =>
+                      prev.filter((x) => x.id !== userToDelete.id)
+                    );
+                  } catch {
+                    setActionError("No se pudo eliminar el usuario.");
+                  } finally {
+                    setDeletingId(null);
+                    setUserToDelete(null);
+                  }
+                }}
+              />
 
               {/* ✅ Botón salir con estilo verde API */}
               <button

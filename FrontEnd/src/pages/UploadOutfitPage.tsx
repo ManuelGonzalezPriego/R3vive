@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import { GarmentService } from "../services/garmentService";
 import { OutfitService } from "../services/outfitService";
 import PageTitle from "../components/ui/PageTitle";
+import { useToast } from "../context/ToastContext";
 
 // Interfaz local para el estado visual de los tags
 interface Tag {
@@ -33,6 +34,7 @@ const UploadOutfitPage: React.FC = () => {
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string>("");
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const { push } = useToast();
 
   // Ref para calcular coordenadas en drag (mejor que e.currentTarget)
   const imageRef = useRef<HTMLDivElement | null>(null);
@@ -156,7 +158,8 @@ const UploadOutfitPage: React.FC = () => {
   const handleSaveTag = () => {
     if (!tempTag) return;
     if (!tempTag.garmentId || !wardrobeById.has(Number(tempTag.garmentId))) {
-      alert("Selecciona una prenda del armario.");
+      push({ type: "error", message: "..." });
+
       return;
     }
     setTags((prev) => [...prev, { id: Date.now(), ...tempTag }]);
@@ -176,11 +179,13 @@ const UploadOutfitPage: React.FC = () => {
       return;
     }
     if (!photoFile) {
-      alert("Necesitas subir una foto del outfit.");
+      push({ type: "error", message: "..." });
+
       return;
     }
     if (tags.length === 0) {
-      alert("Añade al menos un tag.");
+      push({ type: "error", message: "..." });
+
       return;
     }
 
@@ -218,9 +223,8 @@ const UploadOutfitPage: React.FC = () => {
 
       if (!createdId) {
         console.error("No se recibió ID del outfit creado", response);
-        alert(
-          "El outfit se creó pero hubo un problema recibiendo la confirmación."
-        );
+        push({ type: "error", message: "..." });
+
         return;
       }
 
@@ -228,7 +232,7 @@ const UploadOutfitPage: React.FC = () => {
       navigate(`/outfit/${createdId}`);
     } catch (e) {
       console.error("Error fatal creando outfit:", e);
-      alert("Error creando el outfit en el servidor.");
+      push({ type: "error", message: "..." });
     }
   };
 

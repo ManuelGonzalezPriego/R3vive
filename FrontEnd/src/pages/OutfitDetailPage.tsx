@@ -8,6 +8,8 @@ import type {
   CreateOutfitDTO,
 } from "../models/outfit/outfit.model";
 import { GarmentService } from "../services/garmentService";
+import { useToast } from "../context/ToastContext";
+import ConfirmModal from "../components/ui/ConfirmModal";
 
 // Helpers de Imagen
 const resolveImageUrl = (url?: string): string | null => {
@@ -60,6 +62,9 @@ const OutfitDetailPage: React.FC = () => {
   }, [wardrobe]);
   // Hover: qué prenda está “activa” por pasar el ratón por tag o por la tarjeta
   const [hoveredGarmentId, setHoveredGarmentId] = useState<number | null>(null);
+  const { push } = useToast();
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   // Drag del tag temporal (solo cuando garmentId=0)
   const imageRef = React.useRef<HTMLDivElement | null>(null);
@@ -231,15 +236,30 @@ const OutfitDetailPage: React.FC = () => {
   };
 
   const handleDeleteOutfit = async () => {
-    if (!window.confirm("¿Eliminar outfit?")) return;
-    try {
-      if (outfit?.id) {
-        await OutfitService.DeleteById(Number(outfit.id));
-        navigate("/profile/saved");
-      }
-    } catch (e) {
-      alert("Error al eliminar.");
-    }
+    <ConfirmModal
+      open={showDeleteConfirm}
+      title="¿Eliminar outfit?"
+      description="Esta acción no se puede deshacer."
+      confirmText="Sí, eliminar"
+      cancelText="Cancelar"
+      loading={deleting}
+      onCancel={() => setShowDeleteConfirm(false)}
+      onConfirm={async () => {
+        try {
+          setDeleting(true);
+          if (outfit?.id) {
+            await OutfitService.DeleteById(Number(outfit.id));
+            push({ type: "success", message: "Outfit eliminado." });
+            navigate("/profile/saved");
+          }
+        } catch (e) {
+          push({ type: "error", message: "Error al eliminar." });
+        } finally {
+          setDeleting(false);
+          setShowDeleteConfirm(false);
+        }
+      }}
+    />;
   };
 
   // --- RENDER ---

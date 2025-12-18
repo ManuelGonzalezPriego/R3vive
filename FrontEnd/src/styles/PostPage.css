@@ -358,29 +358,62 @@
   object-fit: cover;
   background: #eee;
 }
-/* --- Instagram-like feed --- */
+/* --- Instagram-like feed (más compacto) --- */
 .posts-feed {
   width: 100%;
-  max-width: 720px; /* ancho típico feed */
+  max-width: 480px; /* ⬅️ antes 560 */
   margin: 0 auto;
-  padding: 0 16px 40px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 12px; /* ⬅️ antes 16 */
+  padding: 6px 10px 20px; /* ⬅️ antes 8 12 24 */
 }
 
-/* La card ya la tienes, pero asegúrate de que sea "grande" */
+/* Tarjeta tipo Instagram: más pequeña y no más alta que la pantalla */
 .post-card {
-  border-radius: 18px;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 14px; /* ⬅️ antes 16 */
+  overflow: hidden;
+
+  max-height: calc(100vh - 32px); /* ⬅️ un pelín más estricta */
+  display: flex;
+  flex-direction: column;
 }
 
-/* Imagen grande */
+/* Header (avatar + user) más compacto */
+.post-card__header {
+  display: flex;
+  align-items: center;
+  gap: 8px; /* ⬅️ antes 10 */
+  padding: 10px 12px; /* ⬅️ antes 12 14 */
+}
+
+.post-card__avatar {
+  width: 30px; /* ⬅️ antes 34 */
+  height: 30px; /* ⬅️ antes 34 */
+  border-radius: 50%;
+  object-fit: cover;
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.post-card__user {
+  font-weight: 800;
+  line-height: 1;
+  font-size: 13px; /* ⬅️ añadido */
+}
+
+/* Media: un poco menos alta */
 .post-card__media {
+  position: relative;
   width: 100%;
-  aspect-ratio: 4 / 5; /* alto tipo IG */
-  background: #f2f2f2;
+  background: rgba(0, 0, 0, 0.04);
+
+  aspect-ratio: 4 / 5;
+  max-height: 62vh; /* ⬅️ antes 72vh */
 }
 
+/* Imagen */
 .post-card__img {
   width: 100%;
   height: 100%;
@@ -388,11 +421,37 @@
   display: block;
 }
 
-/* Avatar real */
-.post-card__avatar {
-  width: 42px;
-  height: 42px;
-  border-radius: 999px;
-  object-fit: cover;
-  background: #eee;
+/* Body más compacto */
+.post-card__body {
+  padding: 10px 12px 12px; /* ⬅️ antes 12 14 14 */
+  overflow: auto;
+}
+
+.post-card__title {
+  font-weight: 900;
+  margin: 0 0 6px;
+  font-size: 14px; /* ⬅️ añadido */
+}
+
+.post-card__desc {
+  margin: 0;
+  color: var(--text-gray);
+  white-space: pre-wrap;
+  font-size: 13px; /* ⬅️ añadido */
+  line-height: 1.4; /* ⬅️ añadido */
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .posts-feed {
+    max-width: 100%;
+    padding: 6px 8px 18px;
+  }
+  .post-card {
+    border-radius: 12px;
+  }
+  .post-card__media {
+    aspect-ratio: 1 / 1;
+    max-height: 58vh; /* ⬅️ antes 70vh */
+  }
 }

@@ -6,6 +6,8 @@ import AddGarmentToWardrobeForm from "../components/garment/AddGarmentToWardrobe
 import "../components/garment/garmentModal.css";
 import PageTitle from "../components/ui/PageTitle";
 import { useNavigate } from "react-router-dom";
+import { useToast } from "../context/ToastContext";
+import ConfirmModal from "../components/ui/ConfirmModal";
 
 type AnyGarment = any & { __source?: "local" | "api" };
 
@@ -20,6 +22,12 @@ const UserWardrobe: React.FC = () => {
     if (uid == null) return false;
     return Number(uid) === Number(userId);
   };
+
+  const { push } = useToast();
+  const [garmentToDelete, setGarmentToDelete] = useState<AnyGarment | null>(
+    null
+  );
+  const [deleting, setDeleting] = useState(false);
 
   const [showAddGarmentForm, setShowAddGarmentForm] = useState(false);
 
@@ -91,11 +99,14 @@ const UserWardrobe: React.FC = () => {
 
   const handleDeleteGarment = async (garment: AnyGarment) => {
     if (!id) return;
+    setGarmentToDelete(garment); // ✅ abre modal de confirmación (sin alert/confirm)
+  };
 
-    if (
-      !window.confirm("¿Seguro que quieres eliminar esta prenda del armario?")
-    )
-      return;
+  const confirmDeleteGarment = async () => {
+    if (!id || !garmentToDelete) return;
+
+    const garment = garmentToDelete;
+    setDeleting(true);
 
     // 1) Borrar de localStorage si existe
     const saved = JSON.parse(
@@ -111,13 +122,20 @@ const UserWardrobe: React.FC = () => {
       try {
         await GarmentService.DeleteById(Number(garment.id));
       } catch (e) {
-        alert(
-          "No se pudo borrar en el servidor (¿sesión caducada o prenda asociada a un outfit?)."
-        );
+        push({
+          type: "error",
+          message:
+            "No se pudo borrar en el servidor (¿sesión caducada o prenda asociada a un outfit?).",
+        });
       }
     }
 
-    loadWardrobe();
+    await loadWardrobe();
+
+    setDeleting(false);
+    setGarmentToDelete(null);
+
+    push({ type: "success", message: "Prenda eliminada." });
   };
 
   return (
@@ -133,6 +151,7 @@ const UserWardrobe: React.FC = () => {
       >
         <i className="fas fa-arrow-left"></i> Volver
       </div>
+
       <div
         style={{
           display: "flex",
@@ -159,9 +178,11 @@ const UserWardrobe: React.FC = () => {
           Añade más ropa a tu armario
         </button>
       </div>
+
       <p style={{ marginBottom: "20px", color: "var(--text-gray)" }}>
         Aquí están todas tus prendas subidas hasta la fecha.
       </p>
+
       {showAddGarmentForm && (
         <div
           className="garment-modal-overlay"
@@ -193,8 +214,6 @@ const UserWardrobe: React.FC = () => {
             <div key={item.id || idx} style={{ position: "relative" }}>
               <ProductCard product={item} hideFavorite={true} />
 
-              {/* ✅ Eliminar solo para prendas del localStorage */}
-
               <button
                 type="button"
                 aria-label="Eliminar prenda"
@@ -219,7 +238,7 @@ const UserWardrobe: React.FC = () => {
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  zIndex: 5000, // 🔥 súbelo mucho por si acaso
+                  zIndex: 5000,
                   pointerEvents: "auto",
                 }}
               >
@@ -233,6 +252,18 @@ const UserWardrobe: React.FC = () => {
           ))}
         </div>
       )}
+
+      {/* ✅ Confirmación sin window.confirm */}
+      <ConfirmModal
+        open={!!garmentToDelete}
+        title="¿Eliminar prenda?"
+        description="Esta acción no se puede deshacer."
+        confirmText="Sí, eliminar"
+        cancelText="Cancelar"
+        loading={deleting}
+        onCancel={() => setGarmentToDelete(null)}
+        onConfirm={confirmDeleteGarment}
+      />
     </div>
   );
 };

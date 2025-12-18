@@ -196,13 +196,13 @@ const PostPage: React.FC = () => {
         </div>
       ) : (
         <div className="posts-feed">
-          {feedPosts.map((post) => (
+          {posts.map((p) => (
             <PostCard
-              key={post.id}
-              post={post}
-              imageUrl={post.imageUrl}
-              userName={post.userName}
-              userAvatarUrl={post.userAvatarUrl} // ✅ ahora sí llega
+              key={p.id}
+              post={p}
+              imageUrl={p.imageUrl}
+              userName={p.userName}
+              userAvatarUrl={p.userAvatarUrl}
             />
           ))}
         </div>

@@ -5,13 +5,15 @@ import { UserService } from "../../services/userService";
 import { useAuth } from "../../context/AuthContext";
 import userFallback from "../../assets/user.svg";
 import { UserEditForm } from "../user/UserEditForm";
+import { useToast } from "../../context/ToastContext";
 
 const Sidebar: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  
+
   // ✅ 1. Extraemos 'updateUser' del contexto
-  const { user, username, logout, updateUser } = useAuth(); 
+  const { user, username, logout, updateUser } = useAuth();
+  const { push } = useToast();
 
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -42,7 +44,7 @@ const Sidebar: React.FC = () => {
         email: formData.email,
         avatar: formData.avatar,
         password: formData.password,
-        roleId: user.role?.id 
+        roleId: user.role?.id,
       });
 
       // ✅ 2. Actualizamos el estado global (Memoria del navegador)
@@ -50,16 +52,15 @@ const Sidebar: React.FC = () => {
       updateUser({
         username: formData.username,
         email: formData.email,
-        avatar: formData.avatar
+        avatar: formData.avatar,
         // No pasamos password al contexto por seguridad, no es necesario visualmente
       });
-      
+
       // 3. Cerramos el modal
       setIsEditing(false);
-
     } catch (error) {
       console.error("Error actualizando perfil:", error);
-      alert("Error al actualizar el perfil.");
+      push({ type: "error", message: "Error al actualizar el perfil." });
     } finally {
       setSaving(false);
     }
@@ -68,23 +69,29 @@ const Sidebar: React.FC = () => {
   return (
     <>
       <div className="sidebar">
-        
         {/* FOTO DE PERFIL + BOTÓN EDITAR */}
-        <div style={{ position: "relative", display: "inline-block", width: "100px", height: "100px", marginBottom: "1rem" }}>
-          
+        <div
+          style={{
+            position: "relative",
+            display: "inline-block",
+            width: "100px",
+            height: "100px",
+            marginBottom: "1rem",
+          }}
+        >
           <img
             src={avatarSrc}
             alt="Avatar"
-            style={{ 
-              width: "100%", 
-              height: "100%", 
-              objectFit: "cover", 
-              borderRadius: "50%" 
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              borderRadius: "50%",
             }}
           />
 
           <button
-            onClick={() => setIsEditing(true)} 
+            onClick={() => setIsEditing(true)}
             style={{
               position: "absolute",
               bottom: "0",
@@ -100,16 +107,18 @@ const Sidebar: React.FC = () => {
               alignItems: "center",
               justifyContent: "center",
               boxShadow: "0 2px 5px rgba(0,0,0,0.2)",
-              transition: "transform 0.2s"
+              transition: "transform 0.2s",
             }}
             title="Editar perfil"
-            onMouseOver={(e) => e.currentTarget.style.transform = "scale(1.1)"}
-            onMouseOut={(e) => e.currentTarget.style.transform = "scale(1)"}
+            onMouseOver={(e) =>
+              (e.currentTarget.style.transform = "scale(1.1)")
+            }
+            onMouseOut={(e) => (e.currentTarget.style.transform = "scale(1)")}
           >
             <i className="fa-solid fa-pencil" style={{ fontSize: "14px" }} />
           </button>
         </div>
-        
+
         <h3>{displayName}</h3>
 
         <ul>
@@ -154,14 +163,22 @@ const Sidebar: React.FC = () => {
 
       {/* --- MODAL DE EDITAR PERFIL --- */}
       {isEditing && user && (
-        <div className="modal-overlay admin-users-modalOverlay" onClick={() => setIsEditing(false)}>
-          <div className="modal-content admin-users-modal" onClick={(e) => e.stopPropagation()}>
-            
+        <div
+          className="modal-overlay admin-users-modalOverlay"
+          onClick={() => setIsEditing(false)}
+        >
+          <div
+            className="modal-content admin-users-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="admin-users-modalTop">
-                <h3>Editar mi perfil</h3>
-                <button className="btn-secondary admin-users-closeBtn" onClick={() => setIsEditing(false)}>
-                    <i className="fa-solid fa-xmark" />
-                </button>
+              <h3>Editar mi perfil</h3>
+              <button
+                className="btn-secondary admin-users-closeBtn"
+                onClick={() => setIsEditing(false)}
+              >
+                <i className="fa-solid fa-xmark" />
+              </button>
             </div>
 
             <UserEditForm
