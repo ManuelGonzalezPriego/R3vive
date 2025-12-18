@@ -37,6 +37,7 @@ const OutfitsFeed = () => {
               try {
                 const user = await UserService.getOneById(outfit.userId);
                 userName = user.username || 'Usuario';
+                console.log('Usuario cargado:', userName, 'para outfit:', outfit.id);
               } catch (error) {
                 console.error(`Error cargando usuario ${outfit.userId}:`, error);
               }
@@ -45,6 +46,7 @@ const OutfitsFeed = () => {
           })
         );
         
+        console.log('Outfits con usuarios cargados:', outfitsWithUsers);
         setFeedItems([...outfitsWithUsers].reverse());
       }
     } catch (error) {
