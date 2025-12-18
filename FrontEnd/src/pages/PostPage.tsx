@@ -9,6 +9,7 @@ import { useAuth } from "../context/AuthContext";
 import CreatePost from "../components/post/CreatePost";
 import "../styles/PostPage.css";
 import "../styles/GlobalStyles.css";
+import PageTitle from "../components/ui/PageTitle";
 
 // *** IMPORTANTE: CAMBIA ESTO AL PUERTO DE TU BACKEND ***
 const API_BASE_URL = "http://localhost:8080";
@@ -132,7 +133,7 @@ const PostPage: React.FC = () => {
       )}
 
       <div className="page-header">
-        <h2>Posts de la Comunidad</h2>
+        <PageTitle title="Posts de la Comunidad" />
         <div style={{ display: "flex", gap: "10px", marginTop: "15px" }}>
           <button
             onClick={() => setShowOnlyMyPosts(!showOnlyMyPosts)}

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { AuthService } from "../services/authService";
+import icono_percha from "../assets/home/icono_percha.png";
 
 const AuthPage: React.FC = () => {
   const navigate = useNavigate();
@@ -119,7 +120,8 @@ const AuthPage: React.FC = () => {
   return (
     <div className="auth-container fade-in">
       <div className="auth-logo-header">
-        <i className="fas fa-shapes"></i> R3vive
+        <img src={icono_percha} alt="R3vive" className="brand-icon" />
+        R3vive
       </div>
 
       <div className="auth-form-box">

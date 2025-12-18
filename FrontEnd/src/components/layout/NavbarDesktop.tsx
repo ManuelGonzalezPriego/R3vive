@@ -8,6 +8,7 @@ import {
 import type { Dispatch, SetStateAction } from "react";
 import user from "../../assets/user.svg";
 import { useAuth } from "../../context/AuthContext";
+import icono_percha from "../../assets/home/icono_percha.png";
 
 type NavbarDesktopProps = {
   /** Si lo pasas desde MainLayout, fuerza mostrar/ocultar */
@@ -103,10 +104,10 @@ const NavbarDesktop: React.FC<NavbarDesktopProps> = ({
       : user;
 
   const searchPlaceholder = location.pathname.includes("outfits")
-    ? "Search outfits..."
+    ? "Buscar..."
     : location.pathname.includes("clothes")
-    ? "Search clothes..."
-    : "Search...";
+    ? "Buscar..."
+    : "Buscar...";
 
   return (
     <nav className="navbar-desktop">
@@ -119,7 +120,8 @@ const NavbarDesktop: React.FC<NavbarDesktopProps> = ({
           setSearchTerm?.("");
         }}
       >
-        <i className="fas fa-shapes" /> R3vive
+        <img src={icono_percha} alt="R3vive" className="brand-icon" />
+        <span className="brand-text">R3vive</span>
       </NavLink>
 
       {/* ✅ SearchBar: solo si shouldShowSearchBar */}

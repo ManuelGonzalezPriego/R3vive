@@ -176,6 +176,21 @@ body {
 }
 
 /* Estilos Navbar Desktop */
+.brand-icon {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.brand-text {
+  margin-left: 8px;
+  vertical-align: middle;
+  font-size: inherit;
+  line-height: 1;
+}
+
 .logo {
   font-size: 24px;
   font-weight: 800;
@@ -335,6 +350,12 @@ body {
     align-items: center;
     padding: 40px;
   }
+}
+
+.hero-username {
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .hero h2 {
@@ -619,6 +640,10 @@ body {
 .wardrobe-preview-empty {
   color: var(--text-gray);
   margin-top: 10px;
+}
+.wardrobe-title {
+  color: #5d4cd6;
+  font-size: x-large;
 }
 
 /* grid compacto tipo “tabla” */
@@ -1141,9 +1166,6 @@ body {
   margin-bottom: 12px;
 }
 
-.admin-users-title {
-  margin: 0;
-}
 .admin-users-subtitle {
   margin: 6px 0 0;
   color: var(--text-gray);
@@ -1340,4 +1362,37 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+
+/*Titulo de Pagina*/
+.page-title {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 18px 0 14px;
+}
+
+.page-title__h1 {
+  margin: 0;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--primary);
+
+  /* Tamaño consistente y responsive */
+  font-size: clamp(24px, 2.2vw, 34px);
+  line-height: 1.05;
+}
+
+.page-title__subtitle {
+  margin: 6px 0 0;
+  color: var(--text-muted, rgba(0, 0, 0, 0.65));
+  font-size: clamp(13px, 1.2vw, 15px);
+  line-height: 1.35;
+}
+
+.page-title__right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }

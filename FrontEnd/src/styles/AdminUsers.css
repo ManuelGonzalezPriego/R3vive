@@ -4,13 +4,6 @@
   padding: 18px 18px 30px;
 }
 
-.admin-users-title {
-  margin: 0;
-  font-size: 26px;
-  font-weight: 900;
-  letter-spacing: -0.3px;
-}
-
 .admin-users-subtitle {
   margin: 4px 0 0;
   color: var(--text-gray);
@@ -41,9 +34,9 @@
 
   /* AJUSTES DE ADAPTABILIDAD SIN CAMBIAR TU ESTILO */
   width: 100%;
-  max-width: 580px;      /* Se encoge si la pantalla es menor a 580px */
-  max-height: 90vh;      /* Evita que se salga por arriba/abajo */
-  overflow-y: auto;      /* Permite scroll interno si el contenido es largo */
+  max-width: 580px; /* Se encoge si la pantalla es menor a 580px */
+  max-height: 90vh; /* Evita que se salga por arriba/abajo */
+  overflow-y: auto; /* Permite scroll interno si el contenido es largo */
 }
 
 /* Fondo glow - INTACTO */
@@ -75,8 +68,14 @@
 }
 
 @keyframes adminUsersPop {
-  from { transform: translateY(6px) scale(0.99); opacity: 0; }
-  to { transform: translateY(0) scale(1); opacity: 1; }
+  from {
+    transform: translateY(6px) scale(0.99);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
 }
 
 .admin-users-modalTop {
@@ -248,7 +247,8 @@
   padding: 14px 14px;
   font-size: 16px;
   outline: none;
-  transition: border-color 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease,
+    background 0.12s ease;
 }
 
 .admin-users-field input:focus,
@@ -286,4 +286,148 @@
 .btn-primary.admin-users-btnGlow:disabled {
   opacity: 0.7;
   cursor: not-allowed;
+}
+/* =========================================================
+   AdminUsers - BOTONES (Recargar / Salir del editar)
+   ========================================================= */
+
+.admin-users-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin: 12px 0 16px;
+}
+
+.admin-users-btn {
+  appearance: none;
+  border: none;
+  cursor: pointer;
+  border-radius: 14px;
+  padding: 10px 14px;
+  font-weight: 900;
+  line-height: 1;
+  transition: transform 0.05s ease, filter 0.15s ease, opacity 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-users-btn:active {
+  transform: translateY(1px);
+}
+
+.admin-users-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Botón verde "API" sólido */
+.admin-users-btn--green {
+  background: #00b894;
+  color: var(--primary); /* tu morado */
+  box-shadow: 0 12px 26px rgba(0, 184, 148, 0.22);
+  z-index: 0;
+}
+
+.admin-users-btn--green:hover {
+  filter: brightness(1.05);
+}
+
+/* Variante outline para "Salir" */
+.admin-users-btn--greenOutline {
+  background: rgba(0, 184, 148, 0.08);
+  color: var(--primary);
+  border: 2px solid rgba(0, 184, 148, 0.55);
+}
+
+.admin-users-btn--greenOutline:hover {
+  filter: brightness(1.05);
+}
+
+/* Header del formulario de edición (título + botón salir) */
+.admin-users-editHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 6px 0 12px;
+}
+
+/* Por si el botón es tipo "X" más compacto */
+.admin-users-btn--icon {
+  padding: 10px 12px;
+  border-radius: 999px;
+}
+/* --- Toolbar + botones (Recargar / Cancelar) --- */
+.admin-users-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+/* Botón base */
+.admin-users-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 14px;
+  padding: 10px 14px;
+  font-weight: 900;
+  border: 2px solid transparent;
+  cursor: pointer;
+  user-select: none;
+  line-height: 1;
+}
+
+.admin-users-btn i {
+  font-size: 14px;
+  line-height: 1;
+}
+
+/* Verde sólido */
+.admin-users-btn--green {
+  background: linear-gradient(90deg, #00c49f 0%, var(--primary) 100%);
+  color: #ffffff;
+  box-shadow: 0 14px 30px rgba(0, 184, 148, 0.22);
+}
+
+.admin-users-btn--green:hover {
+  filter: brightness(1.02);
+}
+
+.admin-users-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* Verde “salir/cancelar” (outline/ghost) */
+.admin-users-btn--ghostGreen {
+  background: rgba(0, 184, 148, 0.1);
+  border-color: rgba(0, 184, 148, 0.55);
+  color: var(--primary);
+}
+
+.admin-users-btn--ghostGreen:hover {
+  background: rgba(0, 184, 148, 0.14);
+}
+
+/* Footer acciones del modal: Cancelar + Guardar alineados */
+.admin-users-modalActions {
+  display: flex;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.admin-users-modalActions .admin-users-btn--ghostGreen {
+  flex: 1;
+}
+
+/* Tu botón Guardar era width:100%; aquí lo hacemos “a la par” del Cancelar */
+.btn-primary.admin-users-btnGlow {
+  width: auto;
+  flex: 1;
 }

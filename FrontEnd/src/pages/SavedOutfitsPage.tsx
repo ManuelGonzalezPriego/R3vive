@@ -4,6 +4,7 @@ import ProductCard from "../components/common/ProductCard";
 import { useAuth } from "../context/AuthContext";
 import { OutfitService } from "../services/outfitService"; // Import actualizado
 import type { Outfit } from "../models/outfit/outfit.model";
+import PageTitle from "../components/ui/PageTitle";
 
 const SavedOutfitsPage: React.FC = () => {
   const { id } = useAuth();
@@ -27,14 +28,18 @@ const SavedOutfitsPage: React.FC = () => {
 
   return (
     <div className="container fade-in" style={{ marginTop: "20px" }}>
-      <h2>Mis Outfits</h2>
+      <PageTitle title="Mis Outfits" />
 
       {items.length === 0 ? (
         <div className="empty-state-form">
           <p>No tienes outfits guardados.</p>
           <NavLink
             to="/add-new-outfit"
-            style={{ textDecoration: "none", display: "block", marginBottom: "30px" }}
+            style={{
+              textDecoration: "none",
+              display: "block",
+              marginBottom: "30px",
+            }}
           >
             <button
               className="btn-primary"
@@ -48,7 +53,11 @@ const SavedOutfitsPage: React.FC = () => {
         <div>
           <NavLink
             to="/add-new-outfit"
-            style={{ textDecoration: "none", display: "block", marginBottom: "30px" }}
+            style={{
+              textDecoration: "none",
+              display: "block",
+              marginBottom: "30px",
+            }}
           >
             <button
               className="btn-primary"
@@ -59,12 +68,16 @@ const SavedOutfitsPage: React.FC = () => {
           </NavLink>
           <div className="grid">
             {items.map((outfit) => (
-              <div 
-                key={outfit.id} 
+              <div
+                key={outfit.id}
                 style={{ cursor: "pointer", transition: "transform 0.2s" }}
                 onClick={() => navigate(`/outfit/${outfit.id}`)}
-                onMouseEnter={(e) => e.currentTarget.style.transform = "scale(1.02)"}
-                onMouseLeave={(e) => e.currentTarget.style.transform = "scale(1)"}
+                onMouseEnter={(e) =>
+                  (e.currentTarget.style.transform = "scale(1.02)")
+                }
+                onMouseLeave={(e) =>
+                  (e.currentTarget.style.transform = "scale(1)")
+                }
               >
                 {/* ProductCard probablemente necesite ajustes si usa garmentIds internamente, 
                     pero visualmente suele usar solo imagen y nombre */}

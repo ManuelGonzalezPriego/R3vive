@@ -3,6 +3,7 @@ import Sidebar from "../components/profile/Sidebar";
 import ProductCard from "../components/common/ProductCard";
 import { useAuth } from "../context/AuthContext";
 import { GarmentService } from "../services/garmentService";
+import PageTitle from "../components/ui/PageTitle";
 
 const WardrobePreview: React.FC = () => {
   const [items, setItems] = useState<any[]>([]);
@@ -71,7 +72,7 @@ const WardrobePreview: React.FC = () => {
             : Number(b?.id ?? 0);
           return bTime - aTime;
         })
-        .slice(0, 5);
+        .slice(0, 6);
 
       setItems(latest5);
     };
@@ -82,7 +83,9 @@ const WardrobePreview: React.FC = () => {
   return (
     <section className="wardrobe-preview-card">
       <div className="wardrobe-preview-header">
-        <h3>Recientes</h3>
+        <h3 className="wardrobe-title">
+          <b>Recientes</b>
+        </h3>
         {/* opcional: link a /profile/wardrobe */}
         {/* <Link className="wardrobe-preview-link" to="/profile/wardrobe">Ver todo</Link> */}
       </div>
@@ -112,7 +115,7 @@ const ProfilePage: React.FC = () => {
 
   return (
     <div id="view-profile" className="fade-in">
-      <h2 style={{ marginBottom: "20px" }}>Mi Perfil</h2>
+      <PageTitle title="Mi Perfil" />
       <div className="profile-layout">
         <Sidebar />
         <WardrobePreview />

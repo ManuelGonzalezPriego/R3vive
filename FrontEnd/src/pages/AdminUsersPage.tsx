@@ -3,7 +3,9 @@ import { UserService } from "../services/userService";
 import { RoleService } from "../services/roleService";
 import type { UserContextDTO } from "../types/UserContextDTO";
 import "../styles/AdminUsers.css";
-import { UserEditForm } from '../components/user/UserEditForm';
+import { UserEditForm } from "../components/user/UserEditForm";
+import PageTitle from "../components/ui/PageTitle";
+import "../styles/GlobalStyles.css";
 
 const AdminUsersPage: React.FC = () => {
   const [users, setUsers] = useState<UserContextDTO[]>([]);
@@ -102,26 +104,26 @@ const AdminUsersPage: React.FC = () => {
     }
   };
 
-  // Helper visual para la tabla (si quieres mantenerlo aquí para la tabla)
-  const getInitials = (name?: string) => (name ? name.slice(0, 2).toUpperCase() : "??");
+  // Helper visual para la tabla
+  const getInitials = (name?: string) =>
+    name ? name.slice(0, 2).toUpperCase() : "??";
 
   if (error) return <p>{error}</p>;
 
   return (
     <div className="fade-in admin-users-page">
-      {/* Topbar y Search... (Igual que antes) */}
-      <div className="admin-users-topbar">
-        <div>
-          <h2 className="admin-users-title">Usuarios</h2>
-          <p className="admin-users-subtitle">Gestor de usuarios (admin)</p>
-        </div>
-        <button className="btn-secondary" onClick={refreshUsers} disabled={loading}>
-          <i className="fa-solid fa-arrows-rotate" style={{ marginRight: 8 }} />
+      {/* Toolbar superior: Recargar + Buscador + contador */}
+      <div className="admin-users-toolbar">
+        <button
+          type="button"
+          className="admin-users-btn admin-users-btn--green"
+          onClick={refreshUsers}
+          disabled={loading}
+        >
+          <i className="fa-solid fa-arrows-rotate" aria-hidden="true" />
           Recargar
         </button>
-      </div>
 
-      <div className="admin-users-toolbar">
         <div className="admin-users-search">
           <i className="fa-solid fa-magnifying-glass" />
           <input
@@ -130,6 +132,7 @@ const AdminUsersPage: React.FC = () => {
             placeholder="Buscar..."
           />
         </div>
+
         <div className="admin-users-count">
           <span>{filteredUsers.length}</span> usuarios
         </div>
@@ -139,7 +142,9 @@ const AdminUsersPage: React.FC = () => {
 
       {/* Tabla de Usuarios */}
       {loading ? (
-        <div className="admin-users-empty"><i className="fa-solid fa-spinner fa-spin" /> Cargando...</div>
+        <div className="admin-users-empty">
+          <i className="fa-solid fa-spinner fa-spin" /> Cargando...
+        </div>
       ) : (
         <div className="admin-users-tableWrap">
           <table className="admin-users-table">
@@ -159,9 +164,15 @@ const AdminUsersPage: React.FC = () => {
                   <tr key={u.id}>
                     <td>
                       {u.avatar ? (
-                        <img src={u.avatar} alt="avatar" className="admin-users-avatar" />
+                        <img
+                          src={u.avatar}
+                          alt="avatar"
+                          className="admin-users-avatar"
+                        />
                       ) : (
-                        <div className="admin-users-avatarFallback">{getInitials(u.username)}</div>
+                        <div className="admin-users-avatarFallback">
+                          {getInitials(u.username)}
+                        </div>
                       )}
                     </td>
                     <td>
@@ -171,7 +182,11 @@ const AdminUsersPage: React.FC = () => {
                       </div>
                     </td>
                     <td>
-                      <span className={`role-badge ${u.role?.role === "ADMIN" ? "admin" : "user"}`}>
+                      <span
+                        className={`role-badge ${
+                          u.role?.role === "ADMIN" ? "admin" : "user"
+                        }`}
+                      >
                         {u.role?.role ?? "—"}
                       </span>
                     </td>
@@ -179,13 +194,18 @@ const AdminUsersPage: React.FC = () => {
                     <td style={{ textAlign: "right" }}>
                       <div className="admin-users-actions">
                         <button
+                          type="button"
                           className="btn-secondary admin-action-btn admin-action-edit"
-                          onClick={() => { setActionError(""); setEditingUser(u); }}
+                          onClick={() => {
+                            setActionError("");
+                            setEditingUser(u);
+                          }}
                           disabled={isDeleting}
                         >
                           <i className="fa-solid fa-pen-to-square" />
                         </button>
                         <button
+                          type="button"
                           className="btn-confirm admin-action-btn admin-action-delete"
                           onClick={() => deleteUser(u)}
                           disabled={isDeleting}
@@ -202,25 +222,39 @@ const AdminUsersPage: React.FC = () => {
         </div>
       )}
 
-      {/* MODAL SIMPLIFICADO */}
+      {/* MODAL */}
       {editingUser && (
-        <div className="modal-overlay admin-users-modalOverlay" onClick={() => setEditingUser(null)}>
-          <div className="modal-content admin-users-modal admin-users-modalEnter" onClick={(e) => e.stopPropagation()}>
-            
+        <div
+          className="modal-overlay admin-users-modalOverlay"
+          onClick={() => setEditingUser(null)}
+        >
+          <div
+            className="modal-content admin-users-modal admin-users-modalEnter"
+            onClick={(e) => e.stopPropagation()}
+          >
             {/* Cabecera del modal */}
             <div className="admin-users-modalTop">
               <div className="admin-users-modalTitle">
-                <div className="admin-users-modalIcon"><i className="fa-solid fa-user-pen" /></div>
+                <div className="admin-users-modalIcon">
+                  <i className="fa-solid fa-user-pen" />
+                </div>
                 <div>
                   <h3>Editar usuario</h3>
                 </div>
               </div>
-              <button className="btn-secondary admin-users-closeBtn" onClick={() => setEditingUser(null)}>
-                <i className="fa-solid fa-xmark" />
+
+              {/* ✅ Botón salir con estilo verde API */}
+              <button
+                type="button"
+                className="admin-users-btn admin-users-btn--greenOutline admin-users-btn--icon"
+                onClick={() => setEditingUser(null)}
+                aria-label="Salir"
+              >
+                <i className="fa-solid fa-xmark" aria-hidden="true" />
               </button>
             </div>
 
-            {/* Inyección del componente reutilizable */}
+            {/* Form */}
             <UserEditForm
               user={editingUser}
               roleIds={roleIds}
@@ -228,7 +262,6 @@ const AdminUsersPage: React.FC = () => {
               onSave={handleUpdateUser}
               onCancel={() => setEditingUser(null)}
             />
-            
           </div>
         </div>
       )}

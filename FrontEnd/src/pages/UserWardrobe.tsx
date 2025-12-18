@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import { GarmentService } from "../services/garmentService";
 import AddGarmentToWardrobeForm from "../components/garment/AddGarmentToWardrobeForm";
 import "../components/garment/garmentModal.css";
+import PageTitle from "../components/ui/PageTitle";
 
 type AnyGarment = any & { __source?: "local" | "api" };
 
@@ -128,7 +129,7 @@ const UserWardrobe: React.FC = () => {
           flexWrap: "wrap",
         }}
       >
-        <h2 style={{ margin: 0 }}>Mi Armario</h2>
+        <PageTitle title="Mi Armario" />
 
         <button
           type="button"
