@@ -15,10 +15,10 @@ interface PostWithImage extends Post {
   imageUrl?: string;
   userName?: string;
   userId?: number;
-  userAvatarUrl?: string; // ✅ AÑADIDO
+  userAvatarUrl?: string;
 }
 
-const API_BASE = "http://localhost:8080"; // ✅ fuera del componente para no recrearlo
+const API_BASE = "http://localhost:8080";
 
 const processImageUrl = (url?: string): string | undefined => {
   if (!url) return undefined;
@@ -63,7 +63,6 @@ const PostPage: React.FC = () => {
               try {
                 const user = await UserService.getOneById(outfit.userId);
                 userName = user?.username || "Usuario";
-                // ✅ avatar puede venir como "/uploads/..." o "http..."
                 userAvatarUrl = processImageUrl((user as any)?.avatar);
               } catch {
                 console.warn(`Error usuario ${outfit.userId}`);
@@ -107,7 +106,9 @@ const PostPage: React.FC = () => {
 
     if (activeFilter === "Recientes") {
       result = [...result].sort(
-        (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+        (a: any, b: any) =>
+          new Date(b?.date ?? b?.createdAt ?? 0).getTime() -
+          new Date(a?.date ?? a?.createdAt ?? 0).getTime()
       );
     } else if (activeFilter === "Populares") {
       result = [...result].sort((a, b) => (b.likes || 0) - (a.likes || 0));
@@ -116,11 +117,11 @@ const PostPage: React.FC = () => {
     return result;
   }, [posts, showOnlyMyPosts, currentUserId, activeFilter]);
 
-  // ✅ “Instagram”: recientes arriba (createdAt si existe, si no por id)
+  // ✅ Siempre: más recientes arriba (date/createdAt), fallback por id
   const feedPosts = useMemo(() => {
     return [...filteredPosts].sort((a: any, b: any) => {
-      const ta = a?.createdAt ? new Date(a.createdAt).getTime() : 0;
-      const tb = b?.createdAt ? new Date(b.createdAt).getTime() : 0;
+      const ta = new Date(a?.date ?? a?.createdAt ?? 0).getTime();
+      const tb = new Date(b?.date ?? b?.createdAt ?? 0).getTime();
       if (tb !== ta) return tb - ta;
       return Number(b?.id ?? 0) - Number(a?.id ?? 0);
     });
@@ -153,24 +154,6 @@ const PostPage: React.FC = () => {
 
         <div style={{ display: "flex", gap: "10px", marginTop: "15px" }}>
           <button
-            onClick={() => setShowOnlyMyPosts(!showOnlyMyPosts)}
-            style={{
-              padding: "10px 20px",
-              borderRadius: "25px",
-              border: showOnlyMyPosts
-                ? "2px solid var(--primary)"
-                : "2px solid #ddd",
-              backgroundColor: showOnlyMyPosts ? "var(--primary)" : "white",
-              color: showOnlyMyPosts ? "white" : "#666",
-              cursor: "pointer",
-              fontWeight: "600",
-            }}
-          >
-            <i className="fas fa-user"></i>{" "}
-            {showOnlyMyPosts ? "Ver Todos" : "Mis Posts"}
-          </button>
-
-          <button
             className="btn-primary"
             onClick={() => setIsCreateModalOpen(true)}
             style={{ borderRadius: "25px" }}
@@ -196,7 +179,7 @@ const PostPage: React.FC = () => {
         </div>
       ) : (
         <div className="posts-feed">
-          {posts.map((p) => (
+          {feedPosts.map((p) => (
             <PostCard
               key={p.id}
               post={p}

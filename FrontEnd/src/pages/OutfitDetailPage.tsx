@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom"; // Ya no necesitamos useLocation aquí
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { OutfitService } from "../services/outfitService";
 import type {
@@ -38,6 +38,8 @@ const OutfitDetailPage: React.FC = () => {
   const { id: paramId } = useParams();
   const { id: currentUserId } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = (location.state as any)?.from as string | undefined;
 
   const [outfit, setOutfit] = useState<Outfit | null>(null);
   const [wardrobe, setWardrobe] = useState<any[]>([]);
@@ -60,8 +62,22 @@ const OutfitDetailPage: React.FC = () => {
     wardrobe.forEach((g) => map.set(Number(g.id), g));
     return map;
   }, [wardrobe]);
+
+  // ✅ Dedup: evita prendas repetidas (múltiples tags al mismo garmentId)
+  const uniqueTags = useMemo(() => {
+    const seen = new Set<number>();
+    return (tags || []).filter((t) => {
+      const gid = Number(t.garmentId);
+      if (!gid) return false;
+      if (seen.has(gid)) return false;
+      seen.add(gid);
+      return true;
+    });
+  }, [tags]);
+
   // Hover: qué prenda está “activa” por pasar el ratón por tag o por la tarjeta
   const [hoveredGarmentId, setHoveredGarmentId] = useState<number | null>(null);
+
   const { push } = useToast();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -111,13 +127,9 @@ const OutfitDetailPage: React.FC = () => {
           );
           const myLocalTags = localTagsMap[String(foundOutfit.id)] || [];
 
-          if (serverTags.length > 0) {
-            setTags(serverTags);
-          } else if (myLocalTags.length > 0) {
-            setTags(myLocalTags);
-          } else {
-            setTags([]);
-          }
+          if (serverTags.length > 0) setTags(serverTags);
+          else if (myLocalTags.length > 0) setTags(myLocalTags);
+          else setTags([]);
         }
       } catch (error) {
         console.error("Error cargando datos:", error);
@@ -130,7 +142,6 @@ const OutfitDetailPage: React.FC = () => {
   }, [paramId]);
 
   // --- FUNCIONES VISUALES ---
-
   const handleImageClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!isEditing || !isOwner) return;
     if (tempTag) return;
@@ -163,14 +174,11 @@ const OutfitDetailPage: React.FC = () => {
   };
 
   const onTempTagPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    // SOLO se puede arrastrar si: estás editando, eres owner, hay tempTag y AÚN NO tiene prenda asignada
     if (!isEditing || !isOwner || !tempTag) return;
     if (Number(tempTag.garmentId) !== 0) return;
 
     e.stopPropagation();
     draggingTempRef.current = true;
-
-    // Captura el puntero para recibir move aunque salgas del punto
     e.currentTarget.setPointerCapture(e.pointerId);
     updateTempTagFromClient(e.clientX, e.clientY);
   };
@@ -235,31 +243,10 @@ const OutfitDetailPage: React.FC = () => {
     }
   };
 
-  const handleDeleteOutfit = async () => {
-    <ConfirmModal
-      open={showDeleteConfirm}
-      title="¿Eliminar outfit?"
-      description="Esta acción no se puede deshacer."
-      confirmText="Sí, eliminar"
-      cancelText="Cancelar"
-      loading={deleting}
-      onCancel={() => setShowDeleteConfirm(false)}
-      onConfirm={async () => {
-        try {
-          setDeleting(true);
-          if (outfit?.id) {
-            await OutfitService.DeleteById(Number(outfit.id));
-            push({ type: "success", message: "Outfit eliminado." });
-            navigate("/profile/saved");
-          }
-        } catch (e) {
-          push({ type: "error", message: "Error al eliminar." });
-        } finally {
-          setDeleting(false);
-          setShowDeleteConfirm(false);
-        }
-      }}
-    />;
+  // ✅ Borrar: abre modal (la acción real está en ConfirmModal.onConfirm)
+  const handleDeleteOutfit = () => {
+    if (!outfit?.id || deleting) return;
+    setShowDeleteConfirm(true);
   };
 
   // --- RENDER ---
@@ -269,6 +256,7 @@ const OutfitDetailPage: React.FC = () => {
         Cargando...
       </div>
     );
+
   if (!outfit)
     return (
       <div className="container" style={{ marginTop: 50, textAlign: "center" }}>
@@ -292,9 +280,11 @@ const OutfitDetailPage: React.FC = () => {
           marginBottom: 20,
         }}
       >
-        {/* Botón Volver Sencillo: vuelve atrás en el historial general */}
         <div
-          onClick={() => navigate(-2)}
+          onClick={() => {
+            if (from) navigate(from);
+            else navigate(-1);
+          }}
           style={{
             cursor: "pointer",
             color: "#666",
@@ -318,6 +308,7 @@ const OutfitDetailPage: React.FC = () => {
               className="btn-secondary"
               style={{ color: "red", borderColor: "red" }}
               onClick={handleDeleteOutfit}
+              title="Borrar outfit"
             >
               Borrar
             </button>
@@ -353,7 +344,9 @@ const OutfitDetailPage: React.FC = () => {
           style={{ fontSize: "1.5rem", fontWeight: "bold", marginBottom: 20 }}
         />
       ) : (
-        <h2 style={{ marginBottom: 20 }}>{outfit.name}</h2>
+        <h2 className="wardrobe-title" style={{ marginBottom: 20 }}>
+          {outfit.name}
+        </h2>
       )}
 
       {/* --- Layout --- */}
@@ -393,7 +386,8 @@ const OutfitDetailPage: React.FC = () => {
             <div style={{ color: "#999" }}>Sin imagen</div>
           )}
 
-          {tags.map((t, idx) => {
+          {/* ✅ Tags en imagen: renderiza solo únicos */}
+          {uniqueTags.map((t, idx) => {
             const g = wardrobeById.get(Number(t.garmentId));
             const isHot =
               hoveredGarmentId != null &&
@@ -488,7 +482,9 @@ const OutfitDetailPage: React.FC = () => {
               className="tag-form-card"
               style={{ width: "100%", maxWidth: "none" }}
             >
-              <h4>Prendas ({tags.length})</h4>
+              <h4 className="wardrobe-title">
+                <b>Lista de Prendas ({uniqueTags.length})</b>
+              </h4>
               <div
                 style={{
                   display: "flex",
@@ -497,13 +493,14 @@ const OutfitDetailPage: React.FC = () => {
                   marginTop: 10,
                 }}
               >
-                {tags.map((t, idx) => {
+                {uniqueTags.map((t, idx) => {
                   const g = wardrobeById.get(Number(t.garmentId));
                   const gImg = g ? resolveGarmentImage(g) : null;
 
                   const isHot =
                     hoveredGarmentId != null &&
                     Number(t.garmentId) === Number(hoveredGarmentId);
+
                   return (
                     <div
                       key={t.id || `list-${idx}`}
@@ -562,12 +559,14 @@ const OutfitDetailPage: React.FC = () => {
                           {g?.name || "Cargando..."}
                         </div>
                       </div>
+
                       {isEditing && (
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
                             removeTag(t.garmentId);
                           }}
+                          title="Eliminar prenda"
                           style={{
                             border: "none",
                             background: "transparent",
@@ -581,7 +580,8 @@ const OutfitDetailPage: React.FC = () => {
                     </div>
                   );
                 })}
-                {tags.length === 0 && (
+
+                {uniqueTags.length === 0 && (
                   <div style={{ color: "#888", fontStyle: "italic" }}>
                     No hay prendas etiquetadas.
                   </div>
@@ -591,6 +591,37 @@ const OutfitDetailPage: React.FC = () => {
           )}
         </div>
       </div>
+
+      {/* ✅ Confirmación borrar (con borrado real) */}
+      <ConfirmModal
+        open={showDeleteConfirm}
+        title="¿Eliminar outfit?"
+        description="Esta acción no se puede deshacer."
+        confirmText="Sí, eliminar"
+        cancelText="Cancelar"
+        loading={deleting}
+        onCancel={() => setShowDeleteConfirm(false)}
+        onConfirm={async () => {
+          try {
+            if (!outfit?.id) return;
+            setDeleting(true);
+
+            await OutfitService.DeleteById(Number(outfit.id));
+
+            push({ type: "success", message: "Outfit eliminado." });
+
+            // Si venías desde un post, vuelve ahí. Si no, vuelve a guardados.
+            if (from) navigate(from);
+            else navigate("/profile/saved");
+          } catch (e) {
+            console.error(e);
+            push({ type: "error", message: "No se pudo eliminar el outfit." });
+          } finally {
+            setDeleting(false);
+            setShowDeleteConfirm(false);
+          }
+        }}
+      />
     </div>
   );
 };

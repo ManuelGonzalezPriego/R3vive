@@ -1,13 +1,14 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import type { Post } from "../models/post/post.model";
-import type { Outfit } from "../models/outfit/outfit.model";
+import type { Outfit, TagDTO } from "../models/outfit/outfit.model";
 import { PostService } from "../services/postService";
 import { OutfitService } from "../services/outfitService";
 import { UserService } from "../services/userService";
 import { LikeService } from "../services/likeService";
 import { useAuth } from "../context/AuthContext";
 import "../styles/PostDetail.css";
+import { GarmentService } from "../services/garmentService";
 
 const PostDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -21,6 +22,9 @@ const PostDetail: React.FC = () => {
   const [authorAvatarUrl, setAuthorAvatarUrl] = useState<string | undefined>(
     undefined
   );
+
+  const [tags, setTags] = useState<TagDTO[]>([]);
+  const [outfitGarments, setOutfitGarments] = useState<any[]>([]);
 
   const [loading, setLoading] = useState(true);
   const [likes, setLikes] = useState(0);
@@ -36,8 +40,22 @@ const PostDetail: React.FC = () => {
     return `${API_BASE}${path}`;
   };
 
+  const resolveGarmentImage = (g: any) => {
+    const raw = g?.imageUrls?.[0] ?? g?.imageUrl ?? g?.image ?? null;
+    return processImageUrl(raw ?? undefined);
+  };
+
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString("es-ES", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+  };
+
   useEffect(() => {
-    const fetchPost = async () => {
+    const fetchAll = async () => {
       if (!id) return;
 
       try {
@@ -47,30 +65,98 @@ const PostDetail: React.FC = () => {
         const data = await PostService.getOneById(postId);
         setPost(data);
 
-        // Outfit asociado
+        // --- OUTFIT + TAGS + PRENDAS ---
         let outfitData: Outfit | null = null;
-        if (data.outfitId) {
+        let outfitTags: TagDTO[] = [];
+        let garmentIds: number[] = [];
+        let garments: any[] = [];
+
+        if (data?.outfitId) {
           try {
-            outfitData = await OutfitService.getOneById(data.outfitId);
+            outfitData = await OutfitService.getOneById(Number(data.outfitId));
             setOutfit(outfitData);
-          } catch (error) {
-            console.error("Error cargando outfit:", error);
+
+            // 1) Tags (servidor o localStorage como en OutfitDetailPage)
+            const serverTags = Array.isArray((outfitData as any)?.tags)
+              ? ((outfitData as any).tags as TagDTO[])
+              : [];
+
+            const localTagsMap = JSON.parse(
+              localStorage.getItem("outfitTags") || "{}"
+            );
+            const localTags = Array.isArray(
+              localTagsMap?.[String(outfitData.id)]
+            )
+              ? (localTagsMap[String(outfitData.id)] as TagDTO[])
+              : [];
+
+            outfitTags = serverTags.length > 0 ? serverTags : localTags;
+            setTags(outfitTags);
+
+            // 2) garmentIds (prioriza garmentIds; si no, deriva de tags)
+            const fromGarmentIds = Array.isArray(
+              (outfitData as any)?.garmentIds
+            )
+              ? ((outfitData as any).garmentIds as any[]).map((n) => Number(n))
+              : [];
+
+            const fromTags = Array.isArray(outfitTags)
+              ? outfitTags
+                  .map((t) => Number((t as any).garmentId))
+                  .filter(Boolean)
+              : [];
+
+            garmentIds = Array.from(
+              new Set([...fromGarmentIds, ...fromTags])
+            ).filter((n) => Number.isFinite(n));
+
+            // 3) Cargar prendas: merge API + localStorage
+            let apiGarments: any[] = [];
+            try {
+              apiGarments = await GarmentService.getAll();
+            } catch {
+              apiGarments = [];
+            }
+            const localWardrobe = JSON.parse(
+              localStorage.getItem("userWardrobe") || "[]"
+            ) as any[];
+
+            const merged = [...apiGarments, ...localWardrobe];
+            const map = new Map<string, any>();
+            merged.forEach((g) => map.set(String(g.id), g));
+            const wardrobe = Array.from(map.values());
+
+            const idSet = new Set(garmentIds.map(Number));
+            garments = wardrobe.filter((g) => idSet.has(Number(g.id)));
+
+            // normaliza urls
+            garments = garments.map((g) => ({
+              ...g,
+              imageUrl: resolveGarmentImage(g),
+            }));
+
+            setOutfitGarments(garments);
+          } catch (e) {
             setOutfit(null);
+            setTags([]);
+            setOutfitGarments([]);
           }
+        } else {
+          setOutfit(null);
+          setTags([]);
+          setOutfitGarments([]);
         }
 
-        // Autor del outfit (nombre + avatar)
+        // --- AUTOR (del outfit) ---
         if (outfitData?.userId) {
           try {
             const user = await UserService.getOneById(
               Number(outfitData.userId)
             );
             setAuthorName(user?.username || "Usuario");
-
             const rawAvatar = (user as any)?.avatar as string | undefined;
             setAuthorAvatarUrl(processImageUrl(rawAvatar));
-          } catch (error) {
-            console.error("Error cargando usuario:", error);
+          } catch {
             setAuthorName("Usuario");
             setAuthorAvatarUrl(undefined);
           }
@@ -79,7 +165,7 @@ const PostDetail: React.FC = () => {
           setAuthorAvatarUrl(undefined);
         }
 
-        // Likes
+        // --- LIKES ---
         if (isAuthenticated && userId) {
           try {
             const userLike = await LikeService.getLikesInPost(userId, postId);
@@ -87,12 +173,11 @@ const PostDetail: React.FC = () => {
 
             const totalLikes = await LikeService.getNumberLikes(postId);
             setLikes(totalLikes);
-          } catch (error) {
-            console.error("Error cargando likes:", error);
-            setLikes(data.likes || 0);
+          } catch {
+            setLikes((data as any).likes || 0);
           }
         } else {
-          setLikes(data.likes || 0);
+          setLikes((data as any).likes || 0);
         }
       } catch (error) {
         console.error("Error cargando post:", error);
@@ -102,7 +187,7 @@ const PostDetail: React.FC = () => {
       }
     };
 
-    fetchPost();
+    fetchAll();
   }, [id, userId, isAuthenticated]);
 
   const handleLike = async () => {
@@ -114,7 +199,7 @@ const PostDetail: React.FC = () => {
 
       const newIsLiked = !isLiked;
       setIsLiked(newIsLiked);
-      setLikes((prevLikes) => (newIsLiked ? prevLikes + 1 : prevLikes - 1));
+      setLikes((prev) => (newIsLiked ? prev + 1 : prev - 1));
     } catch (error) {
       console.error("Error al dar like:", error);
     } finally {
@@ -122,14 +207,47 @@ const PostDetail: React.FC = () => {
     }
   };
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString("es-ES", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
+  const outfitImg = useMemo(() => {
+    const raw = (outfit as any)?.imageUrls?.[0] as string | undefined;
+    return processImageUrl(raw);
+  }, [outfit]);
+
+  // ✅ Dedup prendas por ID (evita repetidos)
+  const uniqueOutfitGarments = useMemo(() => {
+    const map = new Map<string, any>();
+    (outfitGarments || []).forEach((g) => {
+      const key = String(g?.id);
+      if (!map.has(key)) map.set(key, g);
     });
+    return Array.from(map.values());
+  }, [outfitGarments]);
+
+  // ✅ garment map para tooltips de tags
+  const garmentById = useMemo(() => {
+    const m = new Map<number, any>();
+    uniqueOutfitGarments.forEach((g) => m.set(Number(g.id), g));
+    return m;
+  }, [uniqueOutfitGarments]);
+
+  const toPercent = (v: any) => {
+    const n = typeof v === "number" ? v : Number(v);
+    if (!Number.isFinite(n)) return 0;
+    return n <= 1 ? n * 100 : n; // soporta 0..1 o 0..100
   };
+
+  const garmentsCount = useMemo(() => {
+    if (uniqueOutfitGarments.length > 0) return uniqueOutfitGarments.length;
+
+    const ids = Array.isArray((outfit as any)?.garmentIds)
+      ? ((outfit as any).garmentIds as any[]).length
+      : 0;
+    if (ids > 0) return ids;
+
+    const uniq = new Set(
+      (tags || []).map((t) => Number((t as any).garmentId)).filter(Boolean)
+    );
+    return uniq.size;
+  }, [uniqueOutfitGarments.length, outfit, tags]);
 
   if (loading) {
     return (
@@ -166,8 +284,6 @@ const PostDetail: React.FC = () => {
     );
   }
 
-  const outfitImg = processImageUrl(outfit?.imageUrls?.[0]);
-
   return (
     <div id="view-post-detail">
       <div
@@ -183,23 +299,47 @@ const PostDetail: React.FC = () => {
       </div>
 
       <div className="post-detail-container">
-        {/* Columna Izquierda: Imagen del Outfit */}
+        {/* Columna Izquierda: Imagen del Outfit + tags como puntos */}
         <div className="post-detail-image">
-          {outfitImg ? (
-            <img
-              src={outfitImg}
-              alt={post.title}
-              style={{ width: "100%", height: "100%", objectFit: "cover" }}
-            />
-          ) : (
-            <div className="outfit-preview">
-              <i
-                className="fas fa-tshirt"
-                style={{ fontSize: "60px", color: "white" }}
-              ></i>
-              <p>Vista del Outfit</p>
-            </div>
-          )}
+          <div className="post-detail-image-wrapper">
+            {outfitImg ? (
+              <img
+                src={outfitImg}
+                alt={(post as any).title}
+                style={{ width: "100%", height: "100%", objectFit: "cover" }}
+              />
+            ) : (
+              <div className="outfit-preview">
+                <i
+                  className="fas fa-tshirt"
+                  style={{ fontSize: "60px", color: "white" }}
+                ></i>
+                <p>Vista del Outfit</p>
+              </div>
+            )}
+
+            {tags?.map((t: any, idx: number) => {
+              const gid = Number(t.garmentId);
+              const g = garmentById.get(gid);
+              const label = g?.name || (gid ? `Prenda #${gid}` : "Prenda");
+              const left = `${toPercent(t.x)}%`;
+              const top = `${toPercent(t.y)}%`;
+
+              return (
+                <button
+                  key={`${gid}-${idx}`}
+                  type="button"
+                  className="tag-dot"
+                  style={{ left, top }}
+                  title={label}
+                  aria-label={label}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <span className="tag-dot__tooltip">{label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Columna Derecha: Información */}
@@ -220,14 +360,18 @@ const PostDetail: React.FC = () => {
 
             <div>
               <div className="author-name-large">{authorName}</div>
-              <div className="author-date">{formatDate(post.date)}</div>
+              <div className="author-date">
+                {formatDate((post as any).date)}
+              </div>
             </div>
           </div>
 
           {/* Título y Descripción */}
-          <h1 className="post-detail-title">{post.title}</h1>
-          {post.description && (
-            <p className="post-detail-description">{post.description}</p>
+          <h1 className="post-detail-title">{(post as any).title}</h1>
+          {(post as any).description && (
+            <p className="post-detail-description">
+              {(post as any).description}
+            </p>
           )}
 
           {/* Estadísticas */}
@@ -250,10 +394,14 @@ const PostDetail: React.FC = () => {
               {isLiked ? "Te gusta" : "Me gusta"}
             </button>
 
-            {post.outfitId && (
+            {(post as any).outfitId && (
               <button
                 className="btn-secondary"
-                onClick={() => navigate(`/outfit/${post.outfitId}`)}
+                onClick={() =>
+                  navigate(`/outfit/${(post as any).outfitId}`, {
+                    state: { from: `/post/${(post as any).id}` },
+                  })
+                }
               >
                 <i className="fas fa-tshirt"></i>
                 Ver Outfit Completo
@@ -264,25 +412,96 @@ const PostDetail: React.FC = () => {
           {/* Información del Outfit */}
           <div className="outfit-info-section">
             <h3>Sobre este Outfit</h3>
+
             <div className="outfit-details">
               {outfit ? (
                 <>
                   <div className="detail-item">
                     <i className="fas fa-tag"></i>
-                    <span>{outfit.name}</span>
+                    <span>
+                      {(outfit as any).name ||
+                        `Outfit #${(post as any).outfitId}`}
+                    </span>
                   </div>
+
                   <div className="detail-item">
                     <i className="fas fa-tshirt"></i>
-                    <span>{outfit.garmentIds?.length} prendas</span>
+                    <span>{garmentsCount} prendas</span>
                   </div>
                 </>
               ) : (
                 <div className="detail-item">
                   <i className="fas fa-tag"></i>
-                  <span>Outfit #{post.outfitId}</span>
+                  <span>Outfit #{(post as any).outfitId}</span>
                 </div>
               )}
             </div>
+
+            {/* ✅ SOLO lista abajo (sin texto repetido arriba) */}
+            {uniqueOutfitGarments.length > 0 && (
+              <div style={{ marginTop: 12 }}>
+                <p>{"  "}</p>
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 10,
+                    maxHeight: 220,
+                    overflow: "auto",
+                  }}
+                >
+                  {uniqueOutfitGarments.map((g) => (
+                    <div
+                      key={g.id}
+                      style={{ display: "flex", gap: 10, alignItems: "center" }}
+                    >
+                      {g.imageUrl ? (
+                        <img
+                          src={g.imageUrl}
+                          alt={g.name || "prenda"}
+                          style={{
+                            width: 44,
+                            height: 44,
+                            borderRadius: 10,
+                            objectFit: "cover",
+                          }}
+                        />
+                      ) : (
+                        <div
+                          style={{
+                            width: 44,
+                            height: 44,
+                            borderRadius: 10,
+                            background: "rgba(0,0,0,0.06)",
+                          }}
+                        />
+                      )}
+
+                      <div style={{ minWidth: 0 }}>
+                        <div
+                          style={{
+                            fontWeight: 900,
+                            fontSize: 12,
+                            whiteSpace: "nowrap",
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                          }}
+                        >
+                          {g.name || `Prenda #${g.id}`}
+                        </div>
+                        {g.size ? (
+                          <div
+                            style={{ fontSize: 12, color: "var(--text-gray)" }}
+                          >
+                            Talla: {g.size}
+                          </div>
+                        ) : null}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

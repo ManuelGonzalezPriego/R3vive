@@ -455,3 +455,87 @@
     max-height: 58vh; /* ⬅️ antes 70vh */
   }
 }
+.post-outfit-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.tag-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--bg-gray);
+  color: var(--text-gray);
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.tag-pill--small {
+  padding: 4px 8px;
+  font-size: 11px;
+}
+
+.post-outfit-garments {
+  margin-top: 12px;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  padding-top: 10px;
+}
+
+.post-outfit-garments__title {
+  font-weight: 900;
+  font-size: 13px;
+  margin-bottom: 8px;
+  color: var(--dark);
+}
+
+/* lista compacta, con scroll si hay muchas */
+.garments-mini-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 220px;
+  overflow: auto;
+  padding-right: 6px;
+}
+
+.garment-mini {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.garment-mini__img,
+.garment-mini__imgFallback {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: rgba(0, 0, 0, 0.06);
+  flex: 0 0 auto;
+}
+
+.garment-mini__info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.garment-mini__name {
+  font-weight: 900;
+  font-size: 12px;
+  color: var(--dark);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.garment-mini__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

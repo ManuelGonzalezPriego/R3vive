@@ -35,7 +35,9 @@ const Home: React.FC = () => {
         setFilters(typesData);
 
         const map: Record<number, string> = {};
-        typesData.forEach((t) => { if (t.id) map[t.id] = t.type; });
+        typesData.forEach((t) => {
+          if (t.id) map[t.id] = t.type;
+        });
         setTypesMap(map);
       } catch (error) {
         console.error("Error cargando datos:", error);
@@ -56,7 +58,7 @@ const Home: React.FC = () => {
         const term = searchTerm.toLowerCase();
         const name = item.name?.toLowerCase() || "";
         const nameMatch = name.includes(term);
-        const tagsMatch = (item.types || []).some((id: number) => 
+        const tagsMatch = (item.types || []).some((id: number) =>
           typesMap[id]?.toLowerCase().includes(term)
         );
         return nameMatch || tagsMatch;
@@ -65,7 +67,9 @@ const Home: React.FC = () => {
     });
   }, [products, activeFilter, searchTerm, typesMap]);
 
-  useEffect(() => { setCurrentPage(1); }, [activeFilter, searchTerm]);
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [activeFilter, searchTerm]);
 
   const paginatedItems = useMemo(() => {
     const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
@@ -80,11 +84,14 @@ const Home: React.FC = () => {
       const gridElement = document.getElementById("product-grid-start");
       if (gridElement) {
         // Offset pequeño para que no se pegue demasiado al borde al subir
-        const yOffset = -150; 
-        const y = gridElement.getBoundingClientRect().top + window.pageYOffset + yOffset;
-        window.scrollTo({ top: y, behavior: 'smooth' });
+        const yOffset = -150;
+        const y =
+          gridElement.getBoundingClientRect().top +
+          window.pageYOffset +
+          yOffset;
+        window.scrollTo({ top: y, behavior: "smooth" });
       } else {
-        window.scrollTo({ top: window.innerHeight, behavior: 'smooth' });
+        window.scrollTo({ top: window.innerHeight, behavior: "smooth" });
       }
     }
   };
@@ -95,14 +102,14 @@ const Home: React.FC = () => {
 
       <div
         style={{
-          marginTop: "100vh", 
-          paddingTop: "0", 
+          marginTop: "100vh",
+          paddingTop: "0",
           backgroundColor: "var(--background)",
           minHeight: "100vh",
           display: "flex",
           flexDirection: "column",
           position: "relative",
-          zIndex: 10 
+          zIndex: 10,
         }}
       >
         <div style={{ margin: 0, padding: 0 }}>
@@ -116,16 +123,28 @@ const Home: React.FC = () => {
               key={filter.id}
               label={filter.type}
               isActive={filter.id === activeFilter?.id}
-              onClick={() => setActiveFilter(prev => prev?.id === filter.id ? null : filter)}
+              onClick={() =>
+                setActiveFilter((prev) =>
+                  prev?.id === filter.id ? null : filter
+                )
+              }
             />
           ))}
         </div>
 
         <div style={{ flex: 1, padding: "20px" }}>
           {isLoading ? (
-            <div style={{ textAlign: "center", padding: "50px" }}>Cargando prendas...</div>
+            <div style={{ textAlign: "center", padding: "50px" }}>
+              Cargando prendas...
+            </div>
           ) : filteredItems.length === 0 ? (
-            <div style={{ textAlign: "center", padding: "60px 20px", color: "#666" }}>
+            <div
+              style={{
+                textAlign: "center",
+                padding: "60px 20px",
+                color: "#666",
+              }}
+            >
               <h3>No encontramos coincidencias 😔</h3>
               <p>Intenta buscar por otro nombre o etiqueta.</p>
             </div>
@@ -144,22 +163,26 @@ const Home: React.FC = () => {
         </div>
 
         {totalPages > 1 && (
-          <div style={{ 
-            display: "flex", 
-            justifyContent: "center", 
-            padding: "20px 0 80px 0",
-            width: "100%"
-          }}>
-            <div style={{
+          <div
+            style={{
               display: "flex",
-              alignItems: "center",
-              gap: "20px",
-              background: "#fff",
-              padding: "10px 25px",
-              borderRadius: "50px",
-              boxShadow: "0 5px 20px rgba(0,0,0,0.08)",
-              border: "1px solid rgba(0,0,0,0.05)"
-            }}>
+              justifyContent: "center",
+              padding: "20px 0 80px 0",
+              width: "100%",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "20px",
+                background: "#fff",
+                padding: "10px 25px",
+                borderRadius: "50px",
+                boxShadow: "0 5px 20px rgba(0,0,0,0.08)",
+                border: "1px solid rgba(0,0,0,0.05)",
+              }}
+            >
               <button
                 onClick={() => handlePageChange(currentPage - 1)}
                 disabled={currentPage === 1}
@@ -171,18 +194,20 @@ const Home: React.FC = () => {
                   fontSize: "1.2rem",
                   padding: "5px",
                   display: "flex",
-                  alignItems: "center"
+                  alignItems: "center",
                 }}
               >
                 <i className="fas fa-chevron-left"></i>
               </button>
 
-              <span style={{ 
-                fontWeight: "700", 
-                fontSize: "0.95rem", 
-                color: "#333",
-                letterSpacing: "0.5px"
-              }}>
+              <span
+                style={{
+                  fontWeight: "700",
+                  fontSize: "0.95rem",
+                  color: "#333",
+                  letterSpacing: "0.5px",
+                }}
+              >
                 Página {currentPage} de {totalPages}
               </span>
 
@@ -197,7 +222,7 @@ const Home: React.FC = () => {
                   fontSize: "1.2rem",
                   padding: "5px",
                   display: "flex",
-                  alignItems: "center"
+                  alignItems: "center",
                 }}
               >
                 <i className="fas fa-chevron-right"></i>

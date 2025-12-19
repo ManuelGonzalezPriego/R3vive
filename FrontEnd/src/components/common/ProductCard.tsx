@@ -1,14 +1,13 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import type { Garment } from "../../models/garment/garment.model";
-// Ya no necesitas importar TypeService aquí
 
 type CardEntity = Partial<Garment> & {
   id?: number | string;
   image?: string;
   imageUrls?: string[];
   garmentIds?: number[];
-  types?: number[]; // IDs de los tipos
+  types?: number[];
   name?: string;
   size?: string;
   price?: number | null;
@@ -18,7 +17,6 @@ type CardEntity = Partial<Garment> & {
 interface ProductCardProps {
   product: CardEntity;
   hideFavorite?: boolean;
-  // ✅ 1. Recibimos el mapa como prop
   typesMap?: Record<number, string>;
   userName?: string;
   fromPage?: string;
@@ -31,12 +29,23 @@ const resolveImageUrl = (product: CardEntity): string | null => {
   return `http://localhost:8080${raw}`;
 };
 
-const ProductCard: React.FC<ProductCardProps> = ({ product, typesMap, userName = 'Usuario', fromPage }) => {
+const ProductCard: React.FC<ProductCardProps> = ({
+  product,
+  typesMap,
+  userName = "Usuario",
+  fromPage,
+}) => {
   const img = resolveImageUrl(product);
-  const hasPrice = typeof product.price === "number" && product.price > 0;
-  const displayPrice = hasPrice ? `${product.price!.toFixed(2)} € / Intercambio` : "Intercambio";
 
+  // Un outfit se detecta porque trae garmentIds
   const isOutfit = Array.isArray((product as any).garmentIds);
+
+  // Solo mostramos precio/"intercambio" en prendas (no en outfits del feed)
+  const hasPrice = typeof product.price === "number" && product.price > 0;
+  const displayPrice = hasPrice
+    ? `${product.price!.toFixed(2)} € / Intercambio`
+    : "Intercambio";
+
   const path = product?.id
     ? isOutfit
       ? `/outfit/${product.id}`
@@ -53,34 +62,70 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, typesMap, userName =
       <div
         className="card-img"
         style={{
-          backgroundImage: img ? `url("${img}")` : 'url("/images/default_placeholder.png")',
-          backgroundPosition: 'center',
-          backgroundSize: 'cover',
-          backgroundRepeat: 'no-repeat',
-          backgroundColor: img ? 'transparent' : '#f0f0f0'
+          backgroundImage: img
+            ? `url("${img}")`
+            : 'url("/images/default_placeholder.png")',
+          backgroundPosition: "center",
+          backgroundSize: "cover",
+          backgroundRepeat: "no-repeat",
+          backgroundColor: img ? "transparent" : "#f0f0f0",
         }}
       />
 
       <div className="card-body">
-        <div style={{ fontSize: "0.85rem", fontWeight: "600", color: "#333", marginBottom: "4px" }}>
-          {userName}
-        </div>
-        <div className="card-price" style={{ color: "var(--primary)" }}>
-          {displayPrice}
-        </div>
+        {/* --- OUTFIT CARD (Feed /outfits) --- */}
+        {isOutfit ? (
+          <>
+            <div className="outfit-card-user">{userName}</div>
+            <div className="outfit-card-title">{product?.name ?? ""}</div>
+          </>
+        ) : (
+          /* --- GARMENT CARD (Armario / items) --- */
+          <>
+            <div
+              style={{
+                fontSize: "0.85rem",
+                fontWeight: "600",
+                color: "#333",
+                marginBottom: "4px",
+              }}
+            >
+              {userName}
+            </div>
 
-        <div style={{ fontSize: "0.8rem", color: "#666", display: "flex", flexWrap: "wrap", gap: "4px" }}>
-          {product.types?.map((id) => (
-            <span key={id} style={{ backgroundColor: "#f0f0f0", padding: "2px 6px", borderRadius: "4px" }}>
-              {typesMap ? typesMap[id] : "..."}
-            </span>
-          ))}
-        </div>
-        
-        <div className="card-meta">
-          <span>{product?.name ?? ""}</span>
-          <span>{product?.size ?? ""}</span>
-        </div>
+            <div className="card-price" style={{ color: "var(--primary)" }}>
+              {displayPrice}
+            </div>
+
+            <div
+              style={{
+                fontSize: "0.8rem",
+                color: "#666",
+                display: "flex",
+                flexWrap: "wrap",
+                gap: "4px",
+              }}
+            >
+              {product.types?.map((id) => (
+                <span
+                  key={id}
+                  style={{
+                    backgroundColor: "#f0f0f0",
+                    padding: "2px 6px",
+                    borderRadius: "4px",
+                  }}
+                >
+                  {typesMap ? typesMap[id] : "..."}
+                </span>
+              ))}
+            </div>
+
+            <div className="card-meta">
+              <span>{product?.name ?? ""}</span>
+              <span>{product?.size ?? ""}</span>
+            </div>
+          </>
+        )}
       </div>
     </Link>
   );
