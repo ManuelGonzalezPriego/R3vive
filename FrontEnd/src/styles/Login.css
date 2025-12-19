@@ -1,0 +1,200 @@
+.auth-wrapper {
+  background-color: var(--bg-gray);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.auth-card {
+  background: var(--white);
+  width: 100%;
+  max-width: 900px;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  min-height: 600px;
+}
+
+@media (min-width: 768px) {
+  .auth-card {
+    flex-direction: row;
+  }
+}
+
+/* --- BANNER IZQUIERDO --- */
+.auth-banner {
+  background: linear-gradient(135deg, var(--secondary), var(--primary));
+  padding: 40px;
+  color: var(--white);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  .auth-banner {
+    width: 45%;
+  }
+}
+
+.logo-icon {
+  font-size: 80px;
+  margin-bottom: 20px;
+  opacity: 0.9;
+}
+
+.auth-banner h2 {
+  font-size: 28px;
+  margin-bottom: 10px;
+  font-weight: 700;
+}
+
+.auth-banner p {
+  opacity: 0.95;
+  font-size: 14px;
+  line-height: 1.6;
+  max-width: 80%;
+}
+
+.deco-circle {
+  position: absolute;
+  border-radius: 50%;
+  background: white;
+  opacity: 0.1;
+}
+
+/* --- FORMULARIOS --- */
+.auth-form-container {
+  padding: 50px 40px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: var(--white);
+}
+
+.auth-tabs {
+  display: flex;
+  border-bottom: 2px solid #f1f2f6;
+  margin-bottom: 30px;
+}
+
+.auth-tab {
+  padding: 10px 20px;
+  font-weight: 600;
+  color: var(--text-gray);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  transition: all 0.3s;
+  font-size: 16px;
+}
+
+.auth-tab.active {
+  color: var(--secondary);
+  border-bottom-color: var(--secondary);
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: var(--dark);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.auth-input {
+  width: 100%;
+  padding: 14px 15px;
+  border: 1px solid #dfe6e9;
+  border-radius: 8px;
+  background: #fdfdfd;
+  outline: none;
+  transition: all 0.2s;
+  font-size: 14px;
+}
+
+.auth-input:focus {
+  border-color: var(--secondary);
+  background: var(--white);
+  box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.1);
+}
+
+.forgot-pass {
+  display: block;
+  text-align: right;
+  margin-bottom: 20px;
+  font-size: 12px;
+  color: var(--secondary);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.forgot-pass:hover {
+  text-decoration: underline;
+}
+
+.btn-full {
+  width: 100%;
+  background: var(--primary);
+  color: var(--white);
+  border: none;
+  padding: 14px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 10px;
+  transition: transform 0.2s, background 0.2s;
+  font-size: 16px;
+}
+
+.btn-full:hover {
+  background: #00a382;
+  transform: translateY(-2px);
+}
+
+.terms-text {
+  font-size: 11px;
+  color: var(--text-gray);
+  margin-top: 20px;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.terms-text a {
+  color: var(--secondary);
+  text-decoration: none;
+}
+
+.terms-text a:hover {
+  text-decoration: underline;
+}
+
+.form-view {
+  animation: fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

@@ -1,21 +1,17 @@
-# docker-compose.yml (con MySQL para desarrollo)
-version: '3.8'
-
 services:
   # Servicio del Backend (Java Spring Boot)
   backend:
-    build: ./BackEnd
+    build: ./R3vive
     ports:
       - "8080:8080"
     volumes:
-      # Mapeo para desarrollo: permite cambios en el código local sin reconstruir el contenedor
-      - ./BackEnd/app:/code/app
-    env_file:
-      # Archivo que contiene la configuración de la base de datos (URL, usuario, contraseña)
-      - ./BackEnd/.env
+      # Mapeamos la carpeta src local a la carpeta src del contenedor
+      - ./R3vive/src:/app/src 
+      # Mapeamos el pom.xml para dependencias
+      - ./R3vive/pom.xml:/app/pom.xml
     depends_on:
       mysql:
-        condition: service_healthy # Espera a que MySQL esté saludable antes de iniciar
+        condition: service_healthy
 
   # Servicio del Frontend (React + Vite)
   frontend:
@@ -39,10 +35,10 @@ services:
       - "3306:3306"
     environment:
       # Configura el usuario root y la base de datos inicial
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD} # Contraseña del usuario root
-      MYSQL_DATABASE: ${MYSQL_DATABASE}         # Nombre de la base de datos
-      MYSQL_USER: ${MYSQL_USER}                 # Usuario estándar (opcional, pero recomendado)
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD}         # Contraseña del usuario estándar
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD} 
+      # MYSQL_DATABASE: ${MYSQL_DATABASE}         
+      MYSQL_USER: ${MYSQL_USER}                 
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}         
     volumes:
       # Persistencia de datos de MySQL
       - mysql-data:/var/lib/mysql
